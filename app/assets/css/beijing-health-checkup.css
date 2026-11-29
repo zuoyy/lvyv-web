@@ -398,6 +398,10 @@ p.note {
     padding: 65px 24px
 }
 
+.health-checkup .cta h2 {
+    color: white
+}
+
 .cta p {
     color: #c2d4c5
 }
