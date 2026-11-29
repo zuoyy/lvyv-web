@@ -29,6 +29,14 @@ export interface StoreOrder {
   email?: string; contactMasked?: string; note?: string; deliveryNote?: string
   requestedTravelDate?: string | null; confirmedTravelDate?: string | null
   deliveredTime?: string; expireTime: string; createTime: string; refundReason?: string
+  orderType?: 'CATALOG' | 'QUOTATION'
+  quotationNo?: string
+  displayStatus?: string
+  canPay?: boolean
+  canCancel?: boolean
+  billingRequired?: boolean
+  quotationHtml?: string
+  closeReason?: string
   items?: BundleLine[]
 }
 export interface CheckoutQuote { unitPrice: number; discountAmount: number; couponDiscountAmount: number; totalAmount: number }
@@ -84,6 +92,8 @@ export const useCommerce = () => {
     orders: (page: number, filter: string) => auth.request<{ list: StoreOrder[]; total: number }>(
       `/commerce/orders/page?page=${page}&filter=${encodeURIComponent(filter)}`, undefined, 'GET'),
     order: (orderNo: string) => auth.request<StoreOrder>(`/commerce/orders/${encodeURIComponent(orderNo)}`, undefined, 'GET'),
+    saveBilling: (orderNo: string, contact: Record<string, string>) =>
+      auth.request<StoreOrder>(`/commerce/orders/${encodeURIComponent(orderNo)}/billing`, { ...contact }, 'PUT'),
     cancel: (orderNo: string) => auth.request<StoreOrder>(`/commerce/orders/${encodeURIComponent(orderNo)}/cancel`, {}),
   }
 }

@@ -92,6 +92,7 @@ export interface PaymentChannelOptionView {
   initConfig: Record<string, unknown>
 }
 export interface PaymentOptionsView {
+  billingRequired?: boolean
   activePayment?: PaymentView | null
   channels: PaymentChannelOptionView[]
 }

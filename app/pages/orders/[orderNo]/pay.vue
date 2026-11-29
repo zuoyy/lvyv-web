@@ -844,7 +844,7 @@ async function load() {
     const optionsRequest = commerce.getPaymentOptions(orderNo, clientType()).catch(() => null)
     // 选项到达即下载 SDK，与订单和原支付核验重叠；核验结束前不挂载 iframe、不创建支付。
     const preparedOptions = optionsRequest.then(options => {
-      if (!disposed && options && (!options.activePayment || options.activePayment.session)) {
+      if (!disposed && options && !options.billingRequired && (!options.activePayment || options.activePayment.session)) {
         for (const option of options.channels) {
           if (option.enabled && isEmbedded(option.channel)
             && (option.channel !== 'APPLE_PAY' || supportsApplePay.value)) {
@@ -862,6 +862,10 @@ async function load() {
       commerce.currentOrderPayment(orderNo)
     ])
     if (disposed) return
+    if (loadedOrder.billingRequired) {
+      await navigateTo(`/orders/${encodeURIComponent(loadedOrder.orderNo)}`, { replace: true })
+      return
+    }
     order.value = loadedOrder
     now.value = Date.now()
     if (loadedOrder.status === 'PAID') {

@@ -620,3 +620,14 @@ test('点击付款时后端返回已存在的待确认支付，只查询原流�
   await page.submit()
   assert.equal(page.calls.filter(([name]) => name === 'create').length, 1)
 })
+
+
+test('报价缺少真实账单资料时返回详情补齐，不初始化支付或创建流水', async () => {
+  const page = setup({ api: {
+    getOrder: async () => ({ orderNo: 'ORD_QUOTATION', status: 'PENDING_PAYMENT', orderType: 'QUOTATION', billingRequired: true }),
+    getPaymentOptions: async () => ({ billingRequired: true, channels: [] }),
+  } })
+  await page.open()
+  assert.ok(page.redirects.includes('/orders/ORD_QUOTATION'))
+  assert.equal(page.calls.filter(([name]) => ['init', 'create', 'issue', 'checkout'].includes(name)).length, 0)
+})

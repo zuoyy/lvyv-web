@@ -8,6 +8,10 @@
         <option value="PAID">Paid</option>
         <option value="CANCELLED">Cancelled</option>
         <option value="REFUNDED">Refunded</option>
+        <option value="PAYMENT_PROCESSING">Payment processing</option>
+        <option value="PAYMENT_REVIEW">Payment under review</option>
+        <option value="EXPIRED">Expired</option>
+        <option value="VOIDED">Voided</option>
       </select>
     </div>
     <p v-if="loading" class="list-state" role="status">Loading orders…</p>
@@ -22,14 +26,16 @@
           <div class="order-info">
             <p class="order-number">Order #{{ row.orderNo }}</p>
             <h2>{{ row.productName }}</h2>
-            <p class="order-package">{{ row.skuName }} × {{ row.quantity }}</p>
+            <p v-if="row.orderType === 'QUOTATION'" class="order-package">Private quotation · {{ row.quotationNo }}</p>
+            <p v-else class="order-package">{{ row.skuName }} × {{ row.quantity }}</p>
+            <p v-if="row.orderType === 'QUOTATION'" class="order-package">Pay by {{ localTime(row.expireTime) }}</p>
           </div>
           <div class="order-meta">
-            <span class="order-status" :data-status="row.status">{{ statusLabel(row) }}</span>
+            <span class="order-status" :data-status="statusKey(row)">{{ statusLabel(row) }}</span>
             <strong>{{ orderAmount(row) }}</strong>
           </div>
           <div class="order-actions">
-            <button type="button" class="order-button" @click="open(row.orderNo)">View order</button>
+            <button type="button" class="order-button" @click="viewOrder(row)">View order</button>
             <NuxtLink v-if="payable(row)" :to="payPath(row)" class="order-button primary">Pay</NuxtLink>
           </div>
         </article>
@@ -88,7 +94,7 @@
         </template>
         <footer class="modal-footer">
           <NuxtLink v-if="selected && payable(selected)" :to="payPath(selected)" class="order-button primary">Continue to payment</NuxtLink>
-          <button v-if="selected?.status === 'PENDING_PAYMENT'" type="button" class="order-button" :disabled="cancelling" @click="cancel">Cancel order</button>
+          <button v-if="selected?.canCancel" type="button" class="order-button" :disabled="cancelling" @click="cancel">Cancel order</button>
           <button type="button" class="order-button" @click="dialog?.close()">Close</button>
         </footer>
       </div>
@@ -115,11 +121,27 @@ const detailOrderNo = ref('')
 const detailLoading = ref(false)
 const detailError = ref('')
 const cancelling = ref(false)
+const now = ref(Date.now())
+let clockTimer: ReturnType<typeof setInterval> | undefined
+const localTime = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'long' }).format(new Date(value))
+function statusKey(row: StoreOrder) {
+  const state = row.displayStatus || row.status
+  return state === 'PENDING_PAYMENT' && Date.parse(row.expireTime) <= now.value ? 'EXPIRED' : state
+}
+function orderDisplayLabel(row: StoreOrder) {
+  const state = statusKey(row)
+  return ({ PAYMENT_REVIEW: 'Payment under review', PAYMENT_PROCESSING: 'Payment processing', EXPIRED: 'Expired', VOIDED: 'Voided' } as Record<string, string>)[state]
+}
+async function viewOrder(row: StoreOrder) {
+  if (row.orderType === 'QUOTATION') await navigateTo(`/orders/${encodeURIComponent(row.orderNo)}`)
+  else await open(row.orderNo)
+}
+onBeforeUnmount(() => { if (clockTimer) clearInterval(clockTimer) })
 let listRequest = 0
 let detailRequest = 0
-const payable = (row: StoreOrder) => row.status === 'PENDING_PAYMENT' && Date.parse(row.expireTime) > Date.now()
-const payPath = (row: StoreOrder) => `/orders/${encodeURIComponent(row.orderNo)}/pay`
-const statusLabel = (row: StoreOrder) => ({ PENDING_PAYMENT: 'Awaiting payment', PAID: row.requestedTravelDate ? (row.confirmedTravelDate ? 'Booking confirmed' : 'Paid · Awaiting booking confirmation') : (row.deliveredTime ? 'Completed' : 'Paid · Processing'), CANCELLED: 'Cancelled', REFUNDED: 'Refunded' }[row.status])
+const payable = (row: StoreOrder) => (row.canPay ?? row.status === 'PENDING_PAYMENT') && Date.parse(row.expireTime) > now.value
+const payPath = (row: StoreOrder) => `/orders/${encodeURIComponent(row.orderNo)}${row.orderType === 'QUOTATION' ? '' : '/pay'}`
+const statusLabel = (row: StoreOrder) => orderDisplayLabel(row) || ({ PENDING_PAYMENT: 'Awaiting payment', PAID: row.requestedTravelDate ? (row.confirmedTravelDate ? 'Booking confirmed' : 'Paid · Awaiting booking confirmation') : (row.deliveredTime ? 'Completed' : 'Paid · Processing'), CANCELLED: 'Cancelled', REFUNDED: 'Refunded' }[row.status])
 const orderAmount = (row: StoreOrder) => new Intl.NumberFormat('en-US', { style: 'currency', currency: row.currency }).format(row.totalAmount)
 async function load() {
   const request = ++listRequest
@@ -143,6 +165,10 @@ async function open(no: string) {
   if (!dialog.value?.open) dialog.value?.showModal()
   try {
     const result = await commerce.order(no)
+    if (result.orderType === 'QUOTATION') {
+      await navigateTo(`/orders/${encodeURIComponent(result.orderNo)}`)
+      return
+    }
     if (request === detailRequest) selected.value = result
   } catch {
     if (request === detailRequest) detailError.value = 'Order could not be loaded.'
@@ -164,6 +190,7 @@ async function cancel() {
 watch(filter, () => { page.value = 1 })
 watch([page, filter], load)
 onMounted(async () => {
+  clockTimer = setInterval(() => { now.value = Date.now() }, 1000)
   await initializeAccount()
   if (!ready.value) return
   await nextTick()
@@ -184,15 +211,19 @@ onMounted(async () => {
   padding: 20px 24px;
 }
 .order-row + .order-row { border-top: 1px solid #e1e7e2; }
-.order-info { overflow-wrap: anywhere; }
+.order-info { min-width: 0; overflow-wrap: anywhere; }
 .order-number, .order-package { color: #65746e; }
 .order-number { font-size: 12px; }
 .order-row h2 { margin: 4px 0; color: #203d33; font: 600 17px/1.4 var(--font-body); }
 .order-package { font-size: 14px; }
 .order-meta { display: grid; justify-items: end; gap: 6px; color: #203d33; }
-.order-status { padding: 3px 10px; border-radius: 20px; background: #f0f3f0; color: #52605b; font-size: 12px; font-weight: 600; }
+.order-status { max-width: 100%; text-align: center; overflow-wrap: anywhere; padding: 3px 10px; border-radius: 20px; background: #f0f3f0; color: #52605b; font-size: 12px; font-weight: 600; }
 .order-status[data-status="PENDING_PAYMENT"] { background: #fff3d9; color: #795315; }
 .order-status[data-status="PAID"] { background: #e6f3eb; color: #21583f; }
+.order-status[data-status="PAYMENT_PROCESSING"] { background: #eaf3fb; color: #255d86; }
+.order-status[data-status="PAYMENT_REVIEW"] { background: #f2ecfa; color: #68478c; }
+.order-status[data-status="EXPIRED"] { background: #f0f3f0; color: #52605b; }
+.order-status[data-status="VOIDED"] { background: #fbeeee; color: #8f3c3c; }
 .order-actions { display: grid; gap: 8px; }
 .order-modal {
   position: fixed;
@@ -237,6 +268,14 @@ onMounted(async () => {
 .order-button.primary { border-color: #203d33; background: #203d33; color: #fff; }
 .order-button.primary:hover { background: #2a573f; }
 .order-button:disabled { opacity: 0.5; cursor: wait; }
+
+/* 侧栏仍可见时给报价正文留足宽度，将操作按钮移至状态下方。 */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .order-row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px 20px; }
+  .order-info { grid-column: 1; grid-row: 1 / span 2; }
+  .order-meta { grid-column: 2; grid-row: 1; min-width: 0; max-width: 220px; }
+  .order-actions { grid-column: 2; grid-row: 2; align-self: start; }
+}
 
 @media (max-width: 600px) {
   .order-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
