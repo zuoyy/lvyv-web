@@ -57,7 +57,7 @@
     </div>
 
     <!-- HOOK QUOTE -->
-    <div class="section" style="padding-top:64px;padding-bottom:0;">
+    <div class="section quote-section">
       <div class="hook-block">
         <div class="quote">"I flew to China for a <span class="accent">dentist</span>, <span class="accent">glasses</span>, and a <span class="accent">doctor</span>. It cost less than my monthly rent. The savings literally paid for my flight."</div>
         <div class="attribution">— <span class="name">@sarahtravels</span> · TikTok · The China Ritual · Oct 2025 · 2.3M views</div>
@@ -65,7 +65,7 @@
     </div>
 
     <!-- SAVINGS BANNER -->
-    <section class="section" id="savings" style="padding-top:32px;">
+    <section class="section savings-section" id="savings">
       <div class="savings-banner">
         <div class="savings-item">
           <div class="v">$1,245<span class="small"> </span></div>
@@ -89,7 +89,7 @@
     <!-- ITINERARY -->
     <section class="section alt" id="itinerary">
       <div class="section alt-inner">
-        <div class="section-head" style="text-align:center;margin-bottom:48px;">
+        <div class="section-head" style="text-align:center;">
           <div class="eyebrow">3 Days · 2 Nights</div>
           <h2 class="section-title" style="margin:0 auto;">Your <span class="italic">itinerary</span></h2>
           <p class="section-sub" style="margin-left:auto;margin-right:auto;">Three wellness encounters and two culture encounters woven into three days of Beijing. Each encounter takes 2 hours. The rest is Great Wall, food, and city. You come home healthier than you left — and less of a tourist.</p>
@@ -474,16 +474,21 @@ a{font-family:inherit;text-decoration:none;color:inherit;}
 .g-item:hover .g-label{opacity:1;transform:translateY(0);}
 
 /* SECTION */
-.section{padding:76px 48px;max-width:1200px;margin:0 auto;}
-.section.alt{background:var(--cream);max-width:none;}
-.section.alt-inner{max-width:1200px;margin:0 auto;padding:76px 48px;}
+.section{padding:64px 48px;max-width:1200px;margin:0 auto;}
+/* 背景容器不重复占用内层内容的留白。 */
+.section.alt{background:var(--cream);max-width:none;padding:0;}
+.section.alt-inner{max-width:1200px;margin:0 auto;}
+.section.alt + .section.alt > .alt-inner{padding-top:0;}
+.section-head{margin-bottom:32px;}
+.quote-section{padding-bottom:0;}
+.savings-section{padding-top:32px;}
 .eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--lime-dim);font-weight:700;margin-bottom:14px;}
 .section-title{font-size:38px;font-weight:600;color:var(--green);letter-spacing:-.018em;line-height:1.15;}
 .section-title .italic{font-style:italic;font-weight:400;color:var(--green-mist);}
 .section-sub{font-size:16px;color:var(--muted);margin-top:16px;max-width:580px;line-height:1.7;}
 
 /* HOOK BLOCK */
-.hook-block{max-width:760px;margin:0 auto 48px;text-align:center;padding:0 24px;}
+.hook-block{max-width:760px;margin:0 auto;text-align:center;padding:0 24px;}
 .hook-block .quote{font-size:26px;font-weight:400;color:var(--green);line-height:1.4;font-style:italic;letter-spacing:-.01em;}
 .hook-block .quote .accent{color:var(--coral);font-weight:600;}
 .hook-block .attribution{font-size:13px;color:var(--muted);margin-top:14px;}
@@ -500,7 +505,8 @@ a{font-family:inherit;text-decoration:none;color:inherit;}
 /* ITINERARY */
 .itinerary{display:flex;flex-direction:column;gap:0;}
 .day-block{display:grid;grid-template-columns:200px 1fr;gap:48px;padding:40px 0;border-bottom:1px solid var(--line);}
-.day-block:last-child{border-bottom:none;}
+.day-block:first-child{padding-top:0;}
+.day-block:last-child{border-bottom:none;padding-bottom:0;}
 .day-label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime-dim);font-weight:700;}
 .day-label .day-num{font-size:36px;color:var(--green);font-weight:700;letter-spacing:-.02em;display:block;margin-bottom:4px;}
 .day-label .day-date{color:var(--muted-lt);font-size:11px;}
@@ -549,7 +555,7 @@ a{font-family:inherit;text-decoration:none;color:inherit;}
 .inc-list li b{color:var(--green);font-weight:600;}
 
 /* SOLO BREAKDOWN */
-.solo-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px;}
+.solo-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
 .solo-item{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center;transition:all .25s;}
 .solo-item:hover{border-color:var(--lime);transform:translateY(-3px);box-shadow:0 8px 24px rgba(30,58,47,.08);}
 .solo-item .num{font-size:11px;letter-spacing:.24em;color:var(--lime-dim);font-weight:700;margin-bottom:8px;}
@@ -591,9 +597,15 @@ a{font-family:inherit;text-decoration:none;color:inherit;}
 
 
 
-  .hero-content{padding:0 24px;}
+  .hero{height:auto;min-height:0;padding:112px 24px 40px;}
+  .hero-content{position:relative;top:auto;transform:none;padding:0;}
+  .hero-crumb{flex-wrap:wrap;row-gap:4px;}
+  .hero-price-card{position:relative;bottom:auto;right:auto;min-width:0;width:100%;margin-top:28px;}
+  .hero-hook{font-size:17px;}
+  .hero-btns{gap:12px;}
+  .gallery{grid-template-columns:1fr 1fr;grid-template-rows:240px 150px 150px;gap:4px;}
+  .g-item.big{grid-row:auto;grid-column:span 2;}
   .hero h1{font-size:32px;}
-  .hero-price-card{position:static;margin-top:28px;display:inline-block;}
   .savings-banner{grid-template-columns:1fr 1fr;gap:20px;padding:24px;}
   .day-block{grid-template-columns:1fr;gap:16px;}
   .inc-grid{grid-template-columns:1fr;}
@@ -601,7 +613,15 @@ a{font-family:inherit;text-decoration:none;color:inherit;}
   .compare-row .label{grid-column:1/-1;}
   .solo-breakdown{grid-template-columns:1fr;}
   .trust-grid{grid-template-columns:repeat(2,1fr);}
-  .section{padding:48px 24px;}
+  .section{padding:40px 24px;}
+  .section-head{margin-bottom:24px;}
+  .quote-section{padding-bottom:0;}
+  .savings-section{padding-top:24px;}
+  .hook-block{padding:0;}
+  .hook-block .quote{font-size:22px;}
+  .day-block{padding:28px 0;}
+  .day-schedule li{grid-template-columns:56px 1fr;gap:12px;}
+  .cta-band{padding:48px 24px;}
   .section-title,.cta-inner h2{font-size:26px;}
   .book-bar{padding:14px 20px;flex-direction:column;text-align:center;}
 }
