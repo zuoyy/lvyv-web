@@ -22,6 +22,10 @@ npm ci
 npm run dev
 ```
 
+开发服务默认地址：http://localhost:18743。
+
+临时使用其他端口时，可运行 `npm run dev -- --port <端口号>`。
+
 Nuxt 开发服务器将 `/web-api/**` 代理到本地 `lvyv-server`，生产环境由 Nginx 转发。
 
 ## 验证与构建

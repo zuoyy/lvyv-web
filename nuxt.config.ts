@@ -2,6 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-07-18',
   devtools: { enabled: true },
+  devServer: { port: 18743 },
   features: {
     // SSR 首屏同时需要全局基础样式、导航和正文，避免等待多条样式请求后才能绘制。
     inlineStyles: true
