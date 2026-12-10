@@ -47,8 +47,8 @@
           <p class="foot-line">The First Friends in China.</p>
           <p class="foot-line">© {{ currentYear }} Beijing LVYV International Travel Co., Ltd.</p>
           <p class="foot-icp">
-            <a href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM=" target="_blank" rel="noopener noreferrer" referrerpolicy="origin" class="foot-record-link" aria-label="电子营业执照"><img src="/images/common/yyzz-48.webp" alt="电子营业执照" width="15" height="15" loading="lazy"></a>
-            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211" rel="noreferrer" target="_blank" class="foot-record-link"><img src="/images/common/gongan.webp" alt="公安备案图标" width="16" height="16" loading="lazy"><span>京公网安备11011302008211号</span></a>
+            <a href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM=" target="_blank" rel="noopener" referrerpolicy="origin" class="foot-record-link" aria-label="电子营业执照"><img src="/images/common/yyzz-48.webp" alt="电子营业执照" width="16" height="16" loading="lazy"></a>
+            <a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211" rel="noopener noreferrer" target="_blank" class="foot-record-link"><img src="/images/common/gongan.webp" alt="公安备案图标" width="16" height="16" loading="lazy"><span>京公网安备11011302008211号</span></a>
             <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="foot-record-link">京ICP备2026042546号-1</a>
           </p>
         </div>

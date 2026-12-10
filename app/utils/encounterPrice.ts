@@ -1,4 +1,6 @@
-type CatalogStatus = 'idle' | 'pending' | 'success' | 'error'
+export type CatalogStatus = 'idle' | 'pending' | 'success' | 'error'
+
+export type CatalogRefreshResult = 'success' | 'error'
 
 interface PriceProduct {
   lowestPrice?: number
@@ -8,6 +10,19 @@ interface PriceProduct {
 export interface EncounterPriceView {
   value: string
   showUnit: boolean
+}
+
+export function catalogRefreshState(hasCatalog: boolean, result: CatalogRefreshResult): CatalogStatus {
+  if (result === 'success') return 'success'
+  return hasCatalog ? 'success' : 'error'
+}
+
+export function catalogRefreshStartState(hasCatalog: boolean): CatalogStatus {
+  return hasCatalog ? 'success' : 'pending'
+}
+
+export function encounterCardAction(price: EncounterPriceView): string {
+  return price.value === 'Currently unavailable' ? 'View details' : 'Book this one'
 }
 
 export function encounterPriceView(quoted: boolean, status: CatalogStatus, product?: PriceProduct): EncounterPriceView {

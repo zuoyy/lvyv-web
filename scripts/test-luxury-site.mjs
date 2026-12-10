@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 import { luxuryPageError } from '../shared/utils/luxurySite.ts'
 import { encounterProductPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
-import { encounterPriceView } from '../app/utils/encounterPrice.ts'
+import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView } from '../app/utils/encounterPrice.ts'
 
 test('Encounters 目录价格兼容预渲染刷新、失败状态与 China SIM 套餐单位', () => {
   const pageSource = readFileSync(new URL('../app/pages/encounters/index.vue', import.meta.url), 'utf8')
@@ -20,6 +20,32 @@ test('Encounters 目录价格兼容预渲染刷新、失败状态与 China SIM �
   assert.deepEqual(encounterPriceView(false, 'success', { lowestPrice: 19.5, currency: 'USD' }), { value: '$19.50', showUnit: true })
   assert.match(pageSource, /productCode: 'CHINA-SIM', priceUnit: 'per plan, from'/)
   assert.doesNotMatch(pageSource, /productCode: 'CHINA-SIM'[^\n]*per 600 MB \/ day/)
+})
+
+test('Encounters 客户端目录状态刷新可从 SSR 错误恢复并保留已有数据', () => {
+  const listed = { lowestPrice: 53, currency: 'USD' }
+
+  let state = catalogRefreshStartState(false)
+  assert.equal(state, 'pending')
+  state = catalogRefreshState(true, 'success')
+  assert.equal(state, 'success')
+  assert.deepEqual(encounterPriceView(false, state, listed), { value: '$53', showUnit: true })
+  const unavailable = encounterPriceView(false, state)
+  assert.deepEqual(unavailable, { value: 'Currently unavailable', showUnit: false })
+  assert.equal(encounterCardAction(unavailable), 'View details')
+
+  const oldPrice = { lowestPrice: 28, currency: 'USD' }
+  state = catalogRefreshStartState(true)
+  assert.equal(state, 'success')
+  state = catalogRefreshState(true, 'error')
+  assert.equal(state, 'success')
+  assert.deepEqual(encounterPriceView(false, state, oldPrice), { value: '$28', showUnit: true })
+
+  state = catalogRefreshStartState(false)
+  state = catalogRefreshState(false, 'error')
+  const failed = encounterPriceView(false, state)
+  assert.deepEqual(failed, { value: 'Price unavailable', showUnit: false })
+  assert.equal(encounterCardAction(failed), 'Book this one')
 })
 
 test('活动入口策略覆盖生产域名、本地开发和停用入口', () => {
