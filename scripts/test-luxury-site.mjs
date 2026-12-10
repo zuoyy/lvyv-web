@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer, request as httpRequest } from 'node:http'
@@ -6,6 +7,20 @@ import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 import { luxuryPageError } from '../shared/utils/luxurySite.ts'
 import { encounterProductPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
+import { encounterPriceView } from '../app/utils/encounterPrice.ts'
+
+test('Encounters 目录价格兼容预渲染刷新、失败状态与 China SIM 套餐单位', () => {
+  const pageSource = readFileSync(new URL('../app/pages/encounters/index.vue', import.meta.url), 'utf8')
+  assert.match(pageSource, /onMounted\(\(\) => \{\s*void refreshClientCatalog\(\)\s*\}\)/)
+  assert.match(pageSource, /catalog\.value = await commerce\.products\(\)/)
+  assert.doesNotMatch(pageSource, /async\s*\(\)\s*=>\s*\{\s*try\s*\{\s*return await commerce\.products\(\)/)
+  assert.deepEqual(encounterPriceView(false, 'error'), { value: 'Price unavailable', showUnit: false })
+  assert.deepEqual(encounterPriceView(false, 'success'), { value: 'Currently unavailable', showUnit: false })
+  assert.deepEqual(encounterPriceView(false, 'success', { lowestPrice: 19, currency: 'USD' }), { value: '$19', showUnit: true })
+  assert.deepEqual(encounterPriceView(false, 'success', { lowestPrice: 19.5, currency: 'USD' }), { value: '$19.50', showUnit: true })
+  assert.match(pageSource, /productCode: 'CHINA-SIM', priceUnit: 'per plan, from'/)
+  assert.doesNotMatch(pageSource, /productCode: 'CHINA-SIM'[^\n]*per 600 MB \/ day/)
+})
 
 test('活动入口策略覆盖生产域名、本地开发和停用入口', () => {
   assert.equal(luxuryPageError('www.lvyv.com', '/luxury/featured-routes'), undefined)

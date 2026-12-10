@@ -33,7 +33,7 @@
       <div class="enc-bar">
         <div class="container">
           <div class="enc-tabs" role="tablist" aria-label="Type of service">
-            <button v-for="category in categories" :key="category.id" class="enc-tab" :class="{ 'is-on': activeCategory === category.id }" type="button" role="tab" :aria-selected="activeCategory === category.id" @click="selectCategory(category.id)">{{ category.label }}</button>
+            <button v-for="category in categories" :id="`enc-tab-${category.id}`" :key="category.id" class="enc-tab" :class="{ 'is-on': activeCategory === category.id }" type="button" role="tab" aria-controls="enc-panel" :aria-selected="activeCategory === category.id" :tabindex="activeCategory === category.id ? 0 : -1" @keydown="onTabKeydown($event, category.id)" @click="selectCategory(category.id)">{{ category.label }}</button>
           </div>
           <div class="enc-citybar">
             <div v-if="activeCategory !== 'travel'" class="enc-cities" role="group" aria-label="Filter by city">
@@ -44,7 +44,7 @@
         </div>
       </div>
 
-      <div class="container">
+      <div id="enc-panel" class="container" role="tabpanel" :aria-labelledby="`enc-tab-${activeCategory}`" tabindex="0">
         <header class="enc-list-head">
           <span class="enc-kicker">{{ activeInfo.letter }} · {{ activeInfo.label }} — {{ categoryCount }} {{ activeInfo.unit }}</span>
           <h2 class="enc-bar-title">{{ activeInfo.title }}</h2>
@@ -63,8 +63,8 @@
               <p>{{ card.description }}</p>
               <p class="enc-metas"><span>{{ card.meta[0] }}</span><span>{{ card.meta[1] }}</span></p>
               <div class="enc-foot">
-                <span class="enc-price"><b>{{ priceFor(card) }}</b><i>{{ card.priceUnit }}</i></span>
-                <NuxtLink class="link-arrow enc-go" :to="cardPath(card)">Book this one<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
+                <span class="enc-price"><b>{{ priceViewFor(card).value }}</b><i v-if="priceViewFor(card).showUnit">{{ card.priceUnit }}</i></span>
+                <NuxtLink class="link-arrow enc-go" :to="cardPath(card)">{{ priceViewFor(card).value === 'Currently unavailable' ? 'View details' : 'Book this one' }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
               </div>
             </div>
           </article>
@@ -92,9 +92,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterProducts } from '~~/shared/utils/encounterProducts'
+import { encounterPriceView } from '~/utils/encounterPrice'
 
 type CategoryId = 'health' | 'local' | 'travel'
 type CityId = 'all' | 'beijing' | 'xian'
@@ -131,7 +132,7 @@ const cards: EncounterCard[] = [
   { id: '14', category: 'local', city: 'xian', title: 'Tang Dynasty Tea Ritual', chineseTitle: '唐代煎茶礼', description: 'Cake tea ground to powder, a pinch of salt, whisked to foam — the original that Japanese matcha learned from four hundred years later.', meta: ['1.5 hours', 'Whisked tea'], image: 'tang-tea', alt: 'A tea master in Tang-dynasty dress whisking tea into a row of celadon bowls', slug: 'xian-tang-dynasty-tea-ritual', priceUnit: 'per person' },
   { id: '15', category: 'local', city: 'xian', title: 'Terracotta Warrior Clay Craft', chineseTitle: '兵马俑陶塑手作', description: 'The same clay and the same moulds the pits were built with. You shape one of your own, paint it, and carry it out in a box.', meta: ['2 hours', 'Real clay & moulds'], image: 'terracotta', alt: 'Travellers in orange aprons shaping clay figurines at a long workshop table, shelves of finished pieces behind', slug: 'xian-terracotta-clay-craft', priceUnit: 'per person' },
   { id: '16', category: 'local', city: 'xian', title: 'Hanfu & City Wall at Sunset', chineseTitle: '汉服妆造与城墙漫步', description: 'Full dress and styling, then the Ming wall as the light drops. A photographer walks with you; five retouched frames come back the next day.', meta: ['2 hours', 'Styling & photos'], image: 'hanfu', alt: "Three women in Tang-dynasty hanfu inside a painted hall in Xi'an", slug: 'xian-hanfu-city-wall-walk', priceUnit: 'per person' },
-  { id: '17', category: 'travel', city: 'all', title: 'China SIM Card', chineseTitle: 'SIM 卡订购与安装', description: 'A physical SIM, installed and activated with your passport when you arrive. Your maps, messages and everyday apps are ready before you leave the airport.', meta: ['In person', '3-minute setup'], image: 'sim', alt: "A traveller's hand holding a phone with Chinese apps installed, on a city street in China", productCode: 'CHINA-SIM', priceUnit: 'per 600 MB / day' },
+  { id: '17', category: 'travel', city: 'all', title: 'China SIM Card', chineseTitle: 'SIM 卡订购与安装', description: 'A physical SIM, installed and activated with your passport when you arrive. Your maps, messages and everyday apps are ready before you leave the airport.', meta: ['In person', '3-minute setup'], image: 'sim', alt: "A traveller's hand holding a phone with Chinese apps installed, on a city street in China", productCode: 'CHINA-SIM', priceUnit: 'per plan, from' },
   { id: '18', category: 'travel', city: 'all', title: 'Flights & Hotels', chineseTitle: '机票与酒店代订', description: 'Flights that fit the trip and hotels chosen around where you need to be. If plans move, a person makes the call for you — not a support queue.', meta: ['Human changes', '3 hotel tiers'], image: 'hotel', alt: 'The lobby of a contemporary hotel, with reception desks and low lounge seating', priceUnit: 'per trip', quoted: true },
   { id: '19', category: 'travel', city: 'all', title: 'Airport Pickup & Drop-off', chineseTitle: '接送机服务', description: 'A driver at the exit with your name, help with the bags, and a schedule built around your flight — including the one that lands late.', meta: ['Name board', '60 min waiting'], image: 'pickup', alt: 'A driver holding a welcome sign in an airport arrivals hall, a black sedan waiting behind him', priceUnit: 'per transfer', quoted: true },
   { id: '20', category: 'travel', city: 'all', title: 'Private Charter', chineseTitle: '包车服务', description: 'A car and driver by the day — cross-city, several stops, stop when you like. The driver knows the roads, you keep the timetable.', meta: ['Daily rate', '5–7 seats'], image: 'charter', alt: 'A black Toyota Alphard chartered for the day, parked at the entrance of a luxury hotel', priceUnit: 'per day', quoted: true },
@@ -178,18 +179,14 @@ const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: st
 const activeCategory = ref<CategoryId>('health')
 const activeCity = ref<CityId>('all')
 const commerce = useCommerce()
-const { data: catalog, status: catalogStatus, refresh: refreshCatalog } = await useAsyncData<CatalogProduct[]>(
+const { data: catalog, status: catalogStatus } = await useAsyncData<CatalogProduct[]>(
   'encounters-catalog-v2',
-  async () => {
-    try {
-      return await commerce.products()
-    } catch {
-      return []
-    }
-  },
+  () => commerce.products(),
+  { default: () => [] },
 )
+const catalogRequestFailed = ref(catalogStatus.value === 'error')
 onMounted(() => {
-  if (!catalog.value?.length) void refreshCatalog()
+  void refreshClientCatalog()
 })
 const catalogByCode = computed(() => new Map((catalog.value ?? []).map(product => [product.productCode, product])))
 const activeInfo = computed(() => categoryInfo[activeCategory.value])
@@ -210,28 +207,42 @@ function selectCategory(category: CategoryId) {
   activeCity.value = 'all'
 }
 
+async function refreshClientCatalog() {
+  try {
+    catalog.value = await commerce.products()
+    catalogRequestFailed.value = false
+  } catch {
+    catalogRequestFailed.value = true
+  }
+}
+
+function onTabKeydown(event: KeyboardEvent, category: CategoryId) {
+  const currentIndex = categories.findIndex(item => item.id === category)
+  let nextIndex = currentIndex
+  if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % categories.length
+  else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + categories.length) % categories.length
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = categories.length - 1
+  else return
+
+  event.preventDefault()
+  const nextCategory = categories[nextIndex]!
+  selectCategory(nextCategory.id)
+  void nextTick(() => document.getElementById(`enc-tab-${nextCategory.id}`)?.focus())
+}
+
 function cardPath(card: EncounterCard) {
   if (card.slug) return '/product/' + card.slug
   if (card.productCode === 'CHINA-SIM') return '/product/china-sim'
   return '/wish/create'
 }
 
-function priceFor(card: EncounterCard) {
-  if (card.quoted) return 'Quoted'
-  if (catalogStatus.value === 'pending' || catalogStatus.value === 'idle') return 'Checking price…'
+function priceViewFor(card: EncounterCard) {
   const mappedProduct = card.productCode ? undefined : encounterProducts.find(product => product.slug === card.slug)
   const productCode = card.productCode ?? mappedProduct?.code
   const product = productCode ? catalogByCode.value.get(productCode) : undefined
-  if (typeof product?.lowestPrice === 'number' && Number.isFinite(product.lowestPrice) && product.lowestPrice >= 0) {
-    try {
-      const maximumFractionDigits = Number.isInteger(product.lowestPrice) ? 0 : 2
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency || 'USD', minimumFractionDigits: maximumFractionDigits, maximumFractionDigits }).format(product.lowestPrice)
-    } catch {
-      const maximumFractionDigits = Number.isInteger(product.lowestPrice) ? 0 : 2
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: maximumFractionDigits, maximumFractionDigits }).format(product.lowestPrice)
-    }
-  }
-  return catalogStatus.value === 'error' ? 'Price unavailable' : 'Currently unavailable'
+  const status = catalogRequestFailed.value && !catalog.value?.length ? 'error' : catalogStatus.value
+  return encounterPriceView(Boolean(card.quoted), status, product)
 }
 
 const title = 'Encounters · LVYV — health, craft and travel services across China'

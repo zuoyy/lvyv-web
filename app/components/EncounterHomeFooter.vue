@@ -19,9 +19,9 @@
               required
               :aria-describedby="message ? 'enc-footer-feedback' : undefined"
               :aria-invalid="state === 'error'"
-              @input="state = 'idle'"
+              @input="resetFeedback"
             >
-            <button type="submit" :disabled="state === 'submitting' || state === 'done'">
+            <button type="submit" :disabled="state === 'submitting' || state === 'done' || state === 'already'">
               {{ buttonLabel }}
             </button>
           </form>
@@ -47,7 +47,7 @@
           <p class="foot-line">The First Friends in China.</p>
           <p class="foot-line">© {{ currentYear }} Beijing LVYV International Travel Co., Ltd.</p>
           <p class="foot-icp">
-            <a href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM=" target="_blank" rel="noopener" referrerpolicy="origin" class="foot-record-link" aria-label="电子营业执照"><img src="/images/common/yyzz-48.webp" alt="电子营业执照" width="16" height="16" loading="lazy"></a>
+            <a href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM=" target="_blank" rel="noopener noreferrer" referrerpolicy="origin" class="foot-record-link" aria-label="电子营业执照"><img src="/images/common/yyzz-48.webp" alt="电子营业执照" width="15" height="15" loading="lazy"></a>
             <a href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211" rel="noreferrer" target="_blank" class="foot-record-link"><img src="/images/common/gongan.webp" alt="公安备案图标" width="16" height="16" loading="lazy"><span>京公网安备11011302008211号</span></a>
             <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="foot-record-link">京ICP备2026042546号-1</a>
           </p>
@@ -85,6 +85,10 @@ const showChat = ref(false)
 const buttonLabel = computed(() => state.value === 'submitting' ? 'Sending...' : state.value === 'done' || state.value === 'already' ? 'Subscribed' : 'Subscribe')
 const message = computed(() => state.value === 'done' ? 'If confirmation is needed, check your inbox within 24 hours.' : state.value === 'already' ? 'This email is already subscribed.' : state.value === 'error' ? 'We could not start your subscription. Please try again.' : '')
 
+function resetFeedback() {
+  if (state.value !== 'submitting') state.value = 'idle'
+}
+
 async function subscribe() {
   if (!email.value.trim() || ['submitting', 'done', 'already'].includes(state.value)) return
   state.value = 'submitting'
@@ -108,13 +112,14 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('scroll', updateChatVisibility))
 </script>
 
-<style>
+<style scoped>
 .home-foot{--forest-deep:#0b3a30;--forest:#105446;--lime:#cff380;--lime-deep:#b9e45c;--ink:#16332a;position:relative;overflow:hidden;padding:60px 0 0;background:var(--forest-deep);color:#e9f2e6;font-family:Inter,Arial,sans-serif}
 .home-foot *{box-sizing:border-box}.home-foot .home-container{position:relative;z-index:3;width:90%;max-width:1200px;margin:0 auto;padding-bottom:24px}.foot-hills{position:absolute;right:0;bottom:0;z-index:1;width:62%;height:auto;opacity:.4;pointer-events:none}
 .foot-hero{display:grid;grid-template-columns:1fr 1.15fr .85fr;gap:44px;align-items:start}.foot-cta h3{margin:0;color:#fff;font:400 clamp(1.5rem,2.15vw,1.95rem)/1.26 "Playfair Display",Georgia,serif;letter-spacing:0}.foot-cta p{margin:14px 0 0;color:#a9c3ad;font-size:.8rem;line-height:1.72}
 .foot-sub{padding-top:2px}.home-foot .news-form{display:flex;align-items:center;max-width:440px;height:48px;overflow:hidden;border-radius:999px;background:#fff}.home-foot .news-form input{flex:1;min-width:0;padding:0 20px;border:0;outline:none;background:transparent;color:var(--ink);font:13.5px Inter,Arial,sans-serif}.home-foot .news-form input::placeholder{color:#8a9c90}.home-foot .news-form button{height:100%;padding:0 26px;border:0;background:var(--lime);color:var(--forest-deep);font:600 13.5px Inter,Arial,sans-serif;white-space:nowrap;cursor:pointer}.home-foot .news-form button:hover:not(:disabled){background:var(--lime-deep)}.home-foot .news-form button:disabled{opacity:.75;cursor:default}.news-feedback{margin:10px 0 0!important;color:var(--lime);font-size:12px;line-height:1.5}.news-feedback.is-error{color:#ffb7b7}
 .home-foot .social{display:flex;align-items:center;gap:24px;margin:24px 0 0;padding:0;list-style:none}.home-foot .social a{display:grid;width:30px;height:30px;place-items:center;color:#fff;opacity:.92;transition:color .2s,transform .2s,opacity .2s}.home-foot .social a:hover{color:var(--lime);opacity:1;transform:translateY(-2px)}.home-foot .social svg{display:block;width:auto;height:22px;fill:currentColor}
-.foot-tag{display:block;align-self:end;width:min(100%,280px);height:auto;aspect-ratio:382/91;margin:0 0 2px auto}.foot-divider{height:1px;margin:46px 0 38px;background:rgba(255,255,255,.16)}.foot-main{display:grid;grid-template-columns:.95fr 1.55fr;gap:52px;align-items:start}.foot-logo{display:block;width:auto;height:38px}.foot-line{margin:10px 0 0;color:#a9c3ad;font-size:.78rem;line-height:1.85}.foot-icp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;color:#7f9a85;font-size:11px;line-height:1.8}.home-foot .foot-record-link{display:inline-flex;align-items:center;gap:5px;color:#7f9a85;text-decoration:none}.home-foot .foot-record-link img{display:block;width:16px;height:16px;object-fit:contain}.home-foot .foot-record-link:hover{color:#bdcfbf}
+.foot-tag{display:block;align-self:end;width:min(100%,280px);height:auto;aspect-ratio:382/91;margin:0 0 2px auto}.foot-divider{height:1px;margin:46px 0 38px;background:rgba(255,255,255,.16)}.foot-main{display:grid;grid-template-columns:.95fr 1.55fr;gap:52px;align-items:start}.foot-logo{display:block;width:auto;height:38px}.foot-line{margin:10px 0 0;color:#a9c3ad;font-size:.78rem;line-height:1.85}.foot-icp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0;color:#7f9a85;font-size:.72rem;line-height:1.8}.home-foot .foot-record-link{display:inline-flex;align-items:center;gap:5px;color:#7f9a85;text-decoration:none}.home-foot .foot-record-link img{display:block;width:15px;height:15px;object-fit:contain}.home-foot .foot-record-link:hover{color:#bdcfbf}
+.home-foot a:focus-visible,.home-foot .news-form button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 .foot-links{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}.foot-links h5{margin:0 0 14px;color:#fff;font:600 12.5px Inter,Arial,sans-serif}.foot-links ul{margin:0;padding:0;list-style:none}.foot-links li{margin-bottom:9px}.foot-links a{color:#b3c9b6;font-size:12.5px;line-height:1.6;text-decoration:none}.foot-links a:hover{color:#fff}.home-foot .foot-pay{display:flex;justify-content:flex-end;gap:8px;margin:34px 0 0;padding:0;list-style:none}.foot-pay li{flex:0 0 48px;width:48px;height:30px;overflow:hidden;border-radius:3px;background:#fff}.foot-pay img{display:block;width:100%;height:100%;object-fit:contain}
 .home-foot .chat-fab{position:fixed;right:26px;bottom:26px;z-index:900;display:inline-flex;align-items:center;gap:9px;padding:13px 20px;transform:translateY(12px);border-radius:999px;background:var(--forest);color:#fff;font-size:13px;font-weight:600;opacity:0;pointer-events:none;text-decoration:none;transition:opacity .3s,transform .3s cubic-bezier(.22,.7,.2,1),background .2s}.home-foot .chat-fab.show{transform:none;opacity:1;pointer-events:auto}.home-foot .chat-fab:hover{background:var(--forest-deep)}.home-foot .chat-fab svg{width:17px;height:17px;color:var(--lime)}
 @media(max-width:991px){.home-foot{padding-top:44px}.foot-hero{grid-template-columns:1fr;gap:26px}.foot-cta h3{font-size:1.45rem}.home-foot .news-form{max-width:none}.foot-tag{width:min(70%,220px);margin:2px auto 0 0}.foot-divider{margin:30px 0 28px}.foot-main{grid-template-columns:1fr;gap:30px}.foot-links{grid-template-columns:1fr 1fr;gap:24px}.home-foot .foot-pay{justify-content:flex-start;flex-wrap:wrap;margin-top:26px}.foot-hills{right:-25%;bottom:0;width:130%;opacity:.32}.home-foot .chat-fab{right:14px;bottom:14px;padding:12px}.home-foot .chat-fab span{display:none}}
