@@ -244,7 +244,7 @@ const isFaqPage = computed(() => /^\/(?:en\/|zh\/)?faq(?:\/|$)/.test(currentPath
 const homePromotions = useHomePromotions()
 const isWishExperience = computed(() => currentPath.value === '/wish' || currentPath.value === '/wish/my')
 const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value))
-const hidesFooter = computed(() => isActivityPage.value || isWishExperience.value || currentPath.value === '/wish/create')
+const hidesFooter = computed(() => isHomePage.value || isActivityPage.value || isWishExperience.value || currentPath.value === '/wish/create')
 const activeSection = ref('hero')
 // Keep the first client render identical to SSR; sync scroll state after mount.
 const isScrolled = ref(false)
@@ -335,7 +335,7 @@ watch(memberToken, async (value) => {
   }
 })
 
-const handleScroll = () => { isScrolled.value = window.scrollY > 20 }
+const handleScroll = () => { isScrolled.value = window.scrollY > 24 }
 
 const handleDocumentClick = (event) => {
   if (accountMenu.value && !accountMenu.value.contains(event.target)) accountOpen.value = false
@@ -383,16 +383,20 @@ onBeforeUnmount(() => {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  min-width: 112px;
+  gap: 5px;
+  min-width: 108px;
   height: 32px;
-  padding: 0 10px;
-  border: 1px solid #698e4e;
-  border-radius: 20px;
-  color: #698e4e;
-  font: 400 12px/24px Roboto, sans-serif;
+  padding: 0 11px;
+  border: 1px solid rgba(16, 84, 70, 0.28);
+  border-radius: 999px;
+  color: #105446;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .nav-china-sim__icon {
@@ -431,7 +435,19 @@ onBeforeUnmount(() => {
 
 .nav-china-sim:hover,
 .nav-china-sim:focus-visible {
-  background: rgba(105, 142, 78, 0.12);
+  background: rgba(16, 84, 70, 0.06);
+  border-color: #105446;
+}
+
+.app-layout--wish .nav-china-sim {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+.app-layout--wish .nav-china-sim:hover,
+.app-layout--wish .nav-china-sim:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #fff;
 }
 
 .app-layout--wish .navbar,
@@ -498,14 +514,15 @@ onBeforeUnmount(() => {
   background-color: #fff;
 }
 
-@media (min-width: 769px) and (max-width: 1199px) {
+@media (min-width: 901px) and (max-width: 1199px) {
   .nav-container {
     width: calc(100% - 40px);
   }
 
   .nav-links {
-    gap: clamp(12px, 2vw, 24px);
-    margin-inline: 20px auto;
+    gap: clamp(16px, 2.2vw, 30px);
+    margin-left: clamp(24px, 3vw, 48px);
+    margin-right: auto;
   }
 
   .nav-actions {
@@ -513,7 +530,7 @@ onBeforeUnmount(() => {
   }
 
   .nav-start-planning {
-    padding-inline: 14px;
+    padding: 10px 18px;
     white-space: nowrap;
   }
 }
@@ -552,9 +569,12 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 680px) {
   .nav-china-sim {
     min-width: 0;
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11.5px;
   }
 }
 

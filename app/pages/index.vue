@@ -1,426 +1,649 @@
 <template>
-  <main class="home-v2">
-    <section id="hero" class="hero-v2" aria-labelledby="home-title">
-      <div
-        v-for="slide in requestedHeroSlides"
-        :key="slide.id"
-        class="hero-v2__slide"
-        :class="{ 'is-active': activeBg === slide.index }"
+  <div class="home-page">
+    <main>
+      <!-- ============ 1. HERO ============ -->
+      <section
+        id="hero"
+        class="hero"
+        :class="{ 'is-paused': heroPaused }"
+        aria-roledescription="carousel"
+        aria-label="LVYV introduction"
+        @mouseenter="pauseHero"
+        @mouseleave="resumeHero"
+        @touchstart.passive="onHeroTouchStart"
+        @touchend.passive="onHeroTouchEnd"
       >
-        <picture>
-          <source media="(max-width: 767px)" type="image/webp" :srcset="slide.mobileWebpSrcset">
-          <source media="(min-width: 1920px)" type="image/webp" :srcset="slide.wideWebpSrcset" sizes="100vw">
-          <source type="image/webp" :srcset="slide.webpSrcset" sizes="100vw">
-          <img
-            :ref="element => setHeroImageRef(element, slide.index)"
-            :src="slide.fallback"
-            :alt="slide.alt"
-            :width="slide.width"
-            :height="slide.height"
-            decoding="async"
-            loading="eager"
-            :fetchpriority="slide.index === 0 ? 'high' : 'low'"
-            @load="handleHeroLoad(slide.index, $event)"
-            @error="handleHeroError(slide.index)"
-          >
-        </picture>
-      </div>
-      <div class="hero-v2__content">
-        <h1 id="home-title" class="sr-only">Go, meet someone.</h1>
-        <img
-          class="hero-v2__title"
-          src="/images/home/banner-text.svg"
-          alt="Go, meet someone."
-          width="723"
-          height="171"
-        >
-        <p>"Your handcrafted China encounter starts here"</p>
-
-        <div class="hero-v2__actions">
-          <NuxtLink to="/wish" class="home-button home-button--primary">
-            <span>Start Your Journey</span>
-            <img src="/images/common/arrow-right.svg" alt="" aria-hidden="true">
-          </NuxtLink>
-          <NuxtLink to="/encounters" class="home-button home-button--outline">
-            <span>Watch Stories</span>
-            <img src="/images/common/arrow-right-contained.svg" alt="" aria-hidden="true">
-          </NuxtLink>
-        </div>
-      </div>
-
-      <div class="hero-v2__dots" aria-label="Banner slides">
-        <button
-          v-for="slide in homeHeroSlides"
+        <article
+          v-for="(slide, index) in heroSlides"
           :key="slide.id"
-          type="button"
-          :class="{ 'is-active': activeBg === slide.index }"
-          :aria-label="`Show banner ${slide.index + 1}`"
-          :aria-current="activeBg === slide.index ? 'true' : undefined"
-          @click="setBg(slide.index)"
-        />
-      </div>
-    </section>
-
-    <section class="audience-section" aria-labelledby="audience-title">
-      <div class="home-shell">
-        <header class="audience-section__header">
-          <p class="home-eyebrow">For the curious</p>
-          <h2 id="audience-title">Who is this for?</h2>
-          <p class="audience-section__intro">
-            For young explorers (18-36) who don't want packaged tours.<br>
-            You don't want to tick off landmarks.<br>
-            You want real encounters with people, stories, and a China you won't find on Google.
-          </p>
-        </header>
-
-        <div class="audience-grid">
-          <article v-for="item in audienceCards" :key="item.title" class="audience-card">
-            <img :src="item.image" :alt="item.alt" width="410" height="420" loading="lazy" decoding="async">
-            <div class="audience-card__shade" />
-            <div class="audience-card__content">
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.description }}</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="how-it-works" class="journey-section" aria-labelledby="journey-title">
-      <div class="home-shell journey-section__layout">
-        <div class="journey-heading">
-          <h2 id="journey-title">
-            <span>How it</span>
-            <strong>works</strong>
-          </h2>
-          <p><b>3</b> steps to your encounter</p>
-        </div>
-
-        <img
-          class="journey-section__art"
-          src="/images/home/bumps-up-figma.png"
-          alt=""
-          width="500"
-          height="680"
-          loading="lazy"
-          aria-hidden="true"
+          class="slide"
+          :class="[slide.variantClass, { 'is-active': activeSlide === index }]"
+          :aria-hidden="activeSlide === index ? 'false' : 'true'"
         >
-
-        <div class="journey-steps">
-          <NuxtLink v-for="step in journeySteps" :key="step.title" :to="step.to" class="journey-step">
-            <div class="journey-step__title">
-              <h3>{{ step.title }}</h3>
-              <img src="/images/home/journey-arrow.svg" alt="" aria-hidden="true">
+          <div class="slide-media">
+            <img
+              :src="slide.image"
+              :alt="slide.alt"
+              :width="slide.width"
+              :height="slide.height"
+              :style="slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined"
+              loading="eager"
+              :fetchpriority="index === 0 ? 'high' : 'low'"
+              decoding="async"
+            >
+          </div>
+          <div class="home-container slide-inner">
+            <h1 v-if="index === 0" class="slide-heading">
+              {{ slide.headingPrefix }}<span class="hw">{{ slide.headingHighlight }}</span>{{ slide.headingSuffix }}
+            </h1>
+            <h2 v-else class="slide-heading">
+              {{ slide.headingPrefix }}<span class="hw">{{ slide.headingHighlight }}</span>{{ slide.headingSuffix }}
+            </h2>
+            <p class="slide-copy">{{ slide.copy }}</p>
+            <p class="slide-lede" :style="slide.ledeMaxWidth ? { maxWidth: slide.ledeMaxWidth } : undefined">
+              {{ slide.lede }}
+            </p>
+            <div class="slide-actions">
+              <NuxtLink v-if="slide.ctaTo.startsWith('/')" class="btn btn-lime" :to="slide.ctaTo">
+                {{ slide.ctaLabel }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12h14" />
+                  <path d="M12.5 6.5L18 12l-5.5 5.5" />
+                </svg>
+              </NuxtLink>
+              <a v-else class="btn btn-lime" :href="slide.ctaTo">
+                {{ slide.ctaLabel }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12h14" />
+                  <path d="M12.5 6.5L18 12l-5.5 5.5" />
+                </svg>
+              </a>
             </div>
-            <p>{{ step.description }}</p>
-          </NuxtLink>
+          </div>
+        </article>
+
+        <div class="hero-dots" role="tablist" aria-label="Slides">
+          <button
+            v-for="(slide, index) in heroSlides"
+            :key="slide.id"
+            type="button"
+            class="hero-dot"
+            :class="{ 'is-active': activeSlide === index }"
+            role="tab"
+            :aria-selected="activeSlide === index ? 'true' : 'false'"
+            :aria-label="`Slide ${index + 1}`"
+            @click="goSlide(index)"
+          >
+            <i />
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ CITY TICKER ============ -->
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <div v-for="copy in 2" :key="copy" class="ticker-group">
+            <template v-for="city in tickerCities" :key="`${copy}-${city}`">
+              <span>{{ city }}</span>
+              <em aria-hidden="true">
+                <svg viewBox="0 0 16 16" role="presentation">
+                  <rect x=".7" y=".7" width="14.6" height="14.6" rx="1.1" fill="currentColor" />
+                  <text x="8" y="11.7" text-anchor="middle" font-size="10.6" fill="#fff" font-family="Songti SC,STSong,'Noto Serif SC',serif">遇</text>
+                </svg>
+              </em>
+            </template>
+          </div>
         </div>
       </div>
 
-      <NuxtLink to="/wish" class="home-button home-button--primary journey-section__button">
-        <svg viewBox="0 0 30 30" fill="none" aria-hidden="true" focusable="false">
-          <path
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M27.0886 2.04903C26.9267 2.117 26.8345 2.2653 26.6236 2.79704L26.4553 3.22108L25.9235 3.22184C25.4439 3.22249 25.3792 3.23585 25.2643 3.35813C25.0289 3.60874 25.1677 4.09055 25.5046 4.19257C25.5763 4.2143 25.7565 4.28344 25.9051 4.34626L26.1753 4.4604L26.2077 4.88936C26.2582 5.55768 26.462 5.83354 26.8503 5.7593C27.0626 5.71876 27.1572 5.59835 27.3496 5.12409C27.5064 4.73755 27.5237 4.71768 27.6882 4.73608C27.7835 4.74669 28.0051 4.73755 28.1807 4.71575C28.4343 4.68423 28.5395 4.63635 28.6934 4.48249C28.805 4.37087 28.8869 4.22936 28.8869 4.14809C28.8869 3.92807 28.5579 3.65913 28.1252 3.52548C27.9019 3.45651 27.7514 3.3787 27.7614 3.33733C27.7708 3.29854 27.794 3.06464 27.8131 2.81749C27.8451 2.40188 27.8373 2.35624 27.7081 2.20934C27.5545 2.03456 27.2875 1.96542 27.0886 2.04903ZM19.5113 2.29969C19.2004 2.51128 19.089 2.70458 19.0839 3.04073C19.0763 3.54352 19.4052 3.87159 19.9271 3.8819C20.3339 3.88993 20.5893 3.75704 20.7418 3.45803C20.8943 3.15926 20.8896 2.89735 20.7268 2.61341C20.4803 2.18362 19.9014 2.03421 19.5113 2.29969ZM14.3468 3.48739C14.2614 3.5338 14.1346 3.68919 14.0652 3.83268C13.9566 4.05686 13.9477 4.12647 14.0019 4.32762C14.0912 4.65921 14.3514 4.86317 14.6853 4.86317C15.3094 4.86317 15.6714 4.38335 15.4489 3.85091C15.2843 3.45698 14.7358 3.2761 14.3468 3.48739ZM22.5295 5.09508C22.465 5.12186 22.0102 5.51257 21.5186 5.96321C21.0271 6.41391 20.5481 6.81452 20.4542 6.85343C20.2997 6.91735 20.2367 6.9013 19.7951 6.68549C19.5266 6.55424 19.0036 6.27551 18.633 6.0661C17.8865 5.64428 17.6244 5.58792 17.4264 5.80659C17.2158 6.03938 17.2896 6.32573 17.8765 7.55344L18.419 8.68823L18.289 8.93327C18.1682 9.16102 17.9035 9.50872 17.5289 9.93153C17.4433 10.0282 17.1952 10.3221 16.9777 10.5847C16.6325 11.0013 16.5822 11.0923 16.5822 11.3003C16.5822 11.7257 16.8723 11.7547 18.4487 11.4875C19.1868 11.3623 19.4919 11.3319 19.562 11.3762C19.615 11.4098 19.9089 11.8331 20.215 12.3169C20.9544 13.4854 21.1011 13.6522 21.3895 13.6522C21.6927 13.6522 21.8187 13.4789 21.9079 12.939C21.9468 12.7037 22.0588 12.1737 22.1568 11.7612C22.3022 11.1498 22.3606 10.9945 22.4728 10.921C22.6253 10.821 22.9398 10.7384 24.0166 10.5152C24.7987 10.3532 24.993 10.2569 25.0512 10.0024C25.105 9.76764 24.9686 9.59579 24.5076 9.31706C23.6325 8.78796 23.0307 8.40235 22.9151 8.29647C22.7374 8.13382 22.7553 7.81366 23.0336 6.16964C23.1732 5.3451 23.1735 5.35542 23.0009 5.1828C22.8521 5.03397 22.7308 5.01141 22.5295 5.09508ZM26.9826 7.40632C26.7607 7.50423 26.6313 7.6493 26.5128 7.9329C26.4059 8.18866 26.4363 8.42509 26.6137 8.71712C26.7652 8.96649 26.9971 9.08198 27.3459 9.08169C27.7082 9.08139 27.9665 8.9243 28.1294 8.60503C28.5102 7.85854 27.7525 7.06647 26.9826 7.40632ZM12.2504 7.8368C12.1284 7.93612 11.898 8.65577 11.8957 8.94481C11.8948 9.06176 11.8557 9.07442 11.382 9.11098C10.4539 9.18264 10.2619 9.29116 10.3388 9.70091C10.3811 9.92608 10.5907 10.1002 10.8986 10.1657C11.1786 10.2253 11.4044 10.3473 11.4488 10.463C11.469 10.5159 11.4194 10.7691 11.3384 11.0254C11.1782 11.5325 11.1896 11.7281 11.3871 11.8665C11.6652 12.0613 12.1289 11.8975 12.5348 11.4612C12.613 11.3772 12.697 11.3085 12.7217 11.3085C12.7463 11.3085 12.8888 11.4143 13.0383 11.5437C13.3505 11.8139 13.5965 11.953 13.7623 11.953C13.9277 11.953 14.2385 11.6725 14.2385 11.5232C14.2385 11.4536 14.1554 11.1474 14.054 10.8428C13.9525 10.5382 13.8931 10.2809 13.9221 10.2711C13.9511 10.2614 14.1857 10.115 14.4436 9.946C14.8672 9.66809 14.9139 9.61887 14.9296 9.43348C14.9621 9.04694 14.8678 8.99661 14.0696 8.97452L13.3637 8.95501L13.2021 8.45889C13.1132 8.18602 12.9927 7.91133 12.9341 7.84852C12.7978 7.70227 12.4236 7.69589 12.2504 7.8368ZM17.2561 12.357C17.1594 12.4178 14.9458 14.6062 12.337 17.2201C9.23668 20.3265 7.55363 21.9725 7.47763 21.9725C7.41371 21.9725 7.21267 22.0143 7.03091 22.0653C6.70806 22.1559 6.64572 22.213 4.32834 24.5409C2.79459 26.0816 1.91685 27.0066 1.84472 27.1581C1.66994 27.5253 1.69004 28.029 1.8933 28.3752C2.13119 28.7804 2.45638 28.9718 2.90058 28.9681C3.10584 28.9663 3.3282 28.9253 3.4349 28.8697C3.72769 28.7169 8.25259 24.1642 8.41478 23.8592C8.52916 23.6441 8.55494 23.5085 8.55529 23.121L8.5557 22.6464L12.8769 18.3104C18.2152 12.9539 18.1057 13.0687 18.1057 12.8279C18.1057 12.6891 18.0515 12.5896 17.8964 12.4433C17.6585 12.2189 17.5078 12.1986 17.2561 12.357ZM9.61068 12.9519C9.48711 12.9801 9.31964 13.0918 9.18588 13.2352C8.98806 13.4472 8.96504 13.5042 8.96527 13.7818C8.96562 14.3243 9.32363 14.7063 9.83222 14.7067C10.2775 14.7071 10.6037 14.4464 10.726 13.9923C10.8882 13.3897 10.2602 12.8038 9.61068 12.9519ZM24.6036 13.6095C24.3159 13.8016 24.1879 14.0823 24.2158 14.4598C24.2346 14.7148 24.2732 14.8049 24.4345 14.9714C24.7865 15.3345 25.1834 15.3742 25.6139 15.0893C26.1078 14.7625 26.0639 13.8832 25.538 13.5693C25.3037 13.4294 24.8435 13.4491 24.6036 13.6095ZM20.01 16.1691C19.5389 16.2788 19.3088 16.5716 19.3088 17.0613C19.3088 17.6097 19.65 17.9589 20.1857 17.9589C20.6571 17.9589 21.0134 17.6487 21.0757 17.1843C21.1627 16.5359 20.6267 16.0253 20.01 16.1691Z"
-            fill="white"
-          />
-        </svg>
-        <span>Start Your Wish</span>
-      </NuxtLink>
-    </section>
+      <!-- ============ 2. SERVICES ============ -->
+      <section id="services" class="services">
+        <div class="home-container">
+          <div class="jx-head reveal" :class="{ in: revealed['jx-head'] }" data-reveal="jx-head">
+            <div>
+              <span class="eyebrow">Our services</span>
+              <h2 class="sec-title sec-title--wide">
+                You bring the curiosity.<br>We bring <span class="hl">the rest</span>.
+              </h2>
+            </div>
+            <div class="jx-controls">
+              <div class="jx-tabs" role="tablist" aria-label="Service categories">
+                <button
+                  v-for="(panel, index) in servicePanels"
+                  :key="panel.id"
+                  type="button"
+                  class="jx-tab"
+                  :class="{ 'is-active': activeService === index }"
+                  role="tab"
+                  :aria-selected="activeService === index ? 'true' : 'false'"
+                  :aria-controls="panel.id"
+                  @click="selectService(index)"
+                >
+                  {{ panel.tabLabel }}
+                </button>
+                <NuxtLink class="jx-all" to="/wish">
+                  View all
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
 
-    <section
-      id="curated-encounters"
-      class="curated-section"
-      :class="{ 'is-in-view': isEncountersInView }"
-      aria-labelledby="curated-title"
-    >
-      <div class="curated-section__stage">
-        <header class="curated-section__header">
-          <h2 id="curated-title">Curated Encounters</h2>
-          <p>Don't know where to start? Pick an encounter.</p>
-        </header>
-
-        <div class="encounter-deck">
-          <picture class="encounter-card encounter-card--beijing">
-            <source type="image/webp" srcset="/images/home/encounter-beijing-582.webp">
-            <img
-              src="/images/home/encounter-beijing-582.png"
-              alt="BEIJING 北京"
-              width="278"
-              height="389"
-              loading="lazy"
-              decoding="async"
+          <div
+            ref="svcCardRef"
+            class="jx-card reveal"
+            :class="{ in: revealed['jx-card'] }"
+            data-reveal="jx-card"
+            @mouseenter="pauseServiceCycle"
+            @mouseleave="resumeServiceCycle"
+          >
+            <article
+              v-for="(panel, index) in servicePanels"
+              :id="panel.id"
+              :key="panel.id"
+              class="jx-panel"
+              :class="{ 'is-active': activeService === index }"
+              role="tabpanel"
             >
-          </picture>
+              <figure class="jx-media">
+                <img
+                  :src="panel.image"
+                  :alt="panel.imageAlt"
+                  :width="panel.width"
+                  :height="panel.height"
+                  loading="eager"
+                  decoding="async"
+                >
+                <figcaption class="jx-caption">
+                  <h3>{{ panel.title }}</h3>
+                  <p>{{ panel.subtitle }}</p>
+                </figcaption>
+              </figure>
+              <aside class="jx-aside">
+                <span class="jx-label">Top services</span>
+                <ul>
+                  <li v-for="item in panel.items" :key="item.label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <template v-for="(shape, sIdx) in item.shapes" :key="sIdx">
+                        <path v-if="shape.tag === 'path'" :d="shape.d" :stroke-dasharray="shape.dash" />
+                        <circle v-else-if="shape.tag === 'circle'" :cx="shape.cx" :cy="shape.cy" :r="shape.r" />
+                        <rect v-else-if="shape.tag === 'rect'" :x="shape.x" :y="shape.y" :width="shape.width" :height="shape.height" :rx="shape.rx" />
+                      </template>
+                    </svg>
+                    {{ item.label }}
+                  </li>
+                </ul>
+                <a class="jx-btn" href="#wish">
+                  {{ panel.ctaLabel }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+                <span class="jx-meta">{{ panel.meta }}</span>
+              </aside>
+            </article>
+          </div>
 
-          <picture class="encounter-card encounter-card--chengdu">
-            <source type="image/webp" srcset="/images/home/encounter-chengdu-582.webp">
-            <img
-              src="/images/home/encounter-chengdu-582.png"
-              alt="CHENGDU 成都"
-              width="278"
-              height="389"
-              loading="lazy"
-              decoding="async"
-            >
-          </picture>
+          <p class="svc-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v.01M11 12h1v4h1" />
+            </svg>
+            Every service can be booked on its own — or folded into a single wish.
+          </p>
 
-          <picture class="encounter-card encounter-card--xian">
-            <source type="image/webp" srcset="/images/home/encounter-xian-582.webp">
-            <img
-              src="/images/home/encounter-xian-582.png"
-              alt="XI'AN 西安"
-              width="278"
-              height="389"
-              loading="lazy"
-              decoding="async"
-            >
-          </picture>
-        </div>
-      </div>
-    </section>
-
-    <section id="wish-pool" class="home-wish-section" aria-labelledby="wish-pool-title">
-      <div class="home-wish-section__stage">
-        <header class="home-wish-section__header">
-          <h2 id="wish-pool-title" class="sr-only">Wish Pool</h2>
-          <div class="home-wish-section__ellipse" aria-hidden="true" />
-          <p class="home-wish-section__title" aria-hidden="true">Wish Pool</p>
-          <p class="home-wish-section__subtitle" aria-hidden="true">What do you wish to experience in China?</p>
-          <img class="home-wish-section__spark" src="/images/home/wish-icon-corner.svg" alt="" width="35" height="39" aria-hidden="true">
-          <img class="home-wish-section__globe" src="/images/home/wish-icon-globe.svg" alt="" width="53" height="53" aria-hidden="true">
-        </header>
-
-        <div class="home-wish-cloud" aria-label="Wishes shared by travelers">
-          <div v-for="(row, rowIndex) in wishRows" :key="rowIndex" class="home-wish-row" :class="`home-wish-row--${rowIndex === 0 ? 'left' : 'right'}`">
-            <div class="home-wish-row__track">
-              <div v-for="copy in 2" :key="copy" class="home-wish-row__group" :aria-hidden="copy === 2 ? 'true' : undefined">
-                <article v-for="wish in row" :key="`${copy}-${wish.id}`" class="home-wish-bubble" :class="`home-wish-bubble--${wish.style}`">
-                  <p>{{ wish.text }}</p>
-                  <span>{{ wish.passenger }}</span>
+          <div class="routes reveal" :class="{ in: revealed['routes'] }" data-reveal="routes">
+            <div class="rt-head">
+              <h3>Start your journey now</h3>
+              <p>The routes we run most often — private guide, small group, no shopping stops.</p>
+              <NuxtLink class="rt-all" to="/encounters">
+                View all China itineraries
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </NuxtLink>
+            </div>
+            <div class="rt-wrap">
+              <div ref="rtTrackRef" class="rt-track" @scroll.passive="updateRoutesNav">
+                <article v-for="routeCard in routeCards" :key="routeCard.city" class="rt-card">
+                  <img
+                    :src="routeCard.image"
+                    :alt="routeCard.alt"
+                    width="760"
+                    height="1013"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                  <span class="rt-badge">{{ routeCard.duration }}</span>
+                  <div class="rt-body">
+                    <h4>{{ routeCard.city }}</h4>
+                    <span>{{ routeCard.price }}</span>
+                    <a class="rt-btn" href="#wish">Explore trip</a>
+                  </div>
                 </article>
               </div>
+              <button
+                type="button"
+                class="rt-nav prev"
+                :disabled="rtPrevDisabled"
+                aria-label="Previous routes"
+                @click="scrollRoutes(-440)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M15 6l-6 6 6 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="rt-nav next"
+                :disabled="rtNextDisabled"
+                aria-label="Next routes"
+                @click="scrollRoutes(440)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. WISH ============ -->
+      <section id="wish" class="wish">
+        <div class="wish-band">
+          <div class="home-container">
+            <div class="head-center reveal" :class="{ in: revealed['wish-head'] }" data-reveal="wish-head">
+              <span class="eyebrow">How it works</span>
+              <h2 class="sec-title sec-title--wide">
+                From one sentence to<br><span class="hl">a journey you can take</span>
+              </h2>
+              <p class="sec-lead">No forty-field forms. One sentence, then a real person builds it — and you see every step.</p>
+            </div>
+
+            <div class="flow reveal" :class="{ in: revealed['wish-flow'] }" data-reveal="wish-flow">
+              <article v-for="step in flowSteps" :key="step.num" class="flow-step">
+                <span class="flow-num">{{ step.num }}</span>
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.copy }}</p>
+                <em>{{ step.badge }}</em>
+              </article>
+            </div>
+
+            <div class="flow-cta reveal" :class="{ in: revealed['wish-cta'] }" data-reveal="wish-cta">
+              <NuxtLink class="flow-btn" to="/wish">
+                Start your wish
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </NuxtLink>
             </div>
           </div>
         </div>
 
-        <NuxtLink to="/wish" class="home-wish-action">
-          <span>Make a Wish</span>
-          <img src="/images/home/cursor-wish.svg" alt="" width="32" height="32" aria-hidden="true">
-        </NuxtLink>
-      </div>
-    </section>
-
-    <section class="stories-section" aria-labelledby="stories-title">
-      <div class="home-shell">
-        <header class="stories-section__header">
-          <h2 id="stories-title">Encounter Stories</h2>
-          <p>Real stories from real encounters</p>
-        </header>
-
-        <div class="story-grid">
-          <button
-            v-for="story in stories"
-            :key="story.title"
-            type="button"
-            class="story-card"
-            :aria-label="`Play ${story.title}`"
-            @click="openStoryVideo(story, $event)"
-          >
-            <img :src="story.image" :alt="story.alt" width="400" height="480" loading="lazy" decoding="async">
-            <div class="story-card__shade" />
-            <span class="story-card__play" aria-hidden="true">
-              <font-awesome-icon :icon="['fas', 'play']" />
-            </span>
-            <div class="story-card__content">
-              <h3>{{ story.title }}</h3>
-              <p>{{ story.description }}</p>
-              <span class="story-card__link">
-                <img src="/images/common/arrow-up-right.svg" alt="" aria-hidden="true">
-                Learn more
-              </span>
+        <div class="home-container wish-rest">
+          <div class="belief reveal" :class="{ in: revealed['belief'] }" data-reveal="belief">
+            <p class="belief-quote">“A journey should begin with a <em>feeling</em>,<br>not with a form.”</p>
+            <div class="belief-grid">
+              <article v-for="card in beliefCards" :key="card.title">
+                <h3>{{ card.title }}</h3>
+                <p>{{ card.copy }}</p>
+              </article>
             </div>
-          </button>
-        </div>
+          </div>
 
-        <div class="stories-section__more">
-          <NuxtLink to="/encounters" class="see-more-button">
-            <span>See more</span>
-            <span class="see-more-button__icon" aria-hidden="true">
-              <font-awesome-icon :icon="['fas', 'chevron-right']" />
-            </span>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
+          <div class="example reveal" :class="{ in: revealed['example'] }" data-reveal="example">
+            <span class="ex-head">A real wish, twenty-four hours later</span>
 
-    <section id="start-journey" class="newsletter-section">
-      <div class="container newsletter-grid">
-        <div class="newsletter-signup">
-          <h3>Start your journey<br>with LVYV</h3>
-          <p>Subscribe for travel inspiration,<br>updates, and special offers.</p>
-          <div class="signup-capsule">
-            <form id="newsletterForm" class="signup-form-inline" @submit.prevent="handleSubscribe">
+            <div class="ex-visual">
+              <figure class="ex-photo">
+                <img
+                  src="/images/home/wish-terracotta.webp"
+                  alt="A family making terracotta warriors with a local host at the HAN workshop in Xi’an"
+                  width="1200"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <figcaption>HAN Terracotta Workshop · Xi’an</figcaption>
+              </figure>
+              <div class="wish-note">
+                <p class="wish-quote">“I want to come to Xi’an — and make a terracotta warrior with my own hands.”</p>
+                <div class="wish-meta">
+                  <span>Wish <b>#291</b></span>
+                  <span>Amelia · Australia</span>
+                  <span>Received <b>14:32</b></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ex-arrow">
+              <span class="circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+              <span>24 h later</span>
+            </div>
+
+            <div class="plan">
+              <div class="plan-head">
+                <h4>Day 2 · Xi’an</h4>
+                <span>3 hours, private</span>
+              </div>
+              <div class="plan-row">
+                <span class="plan-time">09:10</span>
+                <span><b>Ms. Yang meets you at the workshop</b><i>Clay on the table before you sit down.</i></span>
+              </div>
+              <div class="plan-row">
+                <span class="plan-time">09:40</span>
+                <span><b>Press, trim, stand him up</b><i>Two warriors each — the moulds are 2,000 years old.</i></span>
+              </div>
+              <div class="plan-row">
+                <span class="plan-time">11:20</span>
+                <span><b>Paint the armour, pack the kiln</b><i>Yours is fired and shipped home.</i></span>
+              </div>
+              <div class="plan-foot">¥480 per person · English host · no shopping stops</div>
+            </div>
+          </div>
+
+          <div class="assure reveal" :class="{ in: revealed['assure'] }" data-reveal="assure">
+            <div v-for="item in assurances" :key="item.title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+              <span><b>{{ item.title }}</b><span>{{ item.copy }}</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. THREE KINDS OF SERVICE ============ -->
+      <section id="catalog" class="kinds">
+        <div class="home-container">
+          <div class="kinds-head reveal" :class="{ in: revealed['kinds-head'] }" data-reveal="kinds-head">
+            <span class="eyebrow">What you can book</span>
+            <h2>Three kinds of services.<br>Each one booked <em>on its own</em>.</h2>
+            <p>Seven of each, priced one by one — book a single piece of the trip, or fold all of it into one wish.</p>
+          </div>
+
+          <div class="kinds-grid">
+            <article
+              v-for="(kind, index) in serviceKinds"
+              :key="kind.letter"
+              class="kinds-item reveal"
+              :class="{ in: revealed[`kind-${index}`] }"
+              :data-reveal="`kind-${index}`"
+            >
+              <figure>
+                <img
+                  :src="kind.image"
+                  :alt="kind.alt"
+                  :width="kind.width"
+                  :height="kind.height"
+                  :style="kind.imageFilter ? { filter: kind.imageFilter } : undefined"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </figure>
+              <span class="kinds-letter">{{ kind.letter }}</span>
+              <h3>{{ kind.title }}</h3>
+              <span class="kinds-sub">{{ kind.sub }}</span>
+              <p>{{ kind.copy }}</p>
+              <div class="kinds-foot">
+                <span class="kinds-pill">{{ kind.pill }}</span>
+                <b>{{ kind.price }}</b>
+              </div>
+            </article>
+          </div>
+
+          <div class="kinds-note reveal" :class="{ in: revealed['kinds-note'] }" data-reveal="kinds-note">
+            <p>These three are what we do most. A city you want, a thing you want to try, or something that isn’t on any list — just say it.</p>
+            <NuxtLink class="link-arrow" to="/wish">
+              Tell us your wish
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </NuxtLink>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ 5. FOOTER ============ -->
+    <footer id="contact" class="footer home-foot">
+      <img
+        class="foot-hills"
+        src="/images/home/foot-hills.webp"
+        alt=""
+        width="1200"
+        height="164"
+        loading="lazy"
+        decoding="async"
+        aria-hidden="true"
+      >
+      <div class="home-container">
+        <div class="foot-hero">
+          <div class="foot-cta">
+            <h3>Start your journey<br>with LVYV</h3>
+            <p>Subscribe for travel inspiration,<br>updates, and special offers.</p>
+          </div>
+
+          <div class="foot-sub">
+            <form id="newsletterForm" class="news-form" @submit.prevent="handleSubscribe">
               <input
                 v-model="newsletterEmail"
                 type="email"
                 placeholder="Enter your email"
+                aria-label="Enter your email"
                 autocomplete="email"
                 maxlength="254"
                 required
-                class="input-email-capsule"
                 :aria-describedby="newsletterMessage ? 'newsletter-feedback' : undefined"
                 :aria-invalid="newsletterState === 'error'"
                 @input="resetNewsletterFeedback"
               >
               <button
                 type="submit"
-                class="btn-subscribe-capsule"
                 :disabled="newsletterSubmitting || newsletterResolved"
               >
                 {{ newsletterButtonLabel }}
               </button>
             </form>
+            <p
+              v-if="newsletterMessage"
+              id="newsletter-feedback"
+              class="news-feedback"
+              :class="{ 'is-error': newsletterState === 'error' }"
+              role="status"
+            >
+              {{ newsletterMessage }}
+            </p>
+            <ul class="social">
+              <li>
+                <a href="https://www.facebook.com/share/1GL3GD5YAS" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                  <svg viewBox="0 0 320 512" aria-hidden="true"><path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z" /></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://pin.it/3S1tpsiOy" target="_blank" rel="noopener noreferrer" aria-label="Pinterest">
+                  <svg viewBox="0 0 496 512" aria-hidden="true"><path d="M496 256c0 137-111 248-248 248-25.6 0-50.2-3.9-73.4-11.1 10.1-16.5 25.2-43.5 30.8-65 3-11.6 15.4-59 15.4-59 8.1 15.4 31.7 28.5 56.8 28.5 74.8 0 128.7-68.8 128.7-154.3 0-81.9-66.9-143.2-152.9-143.2-107 0-163.9 71.8-163.9 150.1 0 36.4 19.4 81.7 50.3 96.1 4.7 2.2 7.2 1.2 8.3-3.3.8-3.4 5-20.3 6.9-28.1.6-2.5.3-4.7-1.7-7.1-10.1-12.5-18.3-35.3-18.3-56.6 0-54.7 41.4-107.6 112-107.6 60.9 0 103.6 41.5 103.6 100.9 0 67.1-33.9 113.6-78 113.6-24.3 0-42.6-20.1-36.7-44.8 7-29.5 20.5-61.3 20.5-82.6 0-19-10.2-34.9-31.4-34.9-24.9 0-44.9 25.7-44.9 60.2 0 22 7.4 36.8 7.4 36.8s-24.5 103.8-29 123.2c-5 21.4-3 51.6-.9 71.2C65.4 450.9 0 361.1 0 256 0 119 111 8 248 8s248 111 248 248z" /></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/lvyvofficial" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                  <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" /></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://x.com/lvyvofficial" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+                  <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z" /></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.tiktok.com/@lvyvofficial" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                  <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z" /></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.reddit.com/r/lvyvchina" target="_blank" rel="noopener noreferrer" aria-label="Reddit">
+                  <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M0 256C0 114.6 114.6 0 256 0S512 114.6 512 256s-114.6 256-256 256L37.1 512c-13.7 0-20.5-16.5-10.9-26.2L75 437C28.7 390.7 0 326.7 0 256zM349.6 153.6c23.6 0 42.7-19.1 42.7-42.7s-19.1-42.7-42.7-42.7c-20.6 0-37.8 14.6-41.8 34c-34.5 3.7-61.4 33-61.4 68.4l0 .2c-37.5 1.6-71.8 12.3-99 29.1c-10.1-7.8-22.8-12.5-36.5-12.5c-33 0-59.8 26.8-59.8 59.8c0 24 14.1 44.6 34.4 54.1c2 69.4 77.6 125.2 170.6 125.2s168.7-55.9 170.6-125.3c20.2-9.6 34.1-30.2 34.1-54c0-33-26.8-59.8-59.8-59.8c-13.7 0-26.3 4.6-36.4 12.4c-27.4-17-62.1-27.7-100-29.1l0-.2c0-25.4 18.9-46.5 43.4-49.9l0 0c4.4 18.8 21.3 32.8 41.5 32.8zM177.1 246.9c16.7 0 29.5 17.6 28.5 39.3s-13.5 29.6-30.3 29.6s-31.4-8.8-30.4-30.5s15.4-38.3 32.1-38.3zm190.1 38.3c1 21.7-13.7 30.5-30.4 30.5s-29.3-7.9-30.3-29.6c-1-21.7 11.8-39.3 28.5-39.3s31.2 16.6 32.1 38.3zm-48.1 56.7c-10.3 24.6-34.6 41.9-63 41.9s-52.7-17.3-63-41.9c-1.2-2.9 .8-6.2 3.9-6.5c18.4-1.9 38.3-2.9 59.1-2.9s40.7 1 59.1 2.9c3.1 .3 5.1 3.6 3.9 6.5z" /></svg>
+                </a>
+              </li>
+            </ul>
           </div>
-          <div
-            v-if="newsletterMessage"
-            id="newsletter-feedback"
-            class="newsletter-feedback"
-            :class="{ error: newsletterState === 'error' }"
-            role="status"
-          >
-            <font-awesome-icon :icon="['fas', newsletterState === 'error' ? 'circle-exclamation' : 'circle-check']" aria-hidden="true" />
-            <span>{{ newsletterMessage }}</span>
+
+          <img class="foot-tag" src="/images/common/footer-slogan.svg" alt="Go, meet someone." width="382" height="91">
+        </div>
+
+        <div class="foot-divider" />
+
+        <div class="foot-main">
+          <div class="foot-brand">
+            <img class="foot-logo" src="/images/common/logo-footer.svg" alt="LVYV 旅遇">
+            <p class="foot-line">The First Friends in China.</p>
+            <p class="foot-line">&copy; {{ currentYear }} Beijing LVYV International Travel Co., Ltd.</p>
+            <p class="foot-icp">
+              <a
+                href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM="
+                target="_blank"
+                rel="noopener"
+                referrerpolicy="origin"
+                class="foot-record-link"
+                aria-label="电子营业执照"
+              >
+                <img src="/images/common/yyzz-48.webp" alt="电子营业执照" width="16" height="16" loading="lazy">
+              </a>
+              <a
+                href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211"
+                rel="noreferrer"
+                target="_blank"
+                class="foot-record-link"
+              >
+                <img src="/images/common/gongan.webp" alt="公安备案图标" width="16" height="16" loading="lazy">
+                <span>京公网安备11011302008211号</span>
+              </a>
+              <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="foot-record-link">
+                京ICP备2026042546号-1
+              </a>
+            </p>
+          </div>
+
+          <div class="foot-links">
+            <div>
+              <h5>Explore</h5>
+              <ul>
+                <li><a href="#hero">All Cities</a></li>
+                <li><a href="#services">Top Experiences</a></li>
+                <li><a href="#services">Luxury Collection</a></li>
+              </ul>
+            </div>
+            <div>
+              <h5>Community</h5>
+              <ul>
+                <li><NuxtLink to="/encounters">Encounters</NuxtLink></li>
+                <li><a href="#wish">Wish Pool</a></li>
+                <li><NuxtLink to="/about">Mission</NuxtLink></li>
+              </ul>
+            </div>
+            <div>
+              <h5>Company</h5>
+              <ul>
+                <li><NuxtLink to="/about">About Us</NuxtLink></li>
+                <li><a href="#contact">Careers</a></li>
+                <li><a href="#contact">Contact</a></li>
+              </ul>
+            </div>
+            <div>
+              <h5>Support</h5>
+              <ul>
+                <li><NuxtLink to="/en/faq/">FAQ</NuxtLink></li>
+                <li><NuxtLink to="/terms">Terms &amp; Conditions</NuxtLink></li>
+                <li><NuxtLink to="/intellectual-property-rights">Intellectual Property Rights</NuxtLink></li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div class="slogan-visual">
-          <img src="/images/common/footer-slogan.svg" alt="Go, meet someone." class="slogan-text">
-          <div class="social-links">
-            <a href="https://www.facebook.com/share/1GL3GD5YAS" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><font-awesome-icon :icon="['fab', 'facebook']" aria-hidden="true" /></a>
-            <a href="https://pin.it/3S1tpsiOy" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><font-awesome-icon :icon="['fab', 'pinterest']" aria-hidden="true" /></a>
-            <a href="https://www.instagram.com/lvyvofficial" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><font-awesome-icon :icon="['fab', 'instagram']" aria-hidden="true" /></a>
-            <a href="https://x.com/lvyvofficial" target="_blank" rel="noopener noreferrer" aria-label="X"><font-awesome-icon :icon="['fab', 'twitter']" aria-hidden="true" /></a>
-            <a href="https://www.tiktok.com/@lvyvofficial" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><font-awesome-icon :icon="['fab', 'tiktok']" aria-hidden="true" /></a>
-            <a href="https://www.reddit.com/r/lvyvchina" target="_blank" rel="noopener noreferrer" aria-label="Reddit"><font-awesome-icon :icon="['fab', 'reddit']" aria-hidden="true" /></a>
-          </div>
-        </div>
+        <ul class="foot-pay" aria-label="Accepted payment methods">
+          <li><img src="/images/payment/visa.webp" alt="Visa" width="320" height="200" loading="lazy"></li>
+          <li><img src="/images/payment/mastercard.webp" alt="Mastercard" width="320" height="200" loading="lazy"></li>
+          <li><img src="/images/payment/maestro.webp" alt="Maestro" width="320" height="200" loading="lazy"></li>
+          <li><img src="/images/payment/discover.webp" alt="Discover" width="288" height="200" loading="lazy"></li>
+          <li><img src="/images/payment/diners-club.webp" alt="Diners Club" width="276" height="200" loading="lazy"></li>
+        </ul>
       </div>
-    </section>
-  </main>
+    </footer>
 
-  <Teleport to="body">
-    <Transition name="story-video">
-      <div
-        v-if="activeStory"
-        class="story-video-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="story-video-title"
-        @click.self="closeStoryVideo"
-      >
-        <div class="story-video-modal__dialog">
-          <h2 id="story-video-title" class="sr-only">{{ activeStory.title }}</h2>
-          <button
-            ref="storyCloseButton"
-            type="button"
-            class="story-video-modal__close"
-            aria-label="Close video"
-            @click="closeStoryVideo"
-          >
-            <font-awesome-icon :icon="['fas', 'xmark']" aria-hidden="true" />
-          </button>
-          <video
-            ref="storyVideo"
-            class="story-video-modal__video"
-            :src="activeStory.video"
-            controls
-            autoplay
-            playsinline
-            preload="auto"
-            :poster="activeStory.image"
-          >
-            Your browser does not support HTML video.
-          </video>
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
+    <a
+      class="chat-fab"
+      :class="{ show: showChatFab }"
+      href="#contact"
+      aria-label="Chat with a designer"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.9 8.9 0 01-3.7-.8L3 21l1.8-5.4A8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z" />
+      </svg>
+      <span>Chat with a designer</span>
+    </a>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
-import homeWishPool from '~/data/home-wish-pool.json'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
-type HomeHeroSlide = {
+type SvgShape =
+  | { tag: 'path'; d: string; dash?: string }
+  | { tag: 'circle'; cx: string; cy: string; r: string }
+  | { tag: 'rect'; x: string; y: string; width: string; height: string; rx?: string }
+
+interface HeroSlide {
   id: string
-  index: number
-  fallback: string
+  variantClass: string
+  image: string
+  alt: string
   width: number
   height: number
-  mobileWebpSrcset: string
-  webpSrcset: string
-  wideWebpSrcset: string
-  alt: string
+  objectPosition?: string
+  headingPrefix: string
+  headingHighlight: string
+  headingSuffix: string
+  copy: string
+  lede: string
+  ledeMaxWidth?: string
+  ctaLabel: string
+  ctaTo: string
 }
 
-const homeHeroSlides: HomeHeroSlide[] = [
-  {
-    id: 'xian-city-wall',
-    index: 0,
-    fallback: '/images/home/banner-1-1440.webp',
-    width: 2880,
-    height: 1560,
-    mobileWebpSrcset: '/images/home/banner-sm-1.webp',
-    webpSrcset: '/images/home/banner-1-768.webp 768w, /images/home/banner-1-1440.webp 1440w, /images/home/banner-1-2880.webp 2880w',
-    wideWebpSrcset: '/images/home/banner-1-2880.webp 2880w',
-    alt: "Xi'an city wall surrounded by water at sunset"
-  },
-  {
-    id: 'xian-pagoda',
-    index: 1,
-    fallback: '/images/home/banner-2-1440.webp',
-    width: 2880,
-    height: 1560,
-    mobileWebpSrcset: '/images/home/banner-sm-2.webp',
-    webpSrcset: '/images/home/banner-2-768.webp 768w, /images/home/banner-2-1440.webp 1440w, /images/home/banner-2-2880.webp 2880w',
-    wideWebpSrcset: '/images/home/banner-2-2880.webp 2880w',
-    alt: "Xi'an pagoda beside a star-lit modern facade at dusk"
-  },
-  {
-    id: 'xian-city-gate',
-    index: 2,
-    fallback: '/images/home/banner-3-1440.webp',
-    width: 2880,
-    height: 1560,
-    mobileWebpSrcset: '/images/home/banner-sm-3.webp',
-    webpSrcset: '/images/home/banner-3-768.webp 768w, /images/home/banner-3-1440.webp 1440w, /images/home/banner-3-2880.webp 2880w',
-    wideWebpSrcset: '/images/home/banner-3-2880.webp 2880w',
-    alt: "Xi'an city gate illuminated beneath an evening sky"
-  },
-  {
-    id: 'traditional-opera',
-    index: 3,
-    fallback: '/images/home/banner-4-1440.webp',
-    width: 2880,
-    height: 1560,
-    mobileWebpSrcset: '/images/home/banner-sm-4.webp',
-    webpSrcset: '/images/home/banner-4-768.webp 768w, /images/home/banner-4-1440.webp 1440w, /images/home/banner-4-2880.webp 2880w',
-    wideWebpSrcset: '/images/home/banner-4-2880.webp 2880w',
-    alt: 'Traditional Chinese opera performers beneath a dramatic ring of light'
-  }
-]
+interface ServiceItem {
+  label: string
+  shapes: SvgShape[]
+}
 
-const homeTitle = 'Lvyv Travel - Go, Meet Someone'
-const homeDescription = 'Handcrafted China encounters for curious explorers who want real people, hidden stories, and journeys beyond packaged tours.'
+interface ServicePanel {
+  id: string
+  tabLabel: string
+  title: string
+  subtitle: string
+  image: string
+  imageAlt: string
+  width: number
+  height: number
+  items: ServiceItem[]
+  ctaLabel: string
+  meta: string
+}
+
+const homeTitle = 'LVYV Travel — Go, meet someone'
+const homeDescription = 'LVYV handcrafts encounters across China: private guides, cars and stays, English-speaking clinics, and hands-on hours with the people who keep the crafts alive. Start with a wish.'
 
 useLvyvSeo({
   title: homeTitle,
   description: homeDescription,
   path: '/',
-  image: '/images/home/banner-1-2880.webp',
+  image: '/images/home/hero-wall.webp',
   jsonLd: [
     organizationJsonLd(),
     websiteJsonLd(),
@@ -429,137 +652,574 @@ useLvyvSeo({
 })
 
 useHead({
-  link: [{
-    rel: 'preload',
-    as: 'image',
-    type: 'image/webp',
-    href: '/images/home/banner-1-1440.webp',
-    imagesrcset: '/images/home/banner-sm-1.webp 768w, /images/home/banner-1-1440.webp 1440w, /images/home/banner-1-2880.webp 2880w',
-    imagesizes: '100vw',
-    fetchpriority: 'high'
-  }]
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      type: 'image/webp',
+      href: '/images/home/hero-wall.webp',
+      fetchpriority: 'high'
+    }
+  ]
 })
 
-const audienceCards = [
-  {
-    title: 'No Packaged Tours',
-    description: "You're not a tourist. You're an explorer.",
-    image: '/images/home/audience-no-tours.webp',
-    alt: 'Travelers setting out on a cycling trip in Xi\'an'
-  },
-  {
-    title: 'Real Encounters',
-    description: 'Meet locals, hear their stories, eat where they eat.',
-    image: '/images/home/audience-encounters.webp',
-    alt: 'Local and international friends meeting in Xi\'an'
-  },
-  {
-    title: 'Beyond Google',
-    description: 'Handcrafted trips by people who know the hidden corners.',
-    image: '/images/home/audience-beyond-google.webp',
-    alt: 'Travelers discovering the Terracotta Warriors'
-  }
-] as const
+const currentYear = useState('home-footer-year', () => new Date().getFullYear())
 
-const journeySteps = [
+const heroSlides: HeroSlide[] = [
   {
-    title: 'Make a Wish',
-    description: 'Tell us your dream. Where, how long, what vibe',
-    to: '/wish'
+    id: 'wall',
+    variantClass: 'slide--dense',
+    image: '/images/home/hero-wall.webp',
+    alt: 'A stone stairway running along the Great Wall toward its watchtower, above a sea of green ridges',
+    width: 1440,
+    height: 1920,
+    objectPosition: 'center 46%',
+    headingPrefix: 'Go, ',
+    headingHighlight: 'Meet',
+    headingSuffix: ' China.',
+    copy: 'Discover China, Your Way.',
+    lede: 'One wish in. A real trip out.',
+    ctaLabel: 'Explore China',
+    ctaTo: '#services'
   },
   {
-    title: 'We Design',
-    description: 'A real human handcrafts your trip in 24 hours',
-    to: '/about'
+    id: 'temple',
+    variantClass: 'slide--dim',
+    image: '/images/home/hero-temple.webp',
+    alt: 'The painted eaves and red columns of a temple hall, in late afternoon light',
+    width: 1440,
+    height: 900,
+    headingPrefix: 'Our ',
+    headingHighlight: 'Services',
+    headingSuffix: '',
+    copy: 'You bring the curiosity. We bring the rest.',
+    lede: 'Local experiences, easy rides, real wellness — and the little things in between.',
+    ctaLabel: 'Explore Our Services',
+    ctaTo: '#services'
   },
   {
-    title: 'Go & Encounter',
-    description: 'Explore with city missions. Meet someone along the way',
-    to: '/cities/xian'
-  }
-] as const
-
-type HomeWish = {
-  id: string
-  text: string
-  passenger: string
-  style: 'grass' | 'forest' | 'outline' | 'teal'
-}
-
-const wishRows = homeWishPool.rows as HomeWish[][]
-
-type HomeStory = {
-  title: string
-  description: string
-  image: string
-  alt: string
-  video: string
-}
-
-const stories: HomeStory[] = [
-  {
-    title: 'Meet Regret',
-    description: 'Some love stories are remembered because they never had a happy ending.',
-    image: '/images/home/story-meet-regret.webp',
-    alt: 'Traditional Chinese opera performers on a blue-lit stage',
-    video: '/videos/home/meet-regret-1080.mp4'
-  },
-  {
-    title: 'Meet a Wish',
-    description: 'Local children, one bell, and a shared wish.',
-    image: '/images/home/story-meet-a-wish.webp',
-    alt: 'An ancient pagoda rising above green trees',
-    video: '/videos/home/meet-a-wish-1080.mp4'
-  },
-  {
-    title: 'Meet Curiosity',
-    description: 'A small moment of wonder, found in the everyday.',
-    image: '/images/home/story-meet-curiosity.webp',
-    alt: 'Travelers sharing a curious moment in a local restaurant',
-    video: '/videos/home/meet-curiosity-1080.mp4'
+    id: 'xian',
+    variantClass: 'slide--pagoda',
+    image: '/images/home/hero-xian.webp',
+    alt: "A lit pagoda at night above a crowd in Xi'an's Tang-era quarter",
+    width: 1800,
+    height: 1012,
+    objectPosition: '32% center',
+    headingPrefix: 'The ',
+    headingHighlight: 'Wish',
+    headingSuffix: '',
+    copy: 'One sentence in. A real trip out.',
+    lede: 'No forty-field forms. One sentence, then a real person builds it — and you see every step.',
+    ledeMaxWidth: '50ch',
+    ctaLabel: 'Make a wish',
+    ctaTo: '/wish'
   }
 ]
 
-const activeStory = ref<HomeStory | null>(null)
-const storyVideo = ref<HTMLVideoElement | null>(null)
-const storyCloseButton = ref<HTMLButtonElement | null>(null)
-let storyTriggerElement: HTMLElement | null = null
-let previousBodyOverflow = ''
+const tickerCities = [
+  'Xi’an',
+  'Chengdu',
+  'Chongqing',
+  'Beijing',
+  'Shanghai',
+  'Suzhou',
+  'Jingdezhen',
+  'Quanzhou',
+  'Guilin',
+  'Dali'
+] as const
 
-const openStoryVideo = async (story: HomeStory, event: Event) => {
-  storyTriggerElement = event.currentTarget as HTMLElement
-  previousBodyOverflow = document.body.style.overflow
-  activeStory.value = story
-  document.body.style.overflow = 'hidden'
-  await nextTick()
-  const video = storyVideo.value
-  if (video) {
-    video.currentTime = 0
-    video.muted = false
-    try {
-      await video.play()
-    } catch {
-      video.muted = true
-      await video.play().catch(() => undefined)
+const servicePanels: ServicePanel[] = [
+  {
+    id: 'jx-0',
+    tabLabel: 'Local experiences',
+    title: 'Local experiences',
+    subtitle: 'Hands-on hours with the people who keep the crafts alive.',
+    image: '/images/home/svc-experience.webp',
+    imageAlt: 'Hands folding dumplings on a flour-dusted table',
+    width: 1200,
+    height: 960,
+    items: [
+      {
+        label: 'Gongfu tea ceremony workshop',
+        shapes: [
+          { tag: 'path', d: 'M4.6 9.8h11.2v3.9a4.6 4.6 0 0 1-4.6 4.6h-2a4.6 4.6 0 0 1-4.6-4.6z' },
+          { tag: 'path', d: 'M15.8 11.4h1.5a2.3 2.3 0 0 1 0 4.6h-1.5' },
+          { tag: 'path', d: 'M3.4 20.2h14.6' }
+        ]
+      },
+      {
+        label: 'Dumpling master class',
+        shapes: [
+          { tag: 'path', d: 'M3.8 13.9c0-4.1 3.7-7.3 8.2-7.3s8.2 3.2 8.2 7.3c0 1.6-1.2 2.6-2.9 2.6H6.7c-1.7 0-2.9-1-2.9-2.6z' },
+          { tag: 'path', d: 'M9.2 8.3c-.4 1.2-.6 2.6-.6 4M12 7.7v4.6M14.8 8.3c.4 1.2.6 2.5.6 3.9' }
+        ]
+      },
+      {
+        label: 'Tai chi at the Temple of Heaven',
+        shapes: [
+          { tag: 'circle', cx: '12', cy: '4.9', r: '1.9' },
+          { tag: 'path', d: 'M12 6.9v5.4' },
+          { tag: 'path', d: 'M6.2 9.4l5.8 1.8 5.8-1.8' },
+          { tag: 'path', d: 'M12 12.3l-3.4 6.9M12 12.3l3.4 6.9' }
+        ]
+      },
+      {
+        label: 'Calligraphy & ink brush workshop',
+        shapes: [
+          { tag: 'path', d: 'M19.6 4.4l-3.4 3.4' },
+          { tag: 'path', d: 'M17.7 2.5l3.8 3.8' },
+          { tag: 'path', d: 'M11.9 12.1l-2.2 2.2c-1.5 1.5-2.2 3.3-2.7 5.7 2.4-.5 4.2-1.2 5.7-2.7l2.2-2.2z' },
+          { tag: 'path', d: 'M9.7 14.3l.9.9' }
+        ]
+      },
+      {
+        label: 'Herbal medicine market walk',
+        shapes: [
+          { tag: 'path', d: 'M3.8 10.4h16.4l-1.5 7.4a2 2 0 0 1-2 1.6H7.3a2 2 0 0 1-2-1.6z' },
+          { tag: 'path', d: 'M8.6 10.4a3.4 3.4 0 0 1 6.8 0' },
+          { tag: 'path', d: 'M9.2 10.2l-1.2-3.2M12 10.2V6.6M14.8 10.2l1.2-3.2' }
+        ]
+      },
+      {
+        label: 'Herbal foot soak & massage',
+        shapes: [
+          { tag: 'path', d: 'M3.8 13.4h16.4l-1.2 5.2a2 2 0 0 1-1.9 1.5H6.9a2 2 0 0 1-1.9-1.5z' },
+          { tag: 'path', d: 'M8.6 10.6c.9-.9.9-1.9 0-2.8M12 10.6c.9-.9.9-1.9 0-2.8M15.4 10.6c.9-.9.9-1.9 0-2.8' }
+        ]
+      },
+      {
+        label: 'Biang Biang noodle master class',
+        shapes: [
+          { tag: 'path', d: 'M3.8 12.4h16.4a8.2 8.2 0 0 1-8.2 8.2 8.2 8.2 0 0 1-8.2-8.2z' },
+          { tag: 'path', d: 'M9.3 9.5L15.8 4M11.7 9.5L18.2 4' }
+        ]
+      }
+    ],
+    ctaLabel: 'Explore local experiences',
+    meta: '7 experiences · Beijing & Xi’an'
+  },
+  {
+    id: 'jx-1',
+    tabLabel: 'Health & care',
+    title: 'Health & care',
+    subtitle: 'Clinics and hospitals we send our own family to.',
+    image: '/images/home/svc-tcm-panel.webp',
+    imageAlt: 'A practitioner taking a pulse at the wrist during a TCM consultation',
+    width: 1000,
+    height: 1000,
+    items: [
+      {
+        label: 'Dental cleaning + checkup',
+        shapes: [
+          { tag: 'path', d: 'M12 5.6c-1.2 0-1.7.6-3 .6-1.7 0-2.9 1.4-2.9 3 0 2.5 1 3.7 1.4 5.7.3 1.5.5 3.9 1.6 5.6.5.8 1.5.6 1.7-.4l.6-3.2c.1-.7 1-.7 1.1 0l.6 3.2c.2 1 1.2 1.2 1.7.4 1.1-1.7 1.3-4.1 1.6-5.6.4-2 1.4-3.2 1.4-5.7 0-1.6-1.2-3-2.9-3-1.3 0-1.8-.6-3-.6z' }
+        ]
+      },
+      {
+        label: 'Eye exam + custom glasses',
+        shapes: [
+          { tag: 'circle', cx: '6.5', cy: '14.4', r: '3.1' },
+          { tag: 'circle', cx: '17.5', cy: '14.4', r: '3.1' },
+          { tag: 'path', d: 'M9.6 13.8c.9-.7 1.9-.7 2.8 0' },
+          { tag: 'path', d: 'M3.4 13.2l1.5-2.4M20.6 13.2l-1.5-2.4' }
+        ]
+      },
+      {
+        label: 'TCM pulse + acupuncture',
+        shapes: [
+          { tag: 'path', d: 'M12 3.2v12.2' },
+          { tag: 'path', d: 'M10.1 3.2h3.8' },
+          { tag: 'circle', cx: '12', cy: '18.2', r: '1.9' }
+        ]
+      },
+      {
+        label: 'Basic health checkup',
+        shapes: [
+          { tag: 'path', d: 'M8.2 5H6.8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10.4a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H16.6' },
+          { tag: 'rect', x: '8.2', y: '3', width: '7.6', height: '4', rx: '1.4' },
+          { tag: 'path', d: 'M8.8 12.4l1.9 1.9 3.4-3.4' },
+          { tag: 'path', d: 'M8.8 17h6.4' }
+        ]
+      },
+      {
+        label: 'Direct moxibustion',
+        shapes: [
+          { tag: 'path', d: 'M12 3.2c1.4 1.6 2.1 2.8 2.1 3.6a2.1 2.1 0 0 1-4.2 0c0-.8.7-2 2.1-3.6z' },
+          { tag: 'path', d: 'M8.6 11.8h6.8l-1.7 6a1.3 1.3 0 0 1-1.3 1h-.9a1.3 1.3 0 0 1-1.3-1z' },
+          { tag: 'path', d: 'M6.6 20.4h10.8' }
+        ]
+      },
+      {
+        label: 'Tuina massage & physio',
+        shapes: [
+          { tag: 'path', d: 'M6.4 15.4v-1.2a1.6 1.6 0 0 1 2.7-1.1l1.4 1.4V7.2a1.6 1.6 0 0 1 3.2 0v4.4' },
+          { tag: 'path', d: 'M13.7 8.6a1.6 1.6 0 0 1 3.2 0v3' },
+          { tag: 'path', d: 'M16.9 9.8a1.6 1.6 0 0 1 3.2 0v4.6a5.8 5.8 0 0 1-5.8 5.8h-1.4a5.8 5.8 0 0 1-4.1-1.7l-2.4-2.5' }
+        ]
+      },
+      {
+        label: 'Pharmacy run & prescriptions',
+        shapes: [
+          { tag: 'path', d: 'M13.6 4.6l5.8 5.8a3.4 3.4 0 0 1-4.8 4.8l-5.8-5.8a3.4 3.4 0 0 1 4.8-4.8z' },
+          { tag: 'path', d: 'M10.2 8l4.8 4.8' }
+        ]
+      }
+    ],
+    ctaLabel: 'See health services',
+    meta: '7 services · Beijing & Xi’an'
+  },
+  {
+    id: 'jx-2',
+    tabLabel: 'Travel services',
+    title: 'Travel services',
+    subtitle: 'Door to door, in English, from the moment you land.',
+    image: '/images/home/svc-cars.webp',
+    imageAlt: 'A black Alphard van waiting outside a hotel entrance',
+    width: 1400,
+    height: 700,
+    items: [
+      {
+        label: 'SIM card purchase & setup',
+        shapes: [
+          { tag: 'rect', x: '6.4', y: '3.6', width: '11.2', height: '16.8', rx: '2' },
+          { tag: 'path', d: 'M11 3.6v4.4h4.4' },
+          { tag: 'rect', x: '9.3', y: '11', width: '5.4', height: '4.8', rx: '.9' },
+          { tag: 'path', d: 'M12 11v4.8M9.3 13.4h5.4' }
+        ]
+      },
+      {
+        label: 'Flights & hotels, booked for you',
+        shapes: [
+          { tag: 'path', d: 'M3.8 7.6h16.4v2.2a2.2 2.2 0 0 0 0 4.4v2.2H3.8v-2.2a2.2 2.2 0 0 0 0-4.4z' },
+          { tag: 'path', d: 'M14.6 7.6v9' }
+        ]
+      },
+      {
+        label: 'Airport pickup & drop-off',
+        shapes: [
+          { tag: 'path', d: 'M20.6 4.2L3.8 11.1l6.4 2.7 2.7 6.4z' },
+          { tag: 'path', d: 'M20.6 4.2L10.2 13.8' }
+        ]
+      },
+      {
+        label: 'Private car with driver',
+        shapes: [
+          { tag: 'path', d: 'M4 15.4v-2l1.9-3.6A2 2 0 0 1 7.7 8.7h8.6a2 2 0 0 1 1.8 1.1L20 13.4v2' },
+          { tag: 'path', d: 'M4 15.4h16' },
+          { tag: 'circle', cx: '7.6', cy: '17.2', r: '1.7' },
+          { tag: 'circle', cx: '16.4', cy: '17.2', r: '1.7' }
+        ]
+      },
+      {
+        label: 'Local guide booking',
+        shapes: [
+          { tag: 'circle', cx: '7.2', cy: '6.6', r: '2.2' },
+          { tag: 'path', d: 'M7.2 8.8v5.4' },
+          { tag: 'path', d: 'M7.2 14.2l-2.4 5.2M7.2 14.2l2.4 5.2' },
+          { tag: 'path', d: 'M14.2 16.6V4' },
+          { tag: 'path', d: 'M14.2 4h6l-1.7 2.7 1.7 2.7h-6' }
+        ]
+      },
+      {
+        label: 'Train tickets, booked for you',
+        shapes: [
+          { tag: 'rect', x: '3.4', y: '6.2', width: '17.2', height: '11.6', rx: '1.6' },
+          { tag: 'path', d: 'M9.4 6.2v11.6', dash: '1.8 1.8' }
+        ]
+      },
+      {
+        label: 'Talk to a real person',
+        shapes: [
+          { tag: 'path', d: 'M4.6 14.4v-2.4a7.4 7.4 0 0 1 14.8 0v2.4' },
+          { tag: 'rect', x: '3.2', y: '13.8', width: '3.6', height: '5.2', rx: '1.5' },
+          { tag: 'rect', x: '17.2', y: '13.8', width: '3.6', height: '5.2', rx: '1.5' },
+          { tag: 'path', d: 'M19 19.4c0 1.3-1.5 2-3.2 2' }
+        ]
+      }
+    ],
+    ctaLabel: 'See travel services',
+    meta: '7 services · nationwide · 24 h'
+  }
+]
+
+const routeCards = [
+  {
+    city: 'Xi’an',
+    duration: '3 days · 2 nights',
+    price: 'From ¥5,800 per person',
+    image: '/images/home/route-xian.webp',
+    alt: "Xi'an city wall and its corner tower under a clear sky"
+  },
+  {
+    city: 'Chengdu',
+    duration: '4 days · 3 nights',
+    price: 'From ¥6,800 per person',
+    image: '/images/home/route-chengdu.webp',
+    alt: 'A panda eating bamboo in Chengdu'
+  },
+  {
+    city: 'Beijing',
+    duration: '5 days · 4 nights',
+    price: 'From ¥8,900 per person',
+    image: '/images/home/route-beijing.webp',
+    alt: 'The Hall of Supreme Harmony in the Forbidden City, Beijing'
+  },
+  {
+    city: 'Chongqing',
+    duration: '3 days · 2 nights',
+    price: 'From ¥4,900 per person',
+    image: '/images/home/route-chongqing.webp',
+    alt: "Hongyadong's lit stilt houses under a bridge, Chongqing"
+  },
+  {
+    city: 'Shanghai',
+    duration: '4 days · 3 nights',
+    price: 'From ¥7,600 per person',
+    image: '/images/home/route-shanghai.webp',
+    alt: 'The Shanghai skyline at dusk seen from across the Huangpu River'
+  }
+] as const
+
+const flowSteps = [
+  {
+    num: '01',
+    title: 'Write it down',
+    copy: 'In your own words. As short as you like; getting it wrong is fine.',
+    badge: 'about 1 min'
+  },
+  {
+    num: '02',
+    title: 'A person reads it',
+    copy: 'Not a support queue — the person who’ll build your plan. They answer with something real first.',
+    badge: 'within 24 h'
+  },
+  {
+    num: '03',
+    title: 'Work it out by email',
+    copy: 'What you want, what you don’t, what you can spend — write it over, we answer point by point.',
+    badge: 'a few emails'
+  },
+  {
+    num: '04',
+    title: 'Plan and quote',
+    copy: 'One page: what happens each day, what it costs, what’s not included. You pay only after you confirm.',
+    badge: '2–3 days'
+  },
+  {
+    num: '05',
+    title: 'The day you land',
+    copy: 'Pickup, bookings, someone with you. If plans change, the same person handles it.',
+    badge: 'throughout'
+  }
+] as const
+
+const beliefCards = [
+  {
+    title: 'A wish isn’t a form',
+    copy: 'No packages to pick, no boxes to tick. One sentence, an old photograph, a conversation — any of them is a place to start.'
+  },
+  {
+    title: 'You don’t need to know China first',
+    copy: 'Not knowing where to go, how many days, or what it should cost is normal. That’s ours to work out, not yours.'
+  },
+  {
+    title: 'Half a sentence is enough',
+    copy: '“I want to take my dad back to the factory where he worked when he was young.” That’s enough for us to start — which city, how many days, how to get there, we work out as we talk.'
+  }
+] as const
+
+const assurances = [
+  { title: 'Free to wish', copy: 'You pay only after you approve the plan.' },
+  { title: 'One designer', copy: 'Same person reads it, designs it, answers you.' },
+  { title: '24-hour reply', copy: 'Weekday wishes, answered by a human.' }
+] as const
+
+const serviceKinds = [
+  {
+    letter: 'A',
+    title: 'Local experiences',
+    sub: 'Beijing · Xi’an',
+    copy: 'Gongfu tea, dumplings, tai chi at dawn, calligraphy, herbal markets, hanfu walks. We don’t take you to watch — we put it in your hands.',
+    pill: '7 experiences',
+    price: '$24 – $99',
+    image: '/images/home/svc-else.webp',
+    alt: 'A tea table laid out with leaves for a Gongfu tasting',
+    width: 1200,
+    height: 960,
+    imageFilter: ''
+  },
+  {
+    letter: 'B',
+    title: 'Health & care',
+    sub: 'Beijing · Xi’an',
+    copy: 'Dental cleaning, eye exams, full checkups, TCM pulse and moxibustion. We work with the city’s leading clinics and hospitals — in English, start to finish.',
+    pill: '7 services',
+    price: '$45 – $670',
+    image: '/images/home/svc-tcm.webp',
+    alt: 'A practitioner taking a pulse at the wrist during a TCM consultation',
+    width: 1200,
+    height: 750,
+    imageFilter: 'brightness(1.15) saturate(1.04)'
+  },
+  {
+    letter: 'C',
+    title: 'Travel services',
+    sub: 'Nationwide',
+    copy: 'SIM cards, flights and hotels, airport pickups, private cars, local guides, 24-hour support. Hand us the days after you land.',
+    pill: '7 services',
+    price: 'Quoted per trip',
+    image: '/images/home/svc-travel.webp',
+    alt: 'Cars passing the lit Bell Tower in Xi’an at night',
+    width: 1200,
+    height: 960,
+    imageFilter: ''
+  }
+] as const
+
+/* ================= Hero carousel ================= */
+const activeSlide = ref(0)
+const heroPaused = ref(false)
+const HERO_DUR = 3000
+let heroTimer: ReturnType<typeof setInterval> | null = null
+let heroTouchStartX = 0
+
+const restartHeroTimer = () => {
+  if (heroTimer) {
+    clearInterval(heroTimer)
+    heroTimer = null
+  }
+  if (heroPaused.value) return
+  heroTimer = setInterval(() => {
+    activeSlide.value = (activeSlide.value + 1) % heroSlides.length
+  }, HERO_DUR)
+}
+
+const goSlide = (index: number) => {
+  activeSlide.value = (index + heroSlides.length) % heroSlides.length
+  restartHeroTimer()
+}
+
+const pauseHero = () => {
+  heroPaused.value = true
+  if (heroTimer) {
+    clearInterval(heroTimer)
+    heroTimer = null
+  }
+}
+
+const resumeHero = () => {
+  heroPaused.value = false
+  restartHeroTimer()
+}
+
+const onHeroKeydown = (event: KeyboardEvent) => {
+  if (window.scrollY > window.innerHeight * 0.8) return
+  if (event.key === 'ArrowRight') goSlide(activeSlide.value + 1)
+  if (event.key === 'ArrowLeft') goSlide(activeSlide.value - 1)
+}
+
+const onHeroTouchStart = (event: TouchEvent) => {
+  heroTouchStartX = event.touches[0]?.clientX ?? 0
+}
+
+const onHeroTouchEnd = (event: TouchEvent) => {
+  const endX = event.changedTouches[0]?.clientX ?? heroTouchStartX
+  const dx = endX - heroTouchStartX
+  if (Math.abs(dx) > 55) {
+    goSlide(activeSlide.value + (dx < 0 ? 1 : -1))
+  }
+}
+
+/* ================= Services tabs ================= */
+const activeService = ref(0)
+const svcCardRef = ref<HTMLElement | null>(null)
+const JX_MS = 3800
+let jxTimer: ReturnType<typeof setInterval> | null = null
+let jxHold = false
+let jxVisible = false
+let svcCardObserver: IntersectionObserver | null = null
+
+const stopServiceTimer = () => {
+  if (jxTimer) {
+    clearInterval(jxTimer)
+    jxTimer = null
+  }
+}
+
+const syncServiceCycle = () => {
+  stopServiceTimer()
+  if (jxHold || !jxVisible || servicePanels.length < 2) return
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  jxTimer = setInterval(() => {
+    activeService.value = (activeService.value + 1) % servicePanels.length
+  }, JX_MS)
+}
+
+const selectService = (index: number) => {
+  activeService.value = index
+  syncServiceCycle()
+}
+
+const pauseServiceCycle = () => {
+  jxHold = true
+  stopServiceTimer()
+}
+
+const resumeServiceCycle = () => {
+  jxHold = false
+  syncServiceCycle()
+}
+
+const onVisibilityChange = () => {
+  if (document.hidden) stopServiceTimer()
+  else syncServiceCycle()
+}
+
+/* ================= Routes horizontal strip ================= */
+const rtTrackRef = ref<HTMLElement | null>(null)
+const rtPrevDisabled = ref(true)
+const rtNextDisabled = ref(false)
+
+const updateRoutesNav = () => {
+  const el = rtTrackRef.value
+  if (!el) return
+  rtPrevDisabled.value = el.scrollLeft <= 2
+  rtNextDisabled.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+}
+
+const scrollRoutes = (delta: number) => {
+  rtTrackRef.value?.scrollBy({ left: delta, behavior: 'smooth' })
+}
+
+/* ================= Floating chat FAB & scroll reveal ================= */
+const showChatFab = ref(false)
+const revealed = reactive<Record<string, boolean>>({})
+let revealObserver: IntersectionObserver | null = null
+let revealTargets: HTMLElement[] = []
+
+const revealVisibleOrPassed = () => {
+  if (!revealTargets.length) return
+  const thresholdY = window.innerHeight * 0.94
+  const remaining: HTMLElement[] = []
+  for (const el of revealTargets) {
+    const key = el.dataset.reveal
+    if (!key || revealed[key]) continue
+    if (el.getBoundingClientRect().top <= thresholdY) {
+      revealed[key] = true
+      revealObserver?.unobserve(el)
+    } else {
+      remaining.push(el)
     }
   }
-  storyCloseButton.value?.focus()
+  revealTargets = remaining
 }
 
-const closeStoryVideo = async () => {
-  if (!activeStory.value) return
-  storyVideo.value?.pause()
-  activeStory.value = null
-  document.body.style.overflow = previousBodyOverflow
-  await nextTick()
-  storyTriggerElement?.focus()
-  storyTriggerElement = null
+const onWindowScroll = () => {
+  showChatFab.value = window.scrollY > 620
+  revealVisibleOrPassed()
 }
 
-const handleStoryKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && activeStory.value) closeStoryVideo()
-}
-
+/* ================= Newsletter subscription ================= */
 const newsletterEmail = ref('')
 const newsletterState = ref<'idle' | 'submitting' | 'confirmation_sent' | 'already_subscribed' | 'error'>('idle')
 const newsletter = useNewsletterSubscription()
@@ -567,7 +1227,7 @@ const newsletterSubmitting = computed(() => newsletterState.value === 'submittin
 const newsletterResolved = computed(() => ['confirmation_sent', 'already_subscribed'].includes(newsletterState.value))
 const newsletterButtonLabel = computed(() => {
   if (newsletterState.value === 'submitting') return 'Sending...'
-  if (newsletterState.value === 'confirmation_sent') return 'Email sent'
+  if (newsletterState.value === 'confirmation_sent') return 'Subscribed'
   if (newsletterState.value === 'already_subscribed') return 'Subscribed'
   return 'Subscribe'
 })
@@ -588,1722 +1248,2274 @@ const handleSubscribe = async () => {
   try {
     const result = await newsletter.subscribe(newsletterEmail.value.trim())
     newsletterState.value = result.status === 'ALREADY_SUBSCRIBED' ? 'already_subscribed' : 'confirmation_sent'
+    if (newsletterState.value === 'confirmation_sent') newsletterEmail.value = ''
   } catch {
     newsletterState.value = 'error'
   }
 }
 
-const activeBg = ref(0)
-const requestedHeroIndices = reactive(new Set<number>([0]))
-const loadedHeroIndices = reactive(new Set<number>())
-const failedHeroIndices = reactive(new Set<number>())
-const requestedHeroSlides = computed(() => homeHeroSlides.filter(slide => requestedHeroIndices.has(slide.index)))
-const heroImageElements: Array<HTMLImageElement | null> = []
-let pendingActiveBg: number | null = null
-let bgTimer: ReturnType<typeof setInterval> | null = null
-let heroIdleHandle: number | null = null
+onMounted(() => {
+  restartHeroTimer()
+  document.addEventListener('keydown', onHeroKeydown)
 
-const setHeroImageRef = (element: unknown, index: number) => {
-  heroImageElements[index] = element as HTMLImageElement | null
-}
-
-const requestHero = (index: number, idle = false) => {
-  if (requestedHeroIndices.has(index) || failedHeroIndices.has(index)) return
-
-  const request = () => {
-    heroIdleHandle = null
-    requestedHeroIndices.add(index)
+  if (svcCardRef.value) {
+    if ('IntersectionObserver' in window) {
+      svcCardObserver = new IntersectionObserver((entries) => {
+        jxVisible = Boolean(entries[0]?.isIntersecting)
+        syncServiceCycle()
+      }, { threshold: 0.25 })
+      svcCardObserver.observe(svcCardRef.value)
+    } else {
+      jxVisible = true
+      syncServiceCycle()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
   }
 
-  if (!idle) {
-    request()
-  } else if ('requestIdleCallback' in window) {
-    heroIdleHandle = window.requestIdleCallback(request, { timeout: 1500 })
-  } else {
-    heroIdleHandle = setTimeout(request, 300) as unknown as number
-  }
-}
+  updateRoutesNav()
+  window.addEventListener('resize', updateRoutesNav)
 
-const requestNextHero = (index: number) => {
-  const next = homeHeroSlides.find(slide => slide.index > index && !requestedHeroIndices.has(slide.index) && !failedHeroIndices.has(slide.index))
-  if (next) requestHero(next.index, true)
-}
+  onWindowScroll()
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
 
-const handleHeroLoad = async (index: number, event?: Event) => {
-  if (loadedHeroIndices.has(index)) return
-  const image = event?.currentTarget as HTMLImageElement | null || heroImageElements[index]
-  if (image?.decode) await image.decode().catch(() => {})
-  loadedHeroIndices.add(index)
-
-  if (pendingActiveBg === index) {
-    activeBg.value = index
-    pendingActiveBg = null
-    startBgTimer()
-  }
-
-  if (index === 0) startBgTimer()
-  requestNextHero(index)
-}
-
-const handleHeroError = (index: number) => {
-  failedHeroIndices.add(index)
-  requestedHeroIndices.delete(index)
-  if (pendingActiveBg === index) pendingActiveBg = null
-  requestNextHero(index)
-}
-
-const getNextLoadedHero = () => {
-  for (let offset = 1; offset <= homeHeroSlides.length; offset += 1) {
-    const index = (activeBg.value + offset) % homeHeroSlides.length
-    if (loadedHeroIndices.has(index)) return index
-  }
-  return activeBg.value
-}
-
-const startBgTimer = () => {
-  if (bgTimer) clearInterval(bgTimer)
-  bgTimer = setInterval(() => {
-    activeBg.value = getNextLoadedHero()
-  }, 3000)
-}
-
-const setBg = (index: number) => {
-  if (index === 0 || loadedHeroIndices.has(index)) {
-    activeBg.value = index
-    startBgTimer()
-    return
-  }
-  pendingActiveBg = index
-  requestHero(index)
-}
-
-const isEncountersInView = ref(false)
-let encountersObserver: IntersectionObserver | null = null
-
-onMounted(async () => {
-  window.addEventListener('keydown', handleStoryKeydown)
-  await nextTick()
-  const firstImage = heroImageElements[0]
-  if (firstImage?.complete && firstImage.naturalWidth > 0) handleHeroLoad(0)
-
-  const encountersSection = document.getElementById('curated-encounters')
-  if (encountersSection && 'IntersectionObserver' in window) {
-    encountersObserver = new IntersectionObserver((entries) => {
+  revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+  if ('IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          isEncountersInView.value = true
-          encountersObserver?.disconnect()
+          const key = (entry.target as HTMLElement).dataset.reveal
+          if (key) revealed[key] = true
+          revealObserver?.unobserve(entry.target)
         }
       })
-    }, { threshold: 0.15 })
-    encountersObserver.observe(encountersSection)
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 })
+    revealTargets.forEach(el => revealObserver?.observe(el))
+    revealVisibleOrPassed()
   } else {
-    isEncountersInView.value = true
+    revealTargets.forEach((el) => {
+      if (el.dataset.reveal) revealed[el.dataset.reveal] = true
+    })
+    revealTargets = []
   }
 })
 
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleStoryKeydown)
-  document.body.style.overflow = previousBodyOverflow
-  if (bgTimer) clearInterval(bgTimer)
-  if (heroIdleHandle !== null) {
-    if ('cancelIdleCallback' in window) window.cancelIdleCallback(heroIdleHandle)
-    else clearTimeout(heroIdleHandle)
-  }
-  if (encountersObserver) encountersObserver.disconnect()
+onBeforeUnmount(() => {
+  if (heroTimer) clearInterval(heroTimer)
+  stopServiceTimer()
+  document.removeEventListener('keydown', onHeroKeydown)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  window.removeEventListener('resize', updateRoutesNav)
+  window.removeEventListener('scroll', onWindowScroll)
+  svcCardObserver?.disconnect()
+  revealObserver?.disconnect()
 })
 </script>
 
 <style scoped>
-.home-v2 {
-  --home-forest: #105446;
-  --home-ink: #203d33;
-  --home-lime: #cff380;
-  --home-dark: #343935;
-  background: #fff;
-  color: var(--home-ink);
+/* ================= tokens — white canvas, colour comes from the photos ================= */
+.home-page {
+  --white: #fff;
+  --cream: #fdfff3;
+  --lime: #cff380;
+  --lime-deep: #b9e45c;
+  --forest: #105446;
+  --forest-deep: #0b3a30;
+  --forest-ink: #0d2c25;
+  --ink: #16332a;
+  --muted: #54685c;
+  --line: #e2e9e0;
+  --line-soft: #eef3ec;
+  --hp-heading: "Didot", "Playfair Display", Georgia, "Songti SC", serif;
+  --hp-body: "Inter", "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hp-ui: "Inter Tight", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hp-cursive: "Caveat", "Snell Roundhand", cursive;
+  --max: 1200px;
+  --ease: cubic-bezier(.22, .7, .2, 1);
+  --navh: 78px;
+
+  font-family: var(--hp-body);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
-.btn-subscribe-capsule:disabled {
-  cursor: default;
-  opacity: .72;
+.home-page h1,
+.home-page h2,
+.home-page h3,
+.home-page h4 {
+  font-family: var(--hp-heading);
+  font-weight: 700;
+  letter-spacing: -.018em;
+  color: var(--ink);
 }
 
-.newsletter-feedback {
-  position: absolute;
-  top: 166px;
-  left: 316px;
-  display: flex;
-  width: 410px;
+.home-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.home-page button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.home-page ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-container {
+  width: 90%;
+  max-width: var(--max);
+  margin: 0 auto;
+  position: relative;
+}
+
+.home-page ::selection {
+  background: var(--lime);
+  color: var(--forest-ink);
+}
+
+.hl {
+  color: var(--forest);
+  font-style: italic;
+}
+
+.eyebrow {
+  display: inline-block;
+  background: none;
+  color: var(--forest);
+  font-family: var(--hp-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  padding: 0;
+}
+
+h2.sec-title {
+  font-size: clamp(2rem, 3.3vw, 2.95rem);
+  line-height: 1.16;
+  margin: 22px 0 0;
+  max-width: 19ch;
+}
+
+h2.sec-title--wide {
+  max-width: 26ch;
+}
+
+.sec-lead {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 50ch;
+}
+
+.link-arrow {
+  font-family: var(--hp-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--forest);
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #cff380;
-  font-size: 13px;
-  line-height: 1.4;
+  padding-bottom: 4px;
+  white-space: nowrap;
+  border-bottom: 1.5px solid var(--lime);
+  transition: gap .25s var(--ease), border-color .25s;
 }
 
-.newsletter-feedback.error {
-  color: #ffb7b7;
+.link-arrow svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
 }
 
-.newsletter-feedback svg {
-  flex: 0 0 auto;
+.link-arrow:hover {
+  gap: 14px;
+  border-color: var(--forest);
 }
 
-.home-shell {
-  width: min(1280px, calc(100% - 48px));
-  margin: 0 auto;
-}
-
-.home-eyebrow {
-  color: var(--home-lime);
-  font-family: var(--font-heading);
-  font-size: 24px;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.hero-v2 {
+/* ================= hero ================= */
+.hero {
   position: relative;
-  width: 100%;
-  height: 100vh;
   height: 100svh;
-  min-height: 600px;
-  padding: 0 !important;
+  min-height: 640px;
+  max-height: 940px;
+  padding: 0;
   overflow: hidden;
-  background: #1e2e28;
+  background: var(--forest-deep);
 }
 
-.hero-v2__slide,
-.hero-v2__slide picture,
-.hero-v2__slide img {
+.slide {
   position: absolute;
   inset: 0;
-  display: block;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .7s var(--ease), visibility .7s;
+}
+
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.slide-media {
+  position: absolute;
+  inset: 0;
+}
+
+.slide-media img {
   width: 100%;
   height: 100%;
-}
-
-.hero-v2__slide {
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-
-.hero-v2__slide.is-active {
-  opacity: 1;
-}
-
-.hero-v2__slide img {
   object-fit: cover;
-  object-position: center top;
+  object-position: center;
+  filter: brightness(1.02) contrast(1.02) saturate(1.06);
 }
 
-.hero-v2__content {
+.slide--pagoda .slide-media {
+  inset: var(--navh) 0 calc(var(--navh) * -1);
+}
+
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 20, 17, .2);
+  pointer-events: none;
+}
+
+.slide--dense .slide-media img {
+  filter: brightness(.84) contrast(1.04) saturate(1.02);
+}
+
+.slide--dense::after {
+  background: rgba(9, 20, 17, .34);
+}
+
+.slide--dim .slide-media img {
+  filter: brightness(.86) contrast(1.04) saturate(1.02);
+}
+
+.slide--dim::after {
+  background: rgba(9, 20, 17, .36);
+}
+
+.slide--pagoda::after {
+  background: rgba(9, 20, 17, .34);
+}
+
+.slide-inner {
   position: relative;
-  z-index: 1;
-  display: flex;
+  z-index: 2;
   height: 100%;
-  align-items: center;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding-top: calc(268px + max(0px, (100svh - 780px) / 2));
-  text-align: center;
-}
-
-.hero-v2__title {
-  width: min(780px, 54vw);
-  height: auto;
-}
-
-.hero-v2__content > p {
-  width: min(800px, calc(100vw - 40px));
-  height: auto;
-  margin-top: 14px;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: clamp(22px, 2.083vw, 30px);
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.hero-v2__actions {
   display: flex;
-  gap: clamp(16px, 1.389vw, 20px);
-  margin-top: clamp(16px, 1.389vw, 20px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 78px;
+  padding-bottom: 60px;
 }
 
-.home-button {
-  display: inline-flex;
-  min-height: 60px;
-  align-items: center;
+.slide-inner > * {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.slide-heading {
+  color: var(--white) !important;
+  text-transform: uppercase;
+  font-family: var(--hp-heading) !important;
+  font-weight: 700 !important;
+  font-size: clamp(1.7rem, 3.5vw, 3rem) !important;
+  line-height: 1.16 !important;
+  letter-spacing: .03em !important;
+  margin: 0 auto;
+  max-width: 30ch;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s var(--ease) .2s, transform .7s var(--ease) .2s;
+}
+
+.slide-heading .hw {
+  font-family: var(--hp-heading);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -.01em;
+  color: var(--lime);
+  text-shadow: 0 2px 20px rgba(4, 14, 11, .45);
+  font-size: 1.14em;
+  line-height: 1;
+  display: inline-block;
+  padding: 0 .03em;
+}
+
+.slide-copy {
+  color: rgba(255, 255, 255, .92);
+  font-size: 1.08rem;
+  line-height: 1.65;
+  margin: 20px auto 0;
+  max-width: 56ch;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(4, 14, 11, .7), 0 2px 18px rgba(4, 14, 11, .55);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s var(--ease) .3s, transform .7s var(--ease) .3s;
+}
+
+.slide-lede {
+  color: rgba(255, 255, 255, .88);
+  font-size: .9rem;
+  line-height: 1.75;
+  margin: 22px auto 0;
+  max-width: 66ch;
+  text-shadow: 0 1px 3px rgba(4, 14, 11, .7), 0 2px 18px rgba(4, 14, 11, .6);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s var(--ease) .38s, transform .7s var(--ease) .38s;
+}
+
+.slide-actions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  padding: 0 24px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+  margin-top: 30px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s var(--ease) .4s, transform .7s var(--ease) .4s;
 }
 
-.home-button span {
-  white-space: nowrap;
+.slide.is-active .slide-heading,
+.slide.is-active .slide-copy,
+.slide.is-active .slide-lede,
+.slide.is-active .slide-actions {
+  opacity: 1;
+  transform: none;
 }
 
-.home-button:hover {
-  transform: translateY(-2px);
-}
-
-.home-button img,
-.home-button svg {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.home-button--primary {
-  background: var(--home-forest, #105446);
-  color: #c0f177;
-}
-
-.home-button--outline {
-  border-color: #fff;
-  color: #fff;
-}
-
-.hero-v2__actions .home-button--primary {
-  width: 220px;
-  min-width: 220px;
-  padding: 0;
-}
-
-.hero-v2__actions .home-button--outline {
-  width: 170px;
-  min-width: 170px;
-  padding: 0;
-}
-
-.hero-v2__dots {
-  position: absolute;
-  z-index: 1;
-  bottom: 20px;
-  left: 50%;
-  display: flex;
-  gap: 8px;
-  transform: translateX(-50%);
-}
-
-.hero-v2__dots button {
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .45);
-  cursor: pointer;
-  transition: width .2s ease, background-color .2s ease;
-}
-
-.hero-v2__dots button.is-active {
-  width: 20px;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.audience-section {
-  background: var(--home-dark);
-  padding: 128px 0 46px !important;
-  color: #fff;
-}
-
-.audience-section__header {
-  max-width: 800px;
-  margin: 0 auto 54px;
-  text-align: center;
-}
-
-.audience-section__header h2 {
-  margin-top: 18px;
-  color: #fff;
-  font-size: 56px;
-  font-weight: 400;
-  line-height: 1.15;
-}
-
-.audience-section__intro {
-  margin-top: 22px;
-  color: rgba(233, 237, 229, .78);
-  font-size: 16px;
-  line-height: 26px;
-}
-
-.audience-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 25px;
-}
-
-.audience-card {
-  position: relative;
-  min-width: 0;
-  aspect-ratio: 410 / 420;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #1f2521;
-}
-
-.audience-card > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .55s ease;
-}
-
-.audience-card:nth-child(1) > img {
-  object-position: center 68%;
-}
-
-.audience-card:nth-child(2) > img {
-  object-position: center;
-}
-
-.audience-card:nth-child(3) > img {
-  object-position: center;
-}
-
-.audience-card:hover > img {
-  transform: scale(1.035);
-}
-
-.audience-card__shade {
-  position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .9));
-}
-
-.audience-card__content {
-  position: absolute;
-  right: 30px;
-  bottom: 26px;
-  left: 30px;
-}
-
-.audience-card__content h3 {
-  color: #fff;
-  font-size: 24px;
-  line-height: 1.2;
-}
-
-.audience-card__content p {
-  margin-top: 7px;
-  color: #ccc;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 999px;
+  padding: 14px 25px;
+  font-family: var(--hp-ui);
   font-size: 14px;
-  line-height: 1.45;
-}
-
-.journey-section {
-  position: relative;
-  min-height: 760px;
-  padding: 125px 0 90px !important;
-  background: #fff;
-}
-
-.journey-section__layout {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, .75fr);
-  gap: 110px;
-  align-items: center;
-}
-
-.journey-heading {
-  position: relative;
-  z-index: 1;
-  padding-left: 6px;
-}
-
-.journey-heading h2 {
-  display: flex;
-  align-items: center;
-  color: var(--home-ink);
-  font-family: var(--font-body);
-  font-size: clamp(72px, 7.05vw, 102px);
-  font-weight: 700;
-  line-height: .92;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.journey-heading h2 strong {
-  display: inline-block;
-  margin-left: 12px;
-  padding: 12px 8px 8px;
-  background: var(--home-lime);
-  color: #191617;
-  font-size: .4em;
-  font-weight: 700;
-  line-height: 1;
-  transform: rotate(-5deg);
-}
-
-.journey-heading > p {
-  margin-top: 22px;
-  font-size: 48px;
-  line-height: 1.12;
-}
-
-.journey-heading > p b {
-  margin-right: 10px;
-  font-size: 64px;
-}
-
-.journey-section__art {
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  left: 51%;
-  width: 250px;
-  height: 340px;
-  object-fit: contain;
-  opacity: .45;
-  transform: translate(-50%, -50%) rotate(-7deg);
-}
-
-.journey-steps {
-  position: relative;
-  z-index: 1;
-}
-
-.journey-step {
-  position: relative;
-  display: block;
-  height: 154px;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-.journey-step__title {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  width: 251.6875px;
-  height: 39px;
-}
-
-.journey-step__title::after {
-  position: absolute;
-  top: 39px;
-  left: 0;
-  width: 251.6875px;
-  height: 3px;
-  background: var(--home-ink);
-  content: '';
-}
-
-.journey-step__title h3 {
-  position: absolute;
-  top: 3px;
-  left: 0;
-  display: flex;
-  width: 211.8875px;
-  height: 29px;
-  align-items: center;
-  color: var(--home-ink);
-  font-family: var(--font-body);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 36px;
-  letter-spacing: 1px;
-}
-
-.journey-step__title img {
-  position: absolute;
-  top: 6.640625px;
-  left: 175.796875px;
-  width: 31.980064px;
-  height: 20.609375px;
-  transition: transform .2s ease;
-}
-
-.journey-step:nth-child(3) .journey-step__title img {
-  left: 219.796875px;
-}
-
-.journey-step:hover .journey-step__title img {
-  transform: translateX(5px);
-}
-
-.journey-step > p {
-  position: absolute;
-  top: 53px;
-  left: -.203125px;
-  display: flex;
-  width: 352px;
-  max-width: 100%;
-  height: 61px;
-  align-items: center;
-  margin-top: 0;
-  color: var(--home-ink);
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 200;
-  line-height: 25.2px;
-}
-
-.journey-section__button {
-  position: absolute;
-  bottom: 80px;
-  left: 50%;
-  min-width: 240px;
   font-weight: 600;
-  transform: translateX(-50%);
+  letter-spacing: .01em;
+  transition: background .2s, color .2s, border-color .2s;
+  cursor: pointer;
 }
 
-.journey-section__button:hover {
-  transform: translate(-50%, -2px);
-}
-
-.journey-section__button > img,
-.journey-section__button > svg {
-  display: block;
-  width: 30px;
-  height: 30px;
-}
-
-.curated-section {
-  position: relative;
-  width: 100%;
-  height: calc(760 * (100vw / 1440));
-  min-height: 500px;
-  padding: 0 !important;
-  overflow: hidden;
-  background: #eaefeb;
-  display: flex;
+.slide .btn {
+  border-radius: 3px;
+  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: .14em;
+  font-weight: 600;
+  padding: 15px 26px;
+  min-width: 172px;
   justify-content: center;
 }
 
-.curated-section__stage {
-  position: relative;
-  width: 1440px;
-  height: 760px;
-  flex-shrink: 0;
-  transform-origin: top center;
-  transform: scale(calc(100vw / 1440));
+.btn svg {
+  width: 15px;
+  height: 15px;
+  transition: transform .25s var(--ease);
 }
 
-@media (min-width: 1440px) {
-  .curated-section {
-    height: 760px;
-  }
-
-  .curated-section__stage {
-    transform: none;
-  }
+.btn:hover svg {
+  transform: translateX(3px);
 }
 
-.curated-section__header {
+.slide .btn-lime {
+  background: var(--forest);
+  color: var(--lime);
+  border: 1px solid var(--forest);
+}
+
+.slide .btn-lime:hover {
+  background: var(--forest-deep);
+  border-color: var(--forest-deep);
+  color: var(--lime);
+}
+
+/* hero indicators */
+.hero-dots {
   position: absolute;
-  top: 80px;
-  left: 80px;
-  width: 1280px;
-  height: 120px;
-  color: #203d33;
-  text-align: center;
-}
-
-.curated-section__header h2 {
-  font-family: Didot, 'Times New Roman', serif;
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 40px;
-  margin: 0;
-  letter-spacing: -0.01em;
-  color: #203d33;
-}
-
-.curated-section__header p {
-  margin-top: 0;
-  font-family: Didot, 'Times New Roman', serif;
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 40px;
-  color: #203d33;
-}
-
-.encounter-deck {
-  position: absolute;
-  inset: 0;
-  perspective: 1000px;
-}
-
-.encounter-card {
-  position: absolute;
-  display: block;
-  width: 278px;
-  height: 389px;
-  border-radius: 20px;
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
-}
-
-.encounter-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 20px;
-  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.12));
-}
-
-/* 初始叠牌状态: 3张牌聚在中央偏下 */
-.curated-section:not(.is-in-view) .encounter-card {
-  left: 565px !important;
-  top: 290px !important;
-  transform: rotate(0deg) scale(0.65) translateY(120px) !important;
-  opacity: 0 !important;
-}
-
-/* 1. BEIJING 卡片原图 (Figma Node #582:3678) */
-.encounter-card--beijing {
-  z-index: 1;
-  top: 280px;
-  left: 430px;
-  transform: rotate(-12.89deg);
-  transform-origin: center center;
-}
-
-.curated-section.is-in-view .encounter-card--beijing {
-  transition-delay: 0.1s;
-}
-
-/* 2. CHENGDU 卡片原图 (Figma Node #582:3685) */
-.encounter-card--chengdu {
-  z-index: 2;
-  top: 280px;
-  left: 565px;
-  transform: rotate(0deg);
-  transform-origin: center center;
-}
-
-.curated-section.is-in-view .encounter-card--chengdu {
-  transition-delay: 0.25s;
-}
-
-/* 3. XI'AN 卡片原图 (Figma Node #582:3692) */
-.encounter-card--xian {
-  z-index: 3;
-  top: 292px;
-  left: 725px;
-  transform: rotate(10.87deg);
-  transform-origin: center center;
-}
-
-.curated-section.is-in-view .encounter-card--xian {
-  transition-delay: 0.4s;
-}
-
-.home-wish-section {
-  position: relative;
-  height: max(905px, 100svh);
-  min-height: max(905px, 100svh);
-  padding: 0 !important;
-  overflow: hidden;
-  background: #fdfff3;
-}
-
-.home-wish-section__stage {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  height: 905px;
-  transform: translateY(-50%);
-}
-
-.home-wish-section__header {
-  position: absolute;
-  top: 36px;
   left: 50%;
-  width: 597px;
-  height: 255px;
   transform: translateX(-50%);
-}
-
-.home-wish-section__ellipse {
-  position: absolute;
-  top: 48px;
-  left: 108px;
-  width: 420px;
-  height: 132px;
-  border: 1px dashed var(--home-ink);
-  border-radius: 50%;
-  transform: rotate(-18deg);
-}
-
-.home-wish-section__title,
-.home-wish-section__subtitle {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  width: 597px;
-  margin: 0;
-  color: var(--home-ink);
-  text-align: center;
-}
-
-.home-wish-section__title {
-  top: 100px;
-  font-family: 'Khula', var(--font-body);
-  font-size: 60px;
-  font-weight: 700;
-  line-height: 50px;
-  text-transform: uppercase;
-}
-
-.home-wish-section__subtitle {
-  top: 161px;
-  font-family: var(--font-body);
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 44px;
-}
-
-.home-wish-section__spark {
-  position: absolute;
-  z-index: 2;
-  top: 43px;
-  left: 509px;
-  width: 35px;
-  height: 39px;
-}
-
-.home-wish-section__globe {
-  position: absolute;
-  top: 38px;
-  left: 220px;
-  width: 53px;
-  height: 53px;
-  border-radius: 50%;
-  background: #fdfff3;
-  box-shadow: 0 0 0 7px #fdfff3;
-}
-
-.home-wish-cloud {
-  position: absolute;
-  top: 327px;
-  left: 0;
+  bottom: 42px;
+  z-index: 4;
   display: flex;
-  width: 100%;
-  height: 348px;
-  flex-direction: column;
-  gap: 29px;
-  overflow: hidden;
+  gap: 10px;
+  align-items: center;
 }
 
-.home-wish-row {
-  width: 100%;
-  height: 159px;
-  overflow: hidden;
+.hero-dot {
+  padding: 10px 0;
+  display: block;
+  width: 46px;
 }
 
-.home-wish-row__track,
-.home-wish-row__group {
+.hero-dot i {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: rgba(255, 255, 255, .45);
+  transition: background .25s, transform .25s;
+}
+
+.hero-dot:hover i {
+  background: rgba(255, 255, 255, .7);
+}
+
+.hero-dot.is-active i {
+  background: #fff;
+  transform: scaleY(1.5);
+}
+
+/* city strip */
+.ticker {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  padding: 14px 0;
+  position: relative;
+}
+
+.ticker-track {
   display: flex;
   width: max-content;
-  gap: 24px;
-}
-
-.home-wish-row__track {
+  align-items: center;
+  animation: home-marquee 40s linear infinite;
   will-change: transform;
 }
 
-.home-wish-row--left .home-wish-row__track {
-  animation: homeWishLeft 96s linear infinite;
+.ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding-right: 30px;
 }
 
-.home-wish-row--right .home-wish-row__track {
-  animation: homeWishRight 104s linear infinite;
-}
-
-.home-wish-row__track:hover {
+.ticker:hover .ticker-track {
   animation-play-state: paused;
 }
 
-.home-wish-bubble {
-  display: flex;
-  width: 490px;
-  height: 159px;
-  flex: 0 0 490px;
-  flex-direction: column;
-  justify-content: center;
-  padding: 18px 44px;
-  border: 1px solid transparent;
-  border-radius: 80px;
-  font-family: var(--font-cursive);
-}
-
-.home-wish-bubble p {
-  font-family: inherit;
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 1.18;
-}
-
-.home-wish-bubble span {
-  align-self: flex-end;
-  margin-top: 4px;
-  font-family: inherit;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.home-wish-bubble--grass {
-  background: #698e4e;
-  color: #fff;
-}
-
-.home-wish-bubble--forest {
-  background: #1a4536;
-  color: #fff;
-}
-
-.home-wish-bubble--outline {
-  border-color: rgba(0, 0, 0, .1);
-  background: #fff;
-  color: var(--home-ink);
-}
-
-.home-wish-bubble--teal {
-  background: #1c846f;
-  color: #fff;
-}
-
-.home-wish-action {
-  position: absolute;
-  top: 755px;
-  left: 50%;
-  display: flex;
-  width: min(500px, calc(100% - 32px));
-  height: 100px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 52px;
-  background: var(--home-lime);
-  color: #080503;
-  font-family: var(--font-body);
-  font-size: 28px;
-  font-weight: 500;
-  transform: translateX(-50%);
-  transition: background-color .2s ease, transform .2s ease;
-}
-
-.home-wish-action:hover {
-  background: #c4ed6d;
-  transform: translate(-50%, -3px);
-}
-
-.home-wish-action img {
-  width: 32px;
-  height: 32px;
-  transition: transform .2s ease;
-}
-
-.home-wish-action:hover img {
-  transform: translate(4px, -4px);
-}
-
-@keyframes homeWishLeft {
+@keyframes home-marquee {
   from { transform: translateX(0); }
-  to { transform: translateX(calc(-50% - 12px)); }
+  to { transform: translateX(-50%); }
 }
 
-@keyframes homeWishRight {
-  from { transform: translateX(calc(-50% - 12px)); }
-  to { transform: translateX(0); }
-}
-
-.stories-section {
-  padding: 128px 0 14px !important;
-  background: #ffffff;
-}
-
-.stories-section__header {
-  text-align: center;
-}
-
-.stories-section__header h2 {
-  color: var(--home-ink);
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.05;
+.ticker-track span {
+  font-family: var(--hp-ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .3em;
   text-transform: uppercase;
+  color: #8b9d92;
+  white-space: nowrap;
 }
 
-.stories-section__header p {
-  margin-top: 7px;
-  font-family: var(--font-heading);
-  font-size: 32px;
-  line-height: 1.2;
+.ticker-track em {
+  font-style: normal;
+  color: var(--lime);
+  display: inline-flex;
+  align-items: center;
+  opacity: .9;
 }
 
-.story-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
-  margin-top: 50px;
-}
-
-.story-card {
-  position: relative;
+.ticker-track em svg {
   display: block;
-  width: 100%;
-  aspect-ratio: 5 / 6;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 20px;
-  appearance: none;
-  background: #27332e;
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
+  width: 15px;
+  height: 15px;
 }
 
-.story-card:focus-visible {
-  outline: 3px solid var(--home-lime);
-  outline-offset: 4px;
+/* ================= shared heads ================= */
+.head-center {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto;
 }
 
-.story-card > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .55s ease;
+.head-center h2.sec-title {
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.story-card:nth-child(1) > img {
-  object-position: 42% center;
+.head-center .sec-lead {
+  margin: 20px auto 0;
 }
 
-.story-card:nth-child(2) > img {
-  object-position: 54% center;
+/* ================= services — journey card ================= */
+.services {
+  position: relative;
+  background: var(--white);
+  padding: 120px 0 96px;
 }
 
-.story-card:nth-child(3) > img {
-  object-position: center;
-}
-
-.story-card:hover > img {
-  transform: scale(1.04);
-}
-
-.story-card__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 28%, rgba(0, 0, 0, .82) 100%);
-}
-
-.story-card__play {
-  position: absolute;
-  top: 47%;
-  left: 50%;
+.jx-head {
   display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .8);
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .18);
+  grid-template-columns: 1fr auto;
+  gap: 48px;
+  align-items: end;
+}
+
+.jx-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.jx-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.jx-tab {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 9px 16px;
+  background: #fff;
+  font-family: var(--hp-ui);
+  font-size: 12.5px;
+  color: var(--muted);
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.jx-tab:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.jx-tab.is-active {
+  background: var(--forest);
+  border-color: var(--forest);
   color: #fff;
-  font-size: 12px;
-  transform: translate(-50%, -50%);
 }
 
-.story-card__content {
-  position: absolute;
-  right: 40px;
-  bottom: 28px;
-  left: 40px;
-}
-
-.story-card__content h3 {
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.story-card__content > p {
-  min-height: 40px;
-  margin-top: 9px;
-  color: rgba(255, 255, 255, .88);
-  font-size: 14px;
-  font-weight: 300;
-  line-height: 20px;
-}
-
-.story-card__link {
+.jx-all {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 9px 15px;
+  font-family: var(--hp-ui);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: border-color .2s, color .2s;
+}
+
+.jx-all:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.jx-all svg {
+  width: 12px;
+  height: 12px;
+}
+
+.jx-card {
+  margin-top: 32px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--forest-deep);
+}
+
+.jx-panel {
+  display: none;
+  grid-template-columns: 1fr 340px;
+}
+
+.jx-panel.is-active {
+  display: grid;
+  animation: home-panel-in .5s var(--ease) both;
+}
+
+@keyframes home-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.jx-media {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  min-height: 430px;
+}
+
+.jx-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jx-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(9, 22, 18, .34);
+}
+
+.jx-caption {
+  position: absolute;
+  left: 38px;
+  bottom: 34px;
+  z-index: 2;
   color: #fff;
-  font-size: 14px;
+  max-width: 32ch;
+  text-shadow: 0 1px 16px rgba(6, 20, 16, .55);
 }
 
-.story-card__link img {
-  width: 28px;
-  height: 28px;
+.jx-caption h3 {
+  font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+  color: #fff;
+  line-height: 1.1;
+  letter-spacing: -.01em;
 }
 
-.stories-section__more {
+.jx-caption p {
+  font-family: var(--hp-heading);
+  font-style: italic;
+  font-size: .92rem;
+  line-height: 1.5;
+  color: #fff;
+  margin-top: 9px;
+  opacity: .92;
+}
+
+.jx-aside {
+  background: var(--forest-deep);
+  color: #e9f2e6;
+  padding: 38px 32px 32px;
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+}
+
+.jx-label {
+  font-family: var(--hp-ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #8fae96;
+}
+
+.jx-aside ul {
+  margin-top: 20px;
+  flex: 1;
+}
+
+.jx-aside li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-family: var(--hp-ui);
+  font-size: 13px;
+  color: #dbe8da;
+}
+
+.jx-aside li svg {
+  width: 15px;
+  height: 15px;
+  color: #8fb69a;
+  flex-shrink: 0;
+}
+
+.jx-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 26px;
+  border: 1px solid var(--lime);
+  border-radius: 3px;
+  padding: 11px 17px;
+  color: var(--lime);
+  font-family: var(--hp-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  transition: background .2s, color .2s;
+}
+
+.jx-btn:hover {
+  background: var(--lime);
+  color: var(--forest-deep);
+}
+
+.jx-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.jx-meta {
+  font-family: var(--hp-ui);
+  font-size: 9.5px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #7c9a84;
+  margin-top: 12px;
+}
+
+.svc-note {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: .85rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.svc-note svg {
+  width: 15px;
+  height: 15px;
+  color: var(--forest);
+  flex-shrink: 0;
+}
+
+/* routes strip */
+.routes {
+  margin-top: 72px;
+  padding-top: 54px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 26px;
+  align-items: stretch;
+}
+
+.rt-head {
+  display: flex;
+  flex-direction: column;
+  padding-right: 6px;
+}
+
+.rt-head h3 {
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  line-height: 1.26;
+  letter-spacing: -.015em;
+  max-width: 12ch;
+}
+
+.rt-head p {
+  font-size: .83rem;
+  line-height: 1.72;
+  color: var(--muted);
+  margin-top: 14px;
+  max-width: 26ch;
+}
+
+.rt-all {
+  margin-top: auto;
+  padding-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--hp-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+
+.rt-all svg {
+  width: 12px;
+  height: 12px;
+  transition: transform .2s;
+}
+
+.rt-all:hover svg {
+  transform: translateX(3px);
+}
+
+.rt-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.rt-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
+}
+
+.rt-track::-webkit-scrollbar {
+  display: none;
+}
+
+.rt-card {
+  position: relative;
+  flex: 0 0 182px;
+  height: 262px;
+  border-radius: 8px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: var(--forest-deep);
+  isolation: isolate;
+}
+
+.rt-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .55s var(--ease);
+}
+
+.rt-card:hover img {
+  transform: scale(1.04);
+}
+
+.rt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 20, 17, .58);
+}
+
+.rt-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background: rgba(8, 20, 17, .62);
+  color: #fff;
+  border-radius: 2px;
+  padding: 4px 8px;
+  font-family: var(--hp-ui);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.rt-body {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 14px;
+  z-index: 2;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(6, 18, 14, .8);
+}
+
+.rt-body h4 {
+  font-size: 1.02rem;
+  line-height: 1.2;
+  color: #fff;
+  letter-spacing: -.01em;
+}
+
+.rt-body span {
+  display: block;
+  font-family: var(--hp-ui);
+  font-size: .68rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, .92);
+  margin-top: 5px;
+}
+
+.rt-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 9px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 2px;
+  padding: 6px 11px;
+  font-family: var(--hp-ui);
+  font-size: 9px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: #fff;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.rt-btn:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--forest-deep);
+}
+
+.rt-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .86);
+  color: var(--forest);
+  display: grid;
+  place-items: center;
+  transition: background .2s, opacity .2s;
+}
+
+.rt-nav:hover {
+  background: #fff;
+}
+
+.rt-nav svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rt-nav.prev {
+  left: 8px;
+}
+
+.rt-nav.next {
+  right: 8px;
+}
+
+.rt-nav[disabled] {
+  opacity: .25;
+  pointer-events: none;
+}
+
+/* ================= wish ================= */
+.wish {
+  position: relative;
+  background: var(--white);
+  padding: 0;
+}
+
+.wish-band {
+  background: var(--forest-deep);
+  padding: 104px 0 96px;
+}
+
+.wish-band .eyebrow {
+  color: var(--lime);
+}
+
+.wish-band h2.sec-title {
+  color: #fff;
+}
+
+.wish-band h2.sec-title .hl {
+  color: var(--lime);
+}
+
+.wish-band .sec-lead {
+  color: rgba(226, 238, 224, .64);
+}
+
+.wish-rest {
+  padding: 84px 0 124px;
+}
+
+/* booking flow — five steps on a hairline grid */
+.flow {
+  margin-top: 52px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, .18);
+  border-top: 1px solid rgba(255, 255, 255, .18);
+  border-bottom: 1px solid rgba(255, 255, 255, .18);
+}
+
+.flow-step {
+  position: relative;
+  text-align: left;
+  padding: 28px 24px 30px;
+  background: var(--forest-deep);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.flow-num {
+  display: block;
+  font-family: var(--hp-heading);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.42rem;
+  line-height: 1;
+  color: var(--lime);
+  letter-spacing: .03em;
+}
+
+.flow-step h3 {
+  font-size: 1.02rem;
+  line-height: 1.32;
+  margin-top: 15px;
+  letter-spacing: -.005em;
+  color: #fff;
+}
+
+.flow-step p {
+  font-size: .8rem;
+  line-height: 1.7;
+  color: rgba(226, 238, 224, .6);
+  margin-top: 9px;
+  margin-bottom: 18px;
+}
+
+.flow-step em {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(207, 243, 128, .32);
+  font-family: var(--hp-ui);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-style: normal;
+  color: rgba(207, 243, 128, .86);
+}
+
+.flow-cta {
+  text-align: center;
+  margin-top: 52px;
+}
+
+.flow-cta .flow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--lime);
+  color: var(--forest-deep);
+  border: 1px solid var(--lime);
+  border-radius: 3px;
+  padding: 14px 26px;
+  font-family: var(--hp-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: background .2s, border-color .2s;
+}
+
+.flow-cta .flow-btn:hover {
+  background: var(--lime-deep);
+  border-color: var(--lime-deep);
+}
+
+.flow-cta .flow-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* wish belief — quote + three plain statements */
+.belief {
+  margin-bottom: 64px;
+  text-align: center;
+}
+
+.belief-quote {
+  font-family: var(--hp-heading);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.55vw, 2.05rem);
+  line-height: 1.36;
+  letter-spacing: -.012em;
+  color: var(--forest);
+  max-width: 26ch;
+  margin: 0 auto;
+}
+
+.belief-quote em {
+  font-style: italic;
+}
+
+.belief-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 44px;
+  text-align: left;
+}
+
+.belief-grid article {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  padding: 28px 26px 30px;
+}
+
+.belief-grid h3 {
+  font-size: 1.05rem;
+  line-height: 1.36;
+  letter-spacing: -.005em;
+}
+
+.belief-grid p {
+  font-size: .85rem;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-top: 13px;
+}
+
+/* wish -> day */
+.example {
+  margin-top: 0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 42px 40px 40px;
+  display: grid;
+  grid-template-columns: 1.16fr 64px 1fr;
+  gap: 24px;
+  align-items: center;
+  position: relative;
+}
+
+.ex-head {
+  position: absolute;
+  top: -11px;
+  left: 30px;
+  background: var(--white);
+  padding: 0 10px;
+  font-family: var(--hp-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+
+.ex-visual {
+  min-width: 0;
+}
+
+.ex-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line-soft);
+  margin: 0;
+}
+
+.ex-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ex-photo figcaption {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+  color: #fff;
+  background: rgba(8, 20, 17, .55);
+  border-radius: 2px;
+  padding: 4px 8px;
+  font-family: var(--hp-ui);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.wish-note {
+  position: relative;
+  z-index: 3;
+  margin: -48px 36px 0 14px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--lime);
+  padding: 22px 24px 18px;
+  transform: rotate(-1.3deg);
+  box-shadow: 0 18px 34px -26px rgba(13, 44, 37, .55);
+}
+
+.wish-quote {
+  font-family: var(--hp-cursive);
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1.26;
+  color: var(--forest-ink);
+}
+
+.wish-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--hp-ui);
+  font-size: 9.5px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #8b9d92;
+}
+
+.wish-meta b {
+  color: var(--forest);
+  font-weight: 700;
+}
+
+.ex-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ex-arrow .circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lime);
+  display: grid;
+  place-items: center;
+  color: var(--forest-deep);
+}
+
+.ex-arrow .circle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ex-arrow span {
+  font-family: var(--hp-ui);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8b9d92;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.plan {
+  border: 1px solid var(--line);
+  padding: 22px 22px 18px;
+  background: var(--white);
+}
+
+.plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-head h4 {
+  font-size: 1.1rem;
+}
+
+.plan-head span {
+  font-family: var(--hp-ui);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8b9d92;
+  white-space: nowrap;
+}
+
+.plan-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.plan-row:last-of-type {
+  border-bottom: none;
+}
+
+.plan-time {
+  font-family: var(--hp-ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--forest);
+  padding-top: 2px;
+}
+
+.plan-row b {
+  display: block;
+  font-family: var(--hp-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.plan-row i {
+  font-style: normal;
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.plan-foot {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--hp-ui);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.assure {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 40px;
+}
+
+.assure div {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.assure svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--forest);
+}
+
+.assure b {
+  display: block;
+  font-family: var(--hp-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--forest-deep);
+}
+
+.assure span span {
+  font-size: .8rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ================= three kinds of service — on forest ================= */
+.kinds {
+  position: relative;
+  background: var(--forest);
+  padding: 104px 0 96px;
+}
+
+.kinds-head {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.kinds-head .eyebrow {
+  color: var(--lime);
+}
+
+.kinds-head h2 {
+  color: #fff;
+  font-size: clamp(1.85rem, 2.75vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -.012em;
   margin-top: 22px;
 }
 
-.story-video-modal {
-  position: fixed;
-  z-index: 2000;
-  inset: 0;
+.kinds-head h2 em {
+  font-family: var(--hp-heading);
+  font-style: italic;
+  color: var(--lime);
+}
+
+.kinds-head p {
+  margin-top: 16px;
+  font-size: .86rem;
+  line-height: 1.82;
+  color: rgba(231, 239, 230, .6);
+}
+
+.kinds-grid {
   display: grid;
-  padding: 24px;
-  place-items: center;
-  background: rgba(5, 12, 10, .9);
-  backdrop-filter: blur(10px);
-}
-
-.story-video-modal__dialog {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+  margin-top: 56px;
   position: relative;
-  width: min(1100px, 100%);
-  max-height: calc(100svh - 48px);
-  overflow: hidden;
-  border-radius: 20px;
-  background: #000;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
 }
 
-.story-video-modal__video {
+.kinds-grid::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.kinds-item {
+  position: relative;
+  padding-top: 42px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kinds-item::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lime);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 5px rgba(207, 243, 128, .1);
+}
+
+.kinds-item figure {
+  margin: 0;
+}
+
+.kinds-item img {
   display: block;
   width: 100%;
-  max-height: calc(100svh - 48px);
-  aspect-ratio: 16 / 9;
-  background: #000;
-  object-fit: contain;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 3px;
+  filter: brightness(1.02) saturate(1.03);
 }
 
-.story-video-modal__close {
-  position: absolute;
-  z-index: 1;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .7);
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .5);
+.kinds-letter {
+  display: block;
+  margin-top: 22px;
+  font-family: var(--hp-heading);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.34rem;
+  line-height: 1;
+  color: var(--lime);
+  letter-spacing: .04em;
+}
+
+.kinds-item h3 {
+  margin-top: 9px;
+  font-size: 1.16rem;
+  line-height: 1.3;
   color: #fff;
-  cursor: pointer;
-  font-size: 18px;
+  letter-spacing: -.01em;
 }
 
-.story-video-modal__close:focus-visible {
-  outline: 3px solid var(--home-lime);
-  outline-offset: 3px;
+.kinds-sub {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--hp-ui);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(231, 239, 230, .44);
 }
 
-.story-video-enter-active,
-.story-video-leave-active {
-  transition: opacity .2s ease;
+.kinds-item p {
+  margin-top: 12px;
+  font-size: .85rem;
+  line-height: 1.8;
+  color: rgba(231, 239, 230, .6);
+  flex: 1;
 }
 
-.story-video-enter-active .story-video-modal__dialog,
-.story-video-leave-active .story-video-modal__dialog {
-  transition: transform .2s ease;
-}
-
-.story-video-enter-from,
-.story-video-leave-to {
-  opacity: 0;
-}
-
-.story-video-enter-from .story-video-modal__dialog,
-.story-video-leave-to .story-video-modal__dialog {
-  transform: translateY(12px) scale(.98);
-}
-
-.see-more-button {
-  display: inline-flex;
-  height: 40px;
+.kinds-foot {
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 8px 0 16px;
-  border-radius: 30px;
-  background: var(--home-ink);
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.kinds-pill {
+  font-family: var(--hp-ui);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(231, 239, 230, .66);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.kinds-foot b {
+  font-family: var(--hp-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lime);
+  white-space: nowrap;
+}
+
+.kinds-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  margin-top: 36px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 6px;
+  padding: 20px 26px;
+}
+
+.kinds-note p {
+  font-size: .85rem;
+  line-height: 1.7;
+  color: rgba(231, 239, 230, .66);
+  max-width: 78ch;
+}
+
+.kinds-note .link-arrow {
+  flex: 0 0 auto;
+  color: var(--lime);
+  border-bottom-color: rgba(207, 243, 128, .45);
+}
+
+.kinds-note .link-arrow:hover {
   color: #fff;
-  font-size: 14px;
-  font-weight: 500;
+  border-bottom-color: #fff;
 }
 
-.see-more-button__icon {
+/* ================= footer ================= */
+.home-foot {
+  background: var(--forest-deep) !important;
+  color: #e9f2e6;
+  height: auto !important;
+  padding: 60px 0 0 !important;
+  border-top: 0 !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-foot .home-container {
+  position: relative;
+  z-index: 3;
+  padding-bottom: 24px;
+}
+
+.foot-hills {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  height: auto;
+  z-index: 1;
+  opacity: .4;
+  pointer-events: none;
+}
+
+.foot-hero {
   display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--home-ink);
-  font-size: 10px;
+  grid-template-columns: 1fr 1.15fr .85fr;
+  gap: 44px;
+  align-items: start;
 }
 
-@media (min-width: 1200px) {
-  .journey-section {
-    width: 100%;
-    max-width: 1440px;
-    height: max(760px, 100svh);
-    min-height: max(760px, 100svh);
-    margin: 0 auto;
-    padding: 0 !important;
+.foot-cta h3 {
+  font-size: clamp(1.5rem, 2.15vw, 1.95rem);
+  line-height: 1.26;
+  color: #fff;
+  letter-spacing: -.01em;
+}
+
+.foot-cta p {
+  font-size: .8rem;
+  line-height: 1.72;
+  color: #a9c3ad;
+  margin-top: 14px;
+}
+
+.news-form {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 999px;
+  overflow: hidden;
+  height: 48px;
+  max-width: 440px;
+}
+
+.news-form input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0 20px;
+  font-family: var(--hp-ui);
+  font-size: 13.5px;
+  color: var(--ink);
+  background: transparent;
+}
+
+.news-form input::placeholder {
+  color: #8a9c90;
+}
+
+.news-form button {
+  height: 100%;
+  padding: 0 26px;
+  background: var(--lime);
+  color: var(--forest-deep);
+  font-family: var(--hp-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s;
+}
+
+.news-form button:hover:not(:disabled) {
+  background: var(--lime-deep);
+}
+
+.news-form button:disabled {
+  opacity: .75;
+  cursor: default;
+}
+
+.news-feedback {
+  margin-top: 10px;
+  font-family: var(--hp-ui);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--lime);
+}
+
+.news-feedback.is-error {
+  color: #ffb7b7;
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.social a {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  opacity: .92;
+  transition: color .2s, transform .2s, opacity .2s;
+}
+
+.social a:hover {
+  color: var(--lime);
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.social svg {
+  display: block;
+  height: 22px;
+  width: auto;
+  fill: currentColor;
+}
+
+.foot-tag {
+  display: block;
+  align-self: end;
+  width: min(100%, 280px);
+  height: auto;
+  aspect-ratio: 382 / 91;
+  margin: 0 0 2px auto;
+}
+
+.foot-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, .16);
+  margin: 46px 0 38px;
+}
+
+.foot-main {
+  display: grid;
+  grid-template-columns: .95fr 1.55fr;
+  gap: 52px;
+  align-items: start;
+}
+
+.foot-logo {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+
+.foot-line {
+  font-size: .78rem;
+  line-height: 1.85;
+  color: #a9c3ad;
+  margin-top: 10px;
+}
+
+.foot-icp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: .72rem;
+  line-height: 1.8;
+  color: #7f9a85;
+  margin-top: 8px;
+}
+
+.foot-record-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #7f9a85;
+  transition: color .2s;
+}
+
+.foot-record-link:hover {
+  color: #d0e2d3;
+}
+
+.foot-record-link img {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.foot-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+}
+
+.foot-links h5 {
+  font-family: var(--hp-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 14px;
+}
+
+.foot-links li {
+  margin-bottom: 9px;
+}
+
+.foot-links a {
+  font-size: 12.5px;
+  color: #b3c9b6;
+  line-height: 1.6;
+  transition: color .2s;
+}
+
+.foot-links a:hover {
+  color: #fff;
+}
+
+.foot-pay {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 34px;
+  list-style: none;
+  padding: 0;
+}
+
+.foot-pay li {
+  width: 48px;
+  height: 30px;
+  background: #fff;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: 0 0 48px;
+}
+
+.foot-pay img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* floating chat */
+.chat-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--forest);
+  color: #fff;
+  border-radius: 999px;
+  padding: 13px 20px;
+  font-family: var(--hp-ui);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity .3s, transform .3s var(--ease), background .2s;
+}
+
+.chat-fab.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.chat-fab:hover {
+  background: var(--forest-deep);
+}
+
+.chat-fab svg {
+  width: 17px;
+  height: 17px;
+  color: var(--lime);
+}
+
+/* ================= reveal ================= */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ================= responsive ================= */
+@media (max-width: 1080px) {
+  .example {
+    grid-template-columns: 1fr;
+    padding: 34px 30px 30px;
+    gap: 22px;
   }
 
-  .journey-section__layout {
-    position: absolute;
-    top: calc(max(0px, (100svh - 760px) / 2) + 120px);
-    left: calc(50% - 468px);
-    display: block;
-    width: 1008px;
-    height: 474.4375px;
-    margin: 0;
-  }
-
-  .journey-heading {
-    position: absolute;
-    top: 125px;
-    left: 0;
-    width: 554.390625px;
-    height: 224.4375px;
-    padding: 0;
-  }
-
-  .journey-heading h2 {
-    position: absolute;
-    top: 10px;
-    left: 0;
-    display: block;
-    width: 554.390625px;
-    height: 204.4375px;
-    font-size: inherit;
-    line-height: normal;
-    white-space: normal;
-  }
-
-  .journey-heading h2 > span {
-    position: absolute;
-    top: -33px;
-    left: -106px;
-    display: flex;
-    width: 392px;
-    height: 137px;
-    align-items: center;
-    font-size: 101.8px;
-    line-height: 92.48px;
-  }
-
-  .journey-heading h2 strong {
-    position: absolute;
-    top: .25px;
-    left: 286.15625px;
-    display: flex;
-    width: 172.1px;
-    height: 98.05px;
-    align-items: center;
+  .ex-arrow {
+    flex-direction: row;
     justify-content: center;
-    margin: 0;
-    padding: 0;
-    font-size: 40.52px;
-    line-height: 73.984px;
-    transform: rotate(-5deg);
   }
 
-  .journey-heading > p {
-    position: absolute;
-    top: 114px;
-    left: -98px;
-    display: flex;
-    width: 603px;
-    height: 66px;
-    align-items: center;
-    margin: 0;
-    font-size: 48px;
-    line-height: 92.48px;
+  .wish-note {
+    margin: -50px auto 0;
+    max-width: 86%;
+    transform: rotate(-1deg);
+  }
+
+  .kinds {
+    padding: 88px 0 82px;
+  }
+
+  .kinds-grid {
+    gap: 18px;
+    margin-top: 46px;
+  }
+
+  .flow {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .belief {
+    margin-bottom: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  .services {
+    padding: 84px 0;
+  }
+
+  .jx-head {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+
+  .jx-controls {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .jx-tabs {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .jx-tab {
+    flex: 0 0 auto;
     white-space: nowrap;
   }
 
-  .journey-heading > p b {
-    width: 61px;
-    margin-right: -9px;
-    flex: 0 0 61px;
-    font-size: 64px;
-    line-height: 92.48px;
-  }
-
-  .journey-section__art {
-    z-index: 2;
-    top: 41.171875px;
-    left: 377px;
-    width: 273.59375px;
-    height: 372.09375px;
-    object-fit: cover;
-    opacity: 1;
-    pointer-events: none;
-    transform: none;
-  }
-
-  .journey-steps {
-    position: absolute;
-    top: 0;
-    left: 655.203125px;
-    width: 352.796875px;
-    height: 474.4375px;
-  }
-
-  .journey-section__button {
-    top: calc(max(0px, (100svh - 760px) / 2) + 620px);
-    bottom: auto;
-    width: 240px;
-    height: 60px;
-    min-height: 60px;
-    gap: 20px;
-    padding: 0;
-    border: 0;
-    box-sizing: border-box;
-  }
-}
-
-@media (max-width: 1100px) {
-  .journey-section__layout {
-    gap: 56px;
-  }
-
-  .journey-heading > p {
-    font-size: 38px;
-  }
-
-  .story-grid {
-    gap: 24px;
-  }
-
-  .story-card__content {
-    right: 24px;
-    left: 24px;
-  }
-}
-
-
-@media (max-width: 767px) {
-  .home-v2 {
-    padding-top: 0;
-  }
-
-  .home-shell {
-    width: min(100% - 32px, 560px);
-  }
-
-  .hero-v2 {
-    height: 100vh;
-    height: 100svh;
-    min-height: 540px;
-    aspect-ratio: auto;
-  }
-
-  .hero-v2__slide img {
-    object-fit: cover;
-    object-position: center center;
-  }
-
-  .hero-v2__content {
-    justify-content: center;
-    padding: calc(var(--mobile-navbar-height, 60px) + 20px) 20px 48px;
-  }
-
-  .hero-v2__title {
-    width: min(350px, 86vw);
-    height: auto;
-  }
-
-  .hero-v2__content > p {
-    width: min(350px, 90vw);
-    height: auto;
-    margin-top: 16px;
-    font-size: 18px;
-    line-height: 1.4;
-    color: #fff;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-  }
-
-  .hero-v2__actions {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    width: 100%;
-    max-width: 340px;
-    gap: 10px;
-    margin-top: 22px;
-  }
-
-  .home-button {
-    min-height: 52px;
-    gap: 8px;
-    padding: 0 14px;
-    font-size: 13px;
-  }
-
-  .hero-v2 .home-button {
-    flex: 1;
-    height: 44px;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  .hero-v2__actions .home-button--primary {
-    width: auto;
-    min-width: 0;
-  }
-
-  .hero-v2__actions .home-button--outline {
-    width: auto;
-    min-width: 0;
-  }
-
-  .home-button img,
-  .home-button svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .hero-v2 .home-button img,
-  .hero-v2 .home-button svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .hero-v2__dots {
-    bottom: 18px;
-    gap: 6px;
-  }
-
-  .hero-v2__dots button {
-    width: 8px;
-    height: 8px;
-  }
-
-  .hero-v2__dots button.is-active {
-    width: 16px;
-  }
-
-  .audience-section {
-    padding: 64px 0 36px !important;
-  }
-
-  .home-eyebrow {
-    font-size: 18px;
-  }
-
-  .audience-section__header {
-    margin-bottom: 34px;
-  }
-
-  .audience-section__header h2 {
-    margin-top: 12px;
-    font-size: 42px;
-  }
-
-  .audience-section__intro {
-    margin-top: 18px;
-    font-size: 14px;
-    line-height: 23px;
-  }
-
-  .audience-section__intro br {
+  .jx-all {
     display: none;
   }
 
-  .audience-grid {
+  .jx-panel {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
 
-  .audience-card {
-    aspect-ratio: 4 / 3;
+  .jx-media {
+    min-height: 300px;
   }
 
-  .journey-section {
-    min-height: 0;
-    padding: 74px 0 138px !important;
+  .jx-aside {
+    padding: 28px 24px 26px;
   }
 
-  .journey-section__layout {
+  .routes {
     grid-template-columns: 1fr;
-    gap: 70px;
+    gap: 22px;
+    margin-top: 54px;
+    padding-top: 40px;
   }
 
-  .journey-heading h2 {
-    flex-wrap: wrap;
-    font-size: clamp(50px, 15vw, 68px);
+  .rt-head h3,
+  .rt-head p {
+    max-width: 100%;
+  }
+
+  .rt-all {
+    padding-top: 16px;
+  }
+
+  .rt-track {
+    padding-right: 4px;
+  }
+
+  .rt-card {
+    flex: 0 0 176px;
+    height: 272px;
+  }
+
+  .rt-nav {
+    display: none;
+  }
+
+  .slide-copy {
     white-space: normal;
+    max-width: 40ch;
   }
 
-  .journey-heading h2 strong {
-    margin-left: 8px;
+  .slide-lede {
+    max-width: 46ch;
+    font-size: .87rem;
   }
 
-  .journey-heading > p {
-    margin-top: 16px;
-    font-size: 26px;
+  .slide-heading {
+    font-size: clamp(1.7rem, 5.4vw, 2.5rem) !important;
   }
 
-  .journey-heading > p b {
-    font-size: 42px;
+  .wish-band {
+    padding: 76px 0 70px;
   }
 
-  .journey-section__art {
-    top: 250px;
-    right: -42px;
-    left: auto;
-    width: 180px;
-    height: 245px;
-    transform: rotate(-8deg);
+  .wish-rest {
+    padding: 64px 0 92px;
   }
 
-  .journey-section__button {
-    bottom: 60px;
+  .example {
+    padding: 28px 22px 26px;
   }
 
-  .curated-section {
-    height: auto;
-    min-height: 620px;
-    padding: 68px 0 42px !important;
+  .kinds {
+    padding: 84px 0;
   }
 
-  .curated-section__stage {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 100%;
-    height: 510px;
-    transform: none;
-  }
-
-  .curated-section__header {
-    top: 0;
-    right: 16px;
-    left: 16px;
-    width: auto;
-  }
-
-  .curated-section__header h2 {
-    font-size: 34px;
-    line-height: 38px;
-  }
-
-  .curated-section__header p {
-    max-width: 420px;
-    margin: 4px auto 0;
-    font-size: 24px;
-    line-height: 29px;
-  }
-
-  .encounter-deck {
-    inset: auto;
-    top: 82px;
-    left: 50%;
-    width: 1440px;
-    height: 760px;
-    transform: translateX(-50%) scale(0.62);
-    transform-origin: top center;
-  }
-
-  .encounter-card {
-    border-radius: 20px;
-  }
-
-  .home-wish-section {
-    height: auto;
-    min-height: 760px;
-  }
-
-  .home-wish-section__stage {
-    position: relative;
-    top: auto;
-    height: 760px;
-    transform: none;
-  }
-
-  .home-wish-section__header {
-    top: 30px;
-    width: min(597px, calc(100% - 24px));
-    height: auto;
-    aspect-ratio: 597 / 255;
-  }
-
-  .home-wish-section__ellipse {
-    top: 19%;
-    left: 18%;
-    width: 70%;
-    height: 52%;
-  }
-
-  .home-wish-section__title,
-  .home-wish-section__subtitle {
-    width: 100%;
-  }
-
-  .home-wish-section__title {
-    top: 39%;
-    font-size: clamp(34px, 10vw, 60px);
-    line-height: 1;
-  }
-
-  .home-wish-section__subtitle {
-    top: 63%;
-    font-size: clamp(14px, 4vw, 24px);
-    line-height: 1.25;
-  }
-
-  .home-wish-section__spark {
-    top: 17%;
-    left: 84%;
-    width: 6%;
-    height: auto;
-  }
-
-  .home-wish-section__globe {
-    top: 15%;
-    left: 37%;
-    width: 9%;
-    height: auto;
-    aspect-ratio: 1;
-  }
-
-  .home-wish-cloud {
-    top: 230px;
-    height: 290px;
-    gap: 18px;
-  }
-
-  .home-wish-row,
-  .home-wish-bubble {
-    height: 136px;
-  }
-
-  .home-wish-bubble {
-    width: 360px;
-    flex-basis: 360px;
-    padding: 16px 30px;
-    border-radius: 68px;
-  }
-
-  .home-wish-bubble p {
-    font-size: 24px;
-  }
-
-  .home-wish-bubble span {
-    font-size: 14px;
-  }
-
-  .home-wish-action {
-    top: 610px;
-    height: 76px;
-    font-size: 22px;
-  }
-
-  .stories-section {
-    padding: 64px 0 8px !important;
-  }
-
-  .stories-section__header h2 {
-    font-size: 32px;
-  }
-
-  .stories-section__header p {
-    font-size: 24px;
-  }
-
-  .story-grid {
+  .kinds-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 34px;
+    margin-top: 42px;
+  }
+
+  .kinds-grid::before {
+    display: none;
+  }
+
+  .kinds-item {
+    padding-top: 32px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+  }
+
+  .kinds-item:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .kinds-item::before {
+    display: none;
+  }
+
+  .belief-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
     margin-top: 34px;
   }
 
-  .story-card {
-    aspect-ratio: 4 / 5;
+  .kinds-note {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 22px;
+  }
+}
+
+@media (max-width: 680px) {
+  .home-page {
+    --navh: 64px;
   }
 
-  .story-card__content {
-    right: 28px;
-    bottom: 24px;
-    left: 28px;
-  }
-
-  .story-video-modal {
+  .chat-fab {
+    right: 14px;
+    bottom: 14px;
     padding: 12px;
   }
 
-  .story-video-modal__dialog,
-  .story-video-modal__video {
-    max-height: calc(100svh - 24px);
+  .chat-fab span {
+    display: none;
   }
 
-  .story-video-modal__close {
-    top: 10px;
-    right: 10px;
+  .hero {
+    height: auto;
+    min-height: 0;
+    max-height: none;
   }
 
-  .stories-section__more {
-    margin-top: 18px;
+  .slide {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    visibility: visible;
+    display: none;
+    min-height: min(80vh, 620px);
   }
 
-  .newsletter-feedback {
-    position: static;
-    width: min(100%, 420px);
+  .slide.is-active {
+    display: block;
+  }
+
+  .slide::after {
+    background: rgba(8, 20, 17, .42);
+  }
+
+  .slide--pagoda .slide-media {
+    inset: 0;
+  }
+
+  .slide-inner {
+    height: auto;
+    padding: 104px 0 64px;
+    max-width: none;
+    min-height: inherit;
     justify-content: center;
-    margin-top: 12px;
-    padding: 0 8px;
-    font-size: 12px;
   }
 
+  .slide-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .slide-heading {
+    font-size: clamp(1.38rem, 5.05vw, 1.9rem) !important;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    letter-spacing: .02em !important;
+  }
+
+  .slide-copy {
+    white-space: normal;
+    font-size: 1.02rem;
+    max-width: 40ch;
+  }
+
+  .slide-lede {
+    font-size: .85rem;
+    max-width: 100%;
+    line-height: 1.7;
+    margin-top: 14px;
+  }
+
+  .slide-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 22px;
+  }
+
+  .slide .btn {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    padding: 14px 18px;
+  }
+
+  .hero-dots {
+    bottom: 22px;
+    gap: 8px;
+  }
+
+  .hero-dot {
+    width: 34px;
+  }
+
+  .assure {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .flow {
+    grid-template-columns: 1fr;
+    margin-top: 40px;
+  }
+
+  .flow-step {
+    padding: 24px 20px 26px;
+  }
+
+  .belief-grid article {
+    padding: 24px 22px 26px;
+  }
+
+  .belief-quote {
+    max-width: 100%;
+  }
+
+  .flow-cta {
+    margin-top: 38px;
+  }
+
+  .flow-cta .flow-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-foot {
+    padding: 44px 0 0 !important;
+  }
+
+  .foot-hero {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .foot-cta h3 {
+    font-size: 1.45rem;
+  }
+
+  .news-form {
+    max-width: none;
+  }
+
+  .foot-tag {
+    margin: 2px auto 0 0;
+    width: min(70%, 220px);
+  }
+
+  .foot-divider {
+    margin: 30px 0 28px;
+  }
+
+  .foot-main {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .foot-links {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .foot-pay {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 26px;
+  }
+
+  .foot-hills {
+    width: 130%;
+    right: -25%;
+    bottom: 0;
+    opacity: .32;
+  }
+
+  .example {
+    padding: 26px 18px 22px;
+  }
+
+  .wish-note {
+    margin: -38px auto 0;
+    max-width: 94%;
+  }
+
+  .wish-quote {
+    font-size: 1.62rem;
+  }
+
+  .kinds {
+    padding: 72px 0 68px;
+  }
+
+  .kinds-head p {
+    font-size: .82rem;
+  }
+
+  .kinds-item h3 {
+    font-size: 1.04rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-wish-row__track {
-    animation-play-state: paused;
+  .ticker-track {
+    animation: none;
   }
 
-  .story-video-enter-active,
-  .story-video-leave-active,
-  .story-video-enter-active .story-video-modal__dialog,
-  .story-video-leave-active .story-video-modal__dialog {
-    transition: none;
-  }
-
-  .home-v2 *,
-  .home-v2 *::before,
-  .home-v2 *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
 </style>
