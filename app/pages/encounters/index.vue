@@ -1,683 +1,249 @@
 <template>
   <main class="encounters-page">
-    <section id="hero" class="hero" aria-label="Featured encounters"
-      @mouseenter="stopSlider" @mouseleave="resumeAfterHover"
-      @focusin="stopSlider" @focusout="resumeAfterFocus"
-    >
-      <div class="hero-slide" :class="{ active: activeSlide === 0 }" :inert="activeSlide !== 0">
-        <img class="hero-slide-img" src="/images/encounters/wellness/great-wall.webp" alt="" fetchpriority="high">
-        <div class="hero-slide-overlay"></div>
-        <div class="hero-content">
-          <div class="hero-eyebrow"><span class="dot"></span><span class="text">Bestseller · 3D2N in Beijing</span></div>
-          <h1><template v-if="nameFor('beijing-china-ritual') === 'The China Ritual'">The China <span class="italic">Ritual</span></template><template v-else>{{ nameFor('beijing-china-ritual') }}</template></h1>
-          <p class="hero-tagline">Dental cleaning, custom glasses, TCM pulse diagnosis, and dawn Tai Chi with a master —
-            four encounters in one trip. The savings pay for your flight.</p>
-          <div class="hero-tags">
-            <span class="hero-tag coral">Dental $53</span>
-            <span class="hero-tag gold">Glasses $28</span>
-            <span class="hero-tag">TCM $90</span>
-            <span class="hero-tag">Tai Chi $17</span>
-            <span class="hero-tag">Half-day each</span>
-          </div>
-          <div class="hero-btns">
-            <NuxtLink :to="pathFor('beijing-china-ritual')" class="btn-primary">Explore This Encounter →</NuxtLink>
-            <a href="#beijing" class="btn-ghost">See All Beijing</a>
+    <section id="top" class="enc-hero">
+      <div class="enc-hero-inner">
+        <div class="enc-hero-in">
+          <span class="eyebrow">Encounters</span>
+          <h1>Come for the trip.<br>Leave <span class="hw">in better shape</span>.</h1>
+          <p class="enc-hero-copy">A checkup, an acupuncture hour, a craft learned by hand.</p>
+          <p class="enc-hero-lede">Folded into days you were going to spend in China anyway. Three kinds of service, twenty-two of them, each booked on its own.</p>
+          <div class="enc-hero-cta">
+            <a class="btn btn-lime" href="#list">Browse all 22<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></a>
+            <NuxtLink class="btn btn-ghost" to="/wish/create">Start with a wish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></NuxtLink>
           </div>
         </div>
-      </div>
-      <div class="hero-slide" :class="{ active: activeSlide === 1 }" :inert="activeSlide !== 1">
-        <img class="hero-slide-img" src="/images/encounters/wellness/museum-figurine-army.webp" alt="">
-        <div class="hero-slide-overlay"></div>
-        <div class="hero-content">
-          <div class="hero-eyebrow"><span class="dot"></span><span class="text">Editor's Pick · 3D2N in Xi'an</span></div>
-          <h1><template v-if="nameFor('xian-ancient-pharmacy') === 'The 2,000-Year-Old Pharmacy'">The 2,000-Year-Old <span class="italic">Pharmacy</span></template><template v-else>{{ nameFor('xian-ancient-pharmacy') }}</template></h1>
-          <p class="hero-tagline">Walk into a herbal market older than your country. A doctor reads your pulse for 50
-            seconds and knows more than your GP of 10 years. Then learn to pull your own noodles. Plus the Terracotta
-            Warriors.</p>
-          <div class="hero-tags">
-            <span class="hero-tag gold">Herbal Market</span>
-            <span class="hero-tag">50-sec Pulse Reading</span>
-            <span class="hero-tag">Tang Tea Ritual</span>
-            <span class="hero-tag coral">Terracotta Warriors</span>
-          </div>
-          <div class="hero-btns">
-            <NuxtLink :to="pathFor('xian-ancient-pharmacy')" class="btn-primary">Explore This Encounter →</NuxtLink>
-            <a href="#beijing" class="btn-ghost">See All Encounters</a>
-          </div>
-        </div>
-      </div>
-      <div class="hero-counter"><span class="current">{{ activeSlide === 0 ? '01' : '02' }}</span> / 02</div>
-      <div class="hero-dots">
-        <button type="button" class="hero-dot" :aria-label="'Show ' + nameFor('beijing-china-ritual')" :class="{ active: activeSlide === 0 }" :aria-pressed="activeSlide === 0" @click="activeSlide = 0"></button>
-        <button type="button" class="hero-dot" :aria-label="'Show ' + nameFor('xian-ancient-pharmacy')" :class="{ active: activeSlide === 1 }" :aria-pressed="activeSlide === 1" @click="activeSlide = 1"></button>
-      </div>
-      <div class="scroll-hint">Scroll to explore</div>
-    </section>
-
-    <section class="data-bar">
-      <div class="data-bar-inner">
-        <div class="data-item">
-          <div class="num">8,204<span class="data-unit">万</span></div>
-          <div class="label">Foreign visitors to China in 2025</div>
-          <div class="source">+26.4% YoY · National Immigration Admin</div>
-        </div>
-        <div class="data-item">
-          <div class="num">128<span class="data-unit">万</span></div>
-          <div class="label">International patients treated in 2025</div>
-          <div class="source">+73.6% in 3 years · Nat'l Health Commission</div>
-        </div>
-        <div class="data-item">
-          <div class="num">3,008<span class="data-unit">万</span></div>
-          <div class="label">Visa-free entries in 2025</div>
-          <div class="source">240-hour transit visa-free · 54 countries</div>
-        </div>
-        <div class="data-item">
-          <div class="num">81%</div>
-          <div class="label">Average savings vs Western pricing</div>
-          <div class="source">Verified 2025 pricing across 6 categories</div>
-        </div>
+        <figure class="enc-hero-shot">
+          <img src="/images/encounters/catalog/hero-tcm.webp" alt="A traditional Chinese medicine practitioner taking a patient's pulse at the wrist" width="1200" height="1600" fetchpriority="high">
+        </figure>
       </div>
     </section>
 
-    <section class="diff-strip">
-      <div class="diff-inner">
-        <div class="diff-header">
-          <div class="eyebrow">Why LVYV Is Different</div>
-          <h2>Not medical tourism. Not just <span class="italic">sightseeing</span>.</h2>
-          <p>We sit in the gap between hospitals (which treat you) and tour operators (which show you around). We embed
-            2-hour encounters into your travel days — half of them heal you, half of them teach you. English guides,
-            licensed clinics, real outcomes.</p>
-        </div>
-        <div class="diff-grid">
-          <div class="diff-card trad">
-            <div class="diff-card-label trad">Traditional Inbound Tourism</div>
-            <h3>See the sights, eat the food, go home</h3>
-            <p>Forbidden City → Great Wall → Peking Duck → souvenir shop. You leave with photos and memories, but nothing
-              changed about your health or wellbeing — and you watched the culture through glass.</p>
-          </div>
-          <div class="diff-card lvyv">
-            <div class="diff-card-label lvyv">LVYV Encounters</div>
-            <h3>Travel that leaves you healthier — and less of a tourist</h3>
-            <p>Same Great Wall and Peking Duck — but you also get a dental cleaning that costs 1/4 of London, a TCM doctor
-              who reads your pulse in 50 seconds, 3 pairs of custom glasses made before dinner, and a dawn Tai Chi session
-              with a 20-year master at the Temple of Heaven. You leave with photos, memories, <strong>a health baseline
-                you can actually afford</strong>, and hands that know how to fold a dumpling.</p>
-          </div>
-        </div>
+    <section class="enc-facts-band" aria-label="Our service standards">
+      <div class="container">
+        <ul class="enc-facts">
+          <li><b>Fixed prices</b><span>What you see is what you pay</span></li>
+          <li><b>English throughout</b><span>No translation apps</span></li>
+          <li><b>Local practitioners</b><span>Not a script read aloud</span></li>
+          <li><b>Reports the same day</b><span>Take it home with you</span></li>
+        </ul>
       </div>
     </section>
 
-    <section class="trust-band">
-      <div class="trust-inner">
-        <div class="trust-item">
-          <div class="ico">🏥</div>
-          <h4>Tier-3 Hospitals</h4>
-          <p>International departments of China's top-ranked hospitals. Not back-street clinics.</p>
+    <section id="list" class="enc-list">
+      <div class="enc-bar">
+        <div class="container">
+          <div class="enc-tabs" role="tablist" aria-label="Type of service">
+            <button v-for="category in categories" :key="category.id" class="enc-tab" :class="{ 'is-on': activeCategory === category.id }" type="button" role="tab" :aria-selected="activeCategory === category.id" @click="selectCategory(category.id)">{{ category.label }}</button>
+          </div>
+          <div class="enc-citybar">
+            <div v-if="activeCategory !== 'travel'" class="enc-cities" role="group" aria-label="Filter by city">
+              <button v-for="city in cities" :key="city.id" class="enc-city" :class="{ 'is-on': activeCity === city.id }" type="button" :aria-pressed="activeCity === city.id" @click="activeCity = city.id">{{ city.label }} <i>{{ cityCount(city.id) }}</i></button>
+            </div>
+            <span v-else class="enc-scope">Nationwide · online and on arrival</span>
+          </div>
         </div>
-        <div class="trust-item">
-          <div class="ico">🗣</div>
-          <h4>English Throughout</h4>
-          <p>Bilingual guide accompanies you. Doctors and masters trained for international guests.</p>
+      </div>
+
+      <div class="container">
+        <header class="enc-list-head">
+          <span class="enc-kicker">{{ activeInfo.letter }} · {{ activeInfo.label }} — {{ categoryCount }} {{ activeInfo.unit }}</span>
+          <h2 class="enc-bar-title">{{ activeInfo.title }}</h2>
+          <p class="enc-intro">{{ cityIntro || activeInfo.intro }}</p>
+        </header>
+
+        <div class="enc-grid">
+          <article v-for="card in visibleCards" :key="card.id" class="enc-card">
+            <div class="enc-card-media">
+              <img :src="`/images/encounters/catalog/${card.image}.webp`" :alt="card.alt" width="1400" height="1050" loading="lazy" decoding="async">
+              <span class="enc-badge">{{ card.city === 'all' ? 'Nationwide' : cityName(card.city) }}</span>
+              <span class="enc-no">{{ card.id }}</span>
+            </div>
+            <div class="enc-card-body">
+              <h3>{{ card.title }}<em>{{ card.chineseTitle }}</em></h3>
+              <p>{{ card.description }}</p>
+              <p class="enc-metas"><span>{{ card.meta[0] }}</span><span>{{ card.meta[1] }}</span></p>
+              <div class="enc-foot">
+                <span class="enc-price"><b>{{ priceFor(card) }}</b><i>{{ card.priceUnit }}</i></span>
+                <NuxtLink class="link-arrow enc-go" :to="cardPath(card)">Book this one<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
+              </div>
+            </div>
+          </article>
         </div>
-        <div class="trust-item">
-          <div class="ico">👩‍🏫</div>
-          <h4>Real Masters, Not Tourists</h4>
-          <p>A 20-year Tai Chi master. A 40-year calligrapher. A grandmother who folds 40 dumplings an hour.</p>
-        </div>
-        <div class="trust-item">
-          <div class="ico">📄</div>
-          <h4>Same-Day Reports</h4>
-          <p>Written diagnosis in English on your phone before you leave. Share with your doctor at home.</p>
-        </div>
+
+        <aside class="enc-note">
+          <span class="enc-kicker">{{ activeInfo.noteTitle }}</span>
+          <p>{{ activeInfo.note }}</p>
+        </aside>
       </div>
     </section>
 
-    <div v-if="catalogStatus === 'error'" class="catalog-error">
-      <p role="alert">Current prices are temporarily unavailable.</p>
-      <button type="button" @click="refreshCatalog()">Try again</button>
-    </div>
-
-    <section class="city-section" id="beijing">
-      <div class="city-inner">
-        <div class="city-header">
-          <div class="city-header-left">
-            <div class="eyebrow">Beijing · The Doctor Who Reads Your Wrist</div>
-            <h2>The city where a checkup <span class="italic">costs less</span> than dinner</h2>
-          </div>
-          <div class="city-header-right">In London, a dental cleaning is $200. In Beijing, it's $53. Add glasses, a TCM
-            session, or a dawn Tai Chi class with a master, and your savings pay for the flight. This is why TikTok calls
-            it #来华三件套.</div>
+    <section class="enc-deciding">
+      <div class="container deciding-inner">
+        <div>
+          <span class="eyebrow">Still deciding</span>
+          <h2>Not sure which one?<br><em>Tell us the trip.</em></h2>
+          <p>One message is enough. A real person picks the right few and fits them into the days you already have.</p>
         </div>
-
-        <div class="route-grid">
-          <NuxtLink id="beijing-ritual" class="route-card featured" :to="pathFor('beijing-china-ritual')">
-            <img class="route-card-img" src="/images/encounters/wellness/great-wall.webp" alt="" loading="lazy">
-            <div class="route-card-overlay"></div>
-            <span class="route-card-badge signature">Signature</span>
-            <span class="route-card-days">3D2N</span>
-            <div class="route-card-content">
-              <h3><template v-if="nameFor('beijing-china-ritual') === 'The China Ritual'">The China <span class="italic">Ritual</span></template><template v-else>{{ nameFor('beijing-china-ritual') }}</template></h3>
-              <p class="desc">"I flew to China for a dentist, glasses, and a doctor — it cost less than my rent." Dental +
-                eye exam + TCM pulse, all in one day. Plus Great Wall sunrise and dawn Tai Chi with a master. The savings
-                pay for your flight.</p>
-              <div class="route-card-tags">
-                <span class="rc-tag">Dental $53</span>
-                <span class="rc-tag">Glasses $28</span>
-                <span class="rc-tag">TCM $90</span>
-                <span class="rc-tag">Tai Chi $17</span>
-                <span class="rc-tag">Great Wall sunrise</span>
-              </div>
-              <div class="route-card-footer">
-                <div class="route-card-price"><template v-if="isAvailable('beijing-china-ritual')">from </template><span class="num">{{ priceFor('beijing-china-ritual') }}</span><template v-if="isAvailable('beijing-china-ritual')"> /person</template></div>
-                <span class="route-card-cta">Explore →</span>
-              </div>
-            </div>
-          </NuxtLink>
-
-          <NuxtLink class="route-card" :to="pathFor('beijing-wrist-tcm-day')">
-            <img class="route-card-img" src="/images/encounters/wellness/detail/ritual-tcm-clinic.webp" alt="" loading="lazy">
-            <div class="route-card-overlay"></div>
-            <span class="route-card-badge new">New</span>
-            <span class="route-card-days">1D</span>
-            <div class="route-card-content">
-              <h3><template v-if="nameFor('beijing-wrist-tcm-day') === 'The Doctor Who Reads Your Wrist'">The Doctor Who Reads Your <span class="italic">Wrist</span></template><template v-else>{{ nameFor('beijing-wrist-tcm-day') }}</template></h3>
-              <p class="desc">"A doctor read my pulse for 50 seconds and knew more about me than my GP of 10 years." Full
-                TCM immersion at a Tier-3 hospital. Pulse diagnosis, acupuncture, cupping. English report same-day.</p>
-              <div class="route-card-tags">
-                <span class="rc-tag">50-sec Pulse Reading</span>
-                <span class="rc-tag">Acupuncture</span>
-                <span class="rc-tag">English Report</span>
-              </div>
-              <div class="route-card-footer">
-                <div class="route-card-price"><template v-if="isAvailable('beijing-wrist-tcm-day')">from </template><span class="num">{{ priceFor('beijing-wrist-tcm-day') }}</span></div>
-                <span class="route-card-cta">Explore →</span>
-              </div>
-            </div>
-          </NuxtLink>
-
-          <NuxtLink class="route-card" :to="pathFor('beijing-new-face-same-day')">
-            <img class="route-card-img" src="/images/encounters/wellness/temple-of-heaven.webp" alt="" loading="lazy">
-            <div class="route-card-overlay"></div>
-            <span class="route-card-badge editors">Editor's Pick</span>
-            <span class="route-card-days">1D</span>
-            <div class="route-card-content">
-              <h3><template v-if="nameFor('beijing-new-face-same-day') === 'New Face, Same Day'">New Face, <span class="italic">Same Day</span></template><template v-else>{{ nameFor('beijing-new-face-same-day') }}</template></h3>
-              <p class="desc">"Got my teeth cleaned, eyes checked, and 3 pairs of glasses — in one afternoon." Dental
-                cleaning + eye exam + custom glasses made before dinner. The $47 transformation.</p>
-              <div class="route-card-tags">
-                <span class="rc-tag">Dental Cleaning</span>
-                <span class="rc-tag">3 Pairs Glasses</span>
-                <span class="rc-tag">Same-Day Pickup</span>
-              </div>
-              <div class="route-card-footer">
-                <div class="route-card-price"><template v-if="isAvailable('beijing-new-face-same-day')">from </template><span class="num">{{ priceFor('beijing-new-face-same-day') }}</span></div>
-                <span class="route-card-cta">Explore →</span>
-              </div>
-            </div>
-          </NuxtLink>
-        </div>
-
-        <div class="solo-header">
-          <span class="dot"></span>
-          <h4>Solo Encounters in Beijing</h4>
-          <span class="count">· Book individually or combine into a ritual</span>
-        </div>
-        <div class="upgrade-bar">
-          <span class="upgrade-bar-icon">💡</span>
-          <span class="upgrade-bar-text">Mix and match — pick any 3 medical + culture encounters and upgrade to
-            <strong>{{ nameFor('beijing-china-ritual') }} 3D2N</strong>. Add 2 culture encounters (tea, Tai Chi, calligraphy, dumplings) and
-            the package drops <strong>$84</strong> + 3D2N hotel, Great Wall sunrise & transfers included.</span>
-          <NuxtLink :to="pathFor('beijing-china-ritual')" class="upgrade-bar-btn">Start Building →</NuxtLink>
-        </div>
-        <div class="cat-filter" aria-label="Beijing encounter categories" role="group">
-          <button
-            v-for="category in beijingCategories"
-            :key="category.value"
-            type="button"
-            class="cat-btn"
-            :class="{ active: beijingCategory === category.value }"
-            :aria-pressed="beijingCategory === category.value"
-            @click="beijingCategory = category.value"
-          >{{ category.label }}</button>
-        </div>
-        <div class="solo-grid">
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'medical'" class="solo-card" :to="pathFor('beijing-dental-cleaning')">
-            <span class="solo-card-combo ritual">In Ritual</span>
-            <div class="solo-card-cat medical">Light Medical</div>
-            <h5>{{ nameFor('beijing-dental-cleaning') }}</h5>
-            <p class="desc">Professional cleaning, X-ray, and consultation at a top Beijing dental clinic.
-              English-speaking staff.</p>
-            <p class="solo-card-hook">"$200 in London. $53 in Beijing. Same clean."</p>
-            <div class="solo-card-compare"><span class="abroad">$200</span> UK → <span class="here">$53</span> <span
-              class="save-tag">Save 73%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-dental-cleaning') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'medical'" class="solo-card" :to="pathFor('beijing-eye-exam-custom-glasses')">
-            <span class="solo-card-combo ritual">In Ritual</span>
-            <div class="solo-card-cat medical">Light Medical</div>
-            <h5>{{ nameFor('beijing-eye-exam-custom-glasses') }}</h5>
-            <p class="desc">Full optometry exam, lens fitting, frame selection. Glasses ready same-day by afternoon.</p>
-            <p class="solo-card-hook">"Bought 3 pairs for less than 1 at home"</p>
-            <div class="solo-card-compare"><span class="abroad">$300+</span> US → <span class="here">$28</span> <span
-              class="save-tag">Save 90%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-eye-exam-custom-glasses') }}</span> <span class="solo-card-time">· Half day</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'tcm'" class="solo-card" :to="pathFor('beijing-tcm-pulse-acupuncture')">
-            <span class="solo-card-combo ritual">In Ritual</span>
-            <div class="solo-card-cat tcm">TCM</div>
-            <h5>{{ nameFor('beijing-tcm-pulse-acupuncture') }}</h5>
-            <p class="desc">Pulse diagnosis, acupuncture, cupping & moxibustion at a Tier-3 hospital. English translator
-              throughout.</p>
-            <p class="solo-card-hook">"50 seconds of silence. Then she knew everything."</p>
-            <div class="solo-card-compare"><span class="abroad">$470</span> US → <span class="here">$90</span> <span
-              class="save-tag">Save 81%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-tcm-pulse-acupuncture') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'medical'" class="solo-card" :to="pathFor('beijing-basic-health-checkup')">
-            <div class="solo-card-cat medical">Light Medical</div>
-            <h5>{{ nameFor('beijing-basic-health-checkup') }}</h5>
-            <p class="desc">Blood panel, liver/kidney function, blood sugar, ECG, ultrasound. Tier-3 hospital
-              international dept.</p>
-            <p class="solo-card-hook">Four packages, from general screening to an overnight checkup.</p>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ isAvailable('beijing-basic-health-checkup') ? 'From ' : '' }}{{ priceFor('beijing-basic-health-checkup') }}</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'culture'" class="solo-card" :to="pathFor('beijing-gongfu-tea-ceremony')">
-            <span class="solo-card-combo ritual">In Ritual</span>
-            <div class="solo-card-cat culture">Culture</div>
-            <h5>{{ nameFor('beijing-gongfu-tea-ceremony') }}</h5>
-            <p class="desc">Learn the 12-step Gongfu tea ritual from a master. Brew 5 single-origin teas. Take home a tea
-              pet.</p>
-            <p class="solo-card-hook">"12 steps for one cup. I'll never look at a teabag the same way."</p>
-            <div class="solo-card-compare"><span class="abroad">$85</span> London tea house → <span
-              class="here">$25</span> <span class="save-tag">Save 69%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-gongfu-tea-ceremony') }}</span> <span class="solo-card-time">· 1.5h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'food'" class="solo-card" :to="pathFor('beijing-dumpling-master-class')">
-            <div class="solo-card-cat food">Food</div>
-            <h5>{{ nameFor('beijing-dumpling-master-class') }}</h5>
-            <p class="desc">Make jiaozi from scratch with a Beijing hutong grandmother. 6 folding techniques, 3 fillings,
-              eat what you make.</p>
-            <p class="solo-card-hook">"My Chinese grandma for 3 hours. I made 40 dumplings."</p>
-            <div class="solo-card-compare"><span class="abroad">$120</span> cooking school → <span class="here">$21</span>{{ ' ' }}
-              <span class="save-tag">Save 82%</span>
-              </div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-dumpling-master-class') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'culture'" class="solo-card" :to="pathFor('beijing-temple-of-heaven-tai-chi')">
-            <span class="solo-card-combo ritual">In Ritual</span>
-            <div class="solo-card-cat culture">Culture</div>
-            <h5>{{ nameFor('beijing-temple-of-heaven-tai-chi') }}</h5>
-            <p class="desc">Sunrise Tai Chi session with a 20-year master at the Temple of Heaven. Learn the 8-form. Tea
-              and chat after.</p>
-            <p class="solo-card-hook">"60-year-olds moving like water. I was the stiffest person in the park."</p>
-            <div class="solo-card-compare"><span class="abroad">$90</span> studio class → <span class="here">$17</span>{{ ' ' }}
-              <span class="save-tag">Save 80%</span>
-              </div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-temple-of-heaven-tai-chi') }}</span> <span class="solo-card-time">· 1.5h · sunrise</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="beijingCategory === 'all' || beijingCategory === 'craft'" class="solo-card" :to="pathFor('beijing-calligraphy-ink-brush')">
-            <div class="solo-card-cat craft">Craft</div>
-            <h5>{{ nameFor('beijing-calligraphy-ink-brush') }}</h5>
-            <p class="desc">Learn brush techniques from a master calligrapher. Write your name in seal script. Take home
-              your work mounted.</p>
-            <p class="solo-card-hook">"My handwriting looked like a 5-year-old's. The master said that's the point."</p>
-            <div class="solo-card-compare"><span class="abroad">$70</span> art class → <span class="here">$22</span> <span
-              class="save-tag">Save 68%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('beijing-calligraphy-ink-brush') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <section class="city-section alt-bg" id="xian">
-      <div class="city-inner">
-        <div class="city-header">
-          <div class="city-header-left">
-            <div class="eyebrow">Xi'an · The 2,000-Year-Old Pharmacy</div>
-            <h2>Where the world's first <span class="italic">pharmacy</span> still works</h2>
-          </div>
-          <div class="city-header-right">Xi'an is where China compiled its first medical texts 2,000 years ago. The herbal
-            markets are still open. The moxibustion still burns. And a doctor can read your pulse for 50 seconds and tell
-            you things your GP never could — before you learn to pull your own belt-wide noodles.</div>
-        </div>
-
-        <div class="route-grid">
-          <NuxtLink class="route-card featured" :to="pathFor('xian-ancient-pharmacy')">
-            <img class="route-card-img" src="/images/encounters/wellness/terracotta-warriors.webp" alt="" loading="lazy">
-            <div class="route-card-overlay"></div>
-            <span class="route-card-badge signature">Signature</span>
-            <span class="route-card-days">3D2N</span>
-            <div class="route-card-content">
-              <h3><template v-if="nameFor('xian-ancient-pharmacy') === 'The 2,000-Year-Old Pharmacy'">The 2,000-Year-Old <span class="italic">Pharmacy</span></template><template v-else>{{ nameFor('xian-ancient-pharmacy') }}</template></h3>
-              <p class="desc">"I walked into a pharmacy older than my country. Left with a prescription that worked."
-                Herbal market, moxibustion, a Tang-dynasty tea ritual, and a pulse reading from a TCM doctor. Plus
-                Terracotta Warriors and city wall sunset.</p>
-              <div class="route-card-tags">
-                <span class="rc-tag">Herbal Market</span>
-                <span class="rc-tag">Moxibustion</span>
-                <span class="rc-tag">Pulse Reading</span>
-                <span class="rc-tag">Tang Tea $21</span>
-                <span class="rc-tag">Terracotta</span>
-              </div>
-              <div class="route-card-footer">
-                <div class="route-card-price"><template v-if="isAvailable('xian-ancient-pharmacy')">from </template><span class="num">{{ priceFor('xian-ancient-pharmacy') }}</span><template v-if="isAvailable('xian-ancient-pharmacy')"> /person</template></div>
-                <span class="route-card-cta">Explore →</span>
-              </div>
-            </div>
-          </NuxtLink>
-
-          <NuxtLink class="route-card" :to="pathFor('xian-wrist-pharmacy-day')">
-            <img class="route-card-img" src="/images/encounters/wellness/museum-terracotta.webp" alt="" loading="lazy">
-            <div class="route-card-overlay"></div>
-            <span class="route-card-badge new">New</span>
-            <span class="route-card-days">1D</span>
-            <div class="route-card-content">
-              <h3><template v-if="nameFor('xian-wrist-pharmacy-day') === 'The Doctor Who Reads Your Wrist'">The Doctor Who Reads Your <span class="italic">Wrist</span></template><template v-else>{{ nameFor('xian-wrist-pharmacy-day') }}</template></h3>
-              <p class="desc">"50 seconds of silence. Three fingers on my wrist. Then she described symptoms I hadn't told
-                anyone." Visit a traditional pharmacy, watch herbs compounded, get your own prescription.</p>
-              <div class="route-card-tags">
-                <span class="rc-tag">50-sec Pulse</span>
-                <span class="rc-tag">Herbal Compounding</span>
-                <span class="rc-tag">Take Home Rx</span>
-              </div>
-              <div class="route-card-footer">
-                <div class="route-card-price"><template v-if="isAvailable('xian-wrist-pharmacy-day')">from </template><span class="num">{{ priceFor('xian-wrist-pharmacy-day') }}</span></div>
-                <span class="route-card-cta">Explore →</span>
-              </div>
-            </div>
-          </NuxtLink>
-
-          <NuxtLink class="route-card" :to="pathFor('xian-silk-road-fix')">
-            <img class="route-card-img" src="/images/encounters/wellness/big-wild-goose-pagoda.webp" alt="" loading="lazy">
-            <div class="route-card-overlay"></div>
-            <span class="route-card-badge editors">Editor's Pick</span>
-            <span class="route-card-days">1D</span>
-            <div class="route-card-content">
-              <h3><template v-if="nameFor('xian-silk-road-fix') === 'The Silk Road Fix'">The Silk Road <span class="italic">Fix</span></template><template v-else>{{ nameFor('xian-silk-road-fix') }}</template></h3>
-              <p class="desc">"Walked 30km in 3 days. One TCM session fixed everything." Acupuncture, cupping, tuina, and
-                herbal bath — the exact recovery routine Silk Road traders used 1,000 years ago.</p>
-              <div class="route-card-tags">
-                <span class="rc-tag">Acupuncture</span>
-                <span class="rc-tag">Fire Cupping</span>
-                <span class="rc-tag">Tuina</span>
-                <span class="rc-tag">Herbal Bath</span>
-              </div>
-              <div class="route-card-footer">
-                <div class="route-card-price"><template v-if="isAvailable('xian-silk-road-fix')">from </template><span class="num">{{ priceFor('xian-silk-road-fix') }}</span></div>
-                <span class="route-card-cta">Explore →</span>
-              </div>
-            </div>
-          </NuxtLink>
-        </div>
-
-        <div class="solo-header">
-          <span class="dot"></span>
-          <h4>Solo Encounters in Xi'an</h4>
-          <span class="count">· Book individually or combine into an apothecary journey</span>
-          <span class="solo-tip">$17 — $81 per experience</span>
-        </div>
-        <div class="upgrade-bar">
-          <span class="upgrade-bar-icon">💡</span>
-          <span class="upgrade-bar-text">Mix and match — pick any 3 TCM + culture encounters and upgrade to
-            <strong>{{ nameFor('xian-ancient-pharmacy') }} 3D2N</strong>. Pair 2 culture encounters (Tang tea, Biang Biang noodles, clay craft,
-            Hanfu) and save <strong>$56</strong> + free hotel, Terracotta tour & city wall bike.</span>
-          <NuxtLink :to="pathFor('xian-ancient-pharmacy')" class="upgrade-bar-btn">Start Building →</NuxtLink>
-        </div>
-        <div class="cat-filter" aria-label="Xi'an encounter categories" role="group">
-          <button
-            v-for="category in xianCategories"
-            :key="category.value"
-            type="button"
-            class="cat-btn"
-            :class="{ active: xianCategory === category.value }"
-            :aria-pressed="xianCategory === category.value"
-            @click="xianCategory = category.value"
-          >{{ category.label }}</button>
-        </div>
-        <div class="solo-grid">
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'tcm'" class="solo-card" :to="pathFor('xian-tcm-pulse-acupuncture')">
-            <span class="solo-card-combo apothecary">In Apothecary</span>
-            <div class="solo-card-cat tcm">TCM</div>
-            <h5>{{ nameFor('xian-tcm-pulse-acupuncture') }}</h5>
-            <p class="desc">Full TCM consultation, pulse diagnosis, and acupuncture at a traditional Xi'an medicine
-              hospital.</p>
-            <p class="solo-card-hook">"She read my wrist and described symptoms I hid from everyone"</p>
-            <div class="solo-card-compare"><span class="abroad">$470</span> US → <span class="here">$81</span> <span
-              class="save-tag">Save 81%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-tcm-pulse-acupuncture') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'herbal'" class="solo-card" :to="pathFor('xian-herbal-market-walk')">
-            <span class="solo-card-combo apothecary">In Apothecary</span>
-            <div class="solo-card-cat herbal">Herbal</div>
-            <h5>{{ nameFor('xian-herbal-market-walk') }}</h5>
-            <p class="desc">Guided walk through Xi'an's traditional medicine market. See, smell, and learn about 50+
-              medicinal herbs.</p>
-            <p class="solo-card-hook">"It's like Diagon Alley. But it's been real for 2,000 years."</p>
-            <div class="solo-card-compare"><span class="abroad">N/A</span> → <span class="here">$25</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-herbal-market-walk') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'tcm'" class="solo-card" :to="pathFor('xian-direct-moxibustion')">
-            <div class="solo-card-cat tcm">TCM</div>
-            <h5>{{ nameFor('xian-direct-moxibustion') }}</h5>
-            <p class="desc">Traditional Xi'an-style moxibustion with ginger slices. For chronic pain and cold conditions.
-            </p>
-            <p class="solo-card-hook">"Burning mugwort on ginger. Sounds crazy. Works."</p>
-            <div class="solo-card-compare"><span class="abroad">$95</span> US → <span class="here">$28</span> <span
-              class="save-tag">Save 68%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-direct-moxibustion') }}</span> <span class="solo-card-time">· 1h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'herbal'" class="solo-card" :to="pathFor('xian-herbal-foot-soak-massage')">
-            <div class="solo-card-cat herbal">Herbal</div>
-            <h5>{{ nameFor('xian-herbal-foot-soak-massage') }}</h5>
-            <p class="desc">Foot soak in 10 medicinal herbs, followed by reflexology massage. Ancient Silk Road traveler's
-              remedy.</p>
-            <p class="solo-card-hook">"Silk Road traders did this 1,000 years ago. Still works."</p>
-            <div class="solo-card-compare"><span class="abroad">$80</span> US → <span class="here">$17</span> <span
-              class="save-tag">Save 78%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-herbal-foot-soak-massage') }}</span> <span class="solo-card-time">· 1.5h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'food'" class="solo-card" :to="pathFor('xian-biang-biang-noodles')">
-            <span class="solo-card-combo apothecary">In Apothecary</span>
-            <div class="solo-card-cat food">Food</div>
-            <h5>{{ nameFor('xian-biang-biang-noodles') }}</h5>
-            <p class="desc">Learn the art of Xi'an's famous belt-wide noodles. Hand-pull, slap, and cook. Eat with chili
-              oil. The character for "biang" has 58 strokes.</p>
-            <p class="solo-card-hook">"58 strokes for one character. 1 slap for the best noodle I've ever had."</p>
-            <div class="solo-card-compare"><span class="abroad">$110</span> cooking class → <span class="here">$17</span>{{ ' ' }}
-              <span class="save-tag">Save 84%</span>
-              </div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-biang-biang-noodles') }}</span> <span class="solo-card-time">· 1.5h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'culture'" class="solo-card" :to="pathFor('xian-tang-dynasty-tea-ritual')">
-            <span class="solo-card-combo apothecary">In Apothecary</span>
-            <div class="solo-card-cat culture">Culture</div>
-            <h5>{{ nameFor('xian-tang-dynasty-tea-ritual') }}</h5>
-            <p class="desc">Experience tea the way Xi'an's Tang court did 1,300 years ago — ground, whisked, salted. A
-              ritual older than Japan's matcha by 400 years.</p>
-            <p class="solo-card-hook">"Japan learned matcha from here. This is the original."</p>
-            <div class="solo-card-compare"><span class="abroad">$75</span> tea house → <span class="here">$21</span> <span
-              class="save-tag">Save 72%</span></div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-tang-dynasty-tea-ritual') }}</span> <span class="solo-card-time">· 1.5h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'craft'" class="solo-card" :to="pathFor('xian-terracotta-clay-craft')">
-            <div class="solo-card-cat craft">Craft</div>
-            <h5>{{ nameFor('xian-terracotta-clay-craft') }}</h5>
-            <p class="desc">Sculpt your own mini warrior using the same clay and techniques as the original artisans 2,200
-              years ago. Take it home.</p>
-            <p class="solo-card-hook">"Built an army of 8,000. I built 1. Still proud."</p>
-            <div class="solo-card-compare"><span class="abroad">$60</span> pottery studio → <span class="here">$39</span>
-              </div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-terracotta-clay-craft') }}</span> <span class="solo-card-time">· 2h</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-          <NuxtLink v-show="xianCategory === 'all' || xianCategory === 'culture'" class="solo-card" :to="pathFor('xian-hanfu-city-wall-walk')">
-            <div class="solo-card-cat culture">Culture</div>
-            <h5>{{ nameFor('xian-hanfu-city-wall-walk') }}</h5>
-            <p class="desc">Wear traditional Hanfu, walk Xi'an's 600-year-old Ming city wall at sunset. Includes
-              professional photoshoot with 5 edited shots.</p>
-            <p class="solo-card-hook">"Walked a 600-year-old wall in a 2,000-year-old outfit. Felt like time travel."</p>
-            <div class="solo-card-compare"><span class="abroad">$150</span> photo studio → <span class="here">$45</span>{{ ' ' }}
-              <span class="save-tag">Save 70%</span>
-              </div>
-            <div class="solo-card-footer">
-              <div><span class="solo-card-price">{{ priceFor('xian-hanfu-city-wall-walk') }}</span> <span class="solo-card-time">· 2h · sunset</span></div>
-              <span class="solo-card-book">Book</span>
-            </div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
-
-    <section class="wish-cta" id="wish">
-      <div class="wish-cta-inner">
-        <div class="eyebrow">Can't find your encounter?</div>
-        <h2>Make a <span class="italic">Wish</span></h2>
-        <p>Tell us what you need — a specific treatment, a city we don't cover yet, or a custom wellness journey. We'll
-          design your encounter by hand within 24 hours.</p>
-        <div class="wish-steps">
-          <div class="wish-step">
-            <div class="wish-step-num">1</div>
-            <div class="wish-step-label">Tell us what you need</div>
-          </div>
-          <div class="wish-step-arrow">→</div>
-          <div class="wish-step">
-            <div class="wish-step-num">2</div>
-            <div class="wish-step-label">We design in 24 hours</div>
-          </div>
-          <div class="wish-step-arrow">→</div>
-          <div class="wish-step">
-            <div class="wish-step-num">3</div>
-            <div class="wish-step-label">You arrive & heal</div>
-          </div>
-        </div>
-        <NuxtLink to="/wish/create" class="btn-primary wish-button">Make a Wish →</NuxtLink>
+        <NuxtLink class="link-arrow" to="/wish/create">Start with a wish <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
       </div>
     </section>
   </main>
+  <EncounterHomeFooter />
 </template>
 
 <script setup lang="ts">
-import { encounterProductPath, encounterProducts } from '~~/shared/utils/encounterProducts'
+import { computed, onMounted, ref } from 'vue'
+import type { CatalogProduct } from '~/composables/useCommerce'
+import { encounterProducts } from '~~/shared/utils/encounterProducts'
 
+type CategoryId = 'health' | 'local' | 'travel'
+type CityId = 'all' | 'beijing' | 'xian'
+interface EncounterCard {
+  id: string
+  category: CategoryId
+  city: CityId
+  title: string
+  chineseTitle: string
+  description: string
+  meta: [string, string]
+  image: string
+  alt: string
+  slug?: string
+  productCode?: string
+  priceUnit: string
+  quoted?: boolean
+}
+
+const cards: EncounterCard[] = [
+  { id: '01', category: 'health', city: 'beijing', title: 'Dental Cleaning & Checkup', chineseTitle: '洗牙与口腔检查', description: 'Ultrasonic clean and polish, a panoramic X-ray, an English consult. Forty-five minutes and you walk out with the films and the report.', meta: ['45 min', 'Panoramic X-ray'], image: 'dental', alt: 'A dentist talking a patient through a treatment plan in a bright clinic room', slug: 'beijing-dental-cleaning', priceUnit: 'per person' },
+  { id: '02', category: 'health', city: 'beijing', title: 'Eye Exam & Custom Glasses', chineseTitle: '验光配镜', description: 'A full twenty-minute exam, frames and lenses chosen on site, prescription and receipt in Chinese and English. Morning visit, afternoon pickup.', meta: ['20-min exam', 'Lenses in 3–4 h'], image: 'eye', alt: "An optometrist examining a patient's eyes at a slit lamp", slug: 'beijing-eye-exam-custom-glasses', priceUnit: 'per person, from' },
+  { id: '03', category: 'health', city: 'beijing', title: 'TCM Pulse & Acupuncture', chineseTitle: '中医脉诊与针灸', description: 'Three fingers on the wrist, questions, then needles and cupping. Two hours, explained in English step by step, with written advice to take away.', meta: ['2 hours', 'Cupping included'], image: 'cupping', alt: 'A practitioner applying warmed glass cups during a cupping session', slug: 'beijing-tcm-pulse-acupuncture', priceUnit: 'per person' },
+  { id: '04', category: 'health', city: 'beijing', title: 'Basic Health Checkup', chineseTitle: '基础体检', description: 'Labs, imaging and a doctor’s consultation in one morning, four tiers by depth, and the report explained to you in English before you leave.', meta: ['Half day', 'Four tiers'], image: 'checkup', alt: 'A doctor carrying out a general health check with a patient in a private clinic room', slug: 'beijing-basic-health-checkup', priceUnit: 'per person, from' },
+  { id: '05', category: 'health', city: 'xian', title: 'TCM Pulse & Acupuncture', chineseTitle: '中医脉诊与针灸', description: 'The same protocol as Beijing, inside one of Xi’an’s established TCM hospitals. Two hours: pulse, needles, cupping, and an English report.', meta: ['2 hours', 'Cupping included'], image: 'pulse', alt: "A TCM practitioner taking a patient's pulse at the wrist", slug: 'xian-tcm-pulse-acupuncture', priceUnit: 'per person' },
+  { id: '06', category: 'health', city: 'xian', title: 'Direct Moxibustion', chineseTitle: '隔姜艾灸', description: 'Ginger slice, moxa wool, and heat worked along the meridians — Xi’an’s traditional answer to cold conditions and chronic pain. One hour, attended throughout.', meta: ['1 hour', 'Ginger-slice moxa'], image: 'moxa', alt: "A moxa cone burning on a ginger slice over a patient's back, a practitioner's hands steadying it", slug: 'xian-direct-moxibustion', priceUnit: 'per person' },
+  { id: '07', category: 'local', city: 'beijing', title: 'Gongfu Tea Ceremony Workshop', chineseTitle: '工夫茶道工作坊', description: 'Twelve rounds, five single-origin teas, one teacher who does it daily. You pour, you taste, and you pick a tea pet to take home.', meta: ['90 min', 'Small group'], image: 'tea-gongfu', alt: 'A gongfu tea table laid with leaves in small dishes, a gaiwan and a bonsai by the window', slug: 'beijing-gongfu-tea-ceremony', priceUnit: 'per person' },
+  { id: '08', category: 'local', city: 'beijing', title: 'Dumpling Master Class', chineseTitle: '饺子手作课', description: 'A grandmother in a hutong kitchen, three fillings, six ways to pleat. You fold a full tray, then sit down and eat what you made.', meta: ['2 hours', 'Three fillings'], image: 'dumplings', alt: 'A group of travellers folding dumplings together at a long table', slug: 'beijing-dumpling-master-class', priceUnit: 'per person' },
+  { id: '09', category: 'local', city: 'beijing', title: 'Tai Chi at the Temple of Heaven', chineseTitle: '天坛晨光太极', description: 'Before the light arrives, with a teacher who has practised for twenty years. Standing postures, then the sword form, then tea while the park wakes up.', meta: ['1.5 hours', 'Around sunrise'], image: 'taichi', alt: 'A practitioner in a red silk jacket swinging a tai chi sword among the trees of a Beijing park', slug: 'beijing-temple-of-heaven-tai-chi', priceUnit: 'per person' },
+  { id: '10', category: 'local', city: 'beijing', title: 'Calligraphy & Seal Carving', chineseTitle: '书法与篆刻工作坊', description: 'Hold the brush first, then the graver: a few characters on paper, then your name cut into stone. The seal is boxed for you to carry home.', meta: ['2 hours', 'Ink & stone'], image: 'calligraphy', alt: 'Hands carving a stone seal with a chisel and graver', slug: 'beijing-calligraphy-ink-brush', priceUnit: 'per person' },
+  { id: '11', category: 'local', city: 'xian', title: 'Herbal Medicine Market Walk', chineseTitle: '中药材市场漫步', description: 'Fifty-odd herbs to smell, touch and name, then into a dispensary to watch a prescription weighed and decocted. A small box goes home with you.', meta: ['2 hours', 'English guide'], image: 'herbal', alt: 'A divided wooden box of Chinese medicinal herbs beside a mortar and a thread-bound book', slug: 'xian-herbal-market-walk', priceUnit: 'per person' },
+  { id: '12', category: 'local', city: 'xian', title: 'Herbal Foot Soak & Massage', chineseTitle: '中药足浴与推拿', description: 'Ten herbs in hot water, then forty minutes of foot tuina. The way a Silk Road caravan unloaded a day — it still works on aeroplane legs.', meta: ['90 min', 'Ten herbs'], image: 'massage', alt: "A therapist placing warm bamboo cups along a guest's back", slug: 'xian-herbal-foot-soak-massage', priceUnit: 'per person' },
+  { id: '13', category: 'local', city: 'xian', title: 'Biang Biang Noodle Class', chineseTitle: 'BiangBiang 面手作课', description: 'From mixing the dough to slapping it into a belt, then a ladle of sizzling chilli oil. Your teacher will explain the character with 58 strokes.', meta: ['1.5 hours', 'By hand'], image: 'noodles', alt: 'A noodle chef stretching a long ribbon of biang biang dough in a Xi’an kitchen', slug: 'xian-biang-biang-noodles', priceUnit: 'per person' },
+  { id: '14', category: 'local', city: 'xian', title: 'Tang Dynasty Tea Ritual', chineseTitle: '唐代煎茶礼', description: 'Cake tea ground to powder, a pinch of salt, whisked to foam — the original that Japanese matcha learned from four hundred years later.', meta: ['1.5 hours', 'Whisked tea'], image: 'tang-tea', alt: 'A tea master in Tang-dynasty dress whisking tea into a row of celadon bowls', slug: 'xian-tang-dynasty-tea-ritual', priceUnit: 'per person' },
+  { id: '15', category: 'local', city: 'xian', title: 'Terracotta Warrior Clay Craft', chineseTitle: '兵马俑陶塑手作', description: 'The same clay and the same moulds the pits were built with. You shape one of your own, paint it, and carry it out in a box.', meta: ['2 hours', 'Real clay & moulds'], image: 'terracotta', alt: 'Travellers in orange aprons shaping clay figurines at a long workshop table, shelves of finished pieces behind', slug: 'xian-terracotta-clay-craft', priceUnit: 'per person' },
+  { id: '16', category: 'local', city: 'xian', title: 'Hanfu & City Wall at Sunset', chineseTitle: '汉服妆造与城墙漫步', description: 'Full dress and styling, then the Ming wall as the light drops. A photographer walks with you; five retouched frames come back the next day.', meta: ['2 hours', 'Styling & photos'], image: 'hanfu', alt: "Three women in Tang-dynasty hanfu inside a painted hall in Xi'an", slug: 'xian-hanfu-city-wall-walk', priceUnit: 'per person' },
+  { id: '17', category: 'travel', city: 'all', title: 'China SIM Card', chineseTitle: 'SIM 卡订购与安装', description: 'A physical SIM, installed and activated with your passport when you arrive. Your maps, messages and everyday apps are ready before you leave the airport.', meta: ['In person', '3-minute setup'], image: 'sim', alt: "A traveller's hand holding a phone with Chinese apps installed, on a city street in China", productCode: 'CHINA-SIM', priceUnit: 'per 600 MB / day' },
+  { id: '18', category: 'travel', city: 'all', title: 'Flights & Hotels', chineseTitle: '机票与酒店代订', description: 'Flights that fit the trip and hotels chosen around where you need to be. If plans move, a person makes the call for you — not a support queue.', meta: ['Human changes', '3 hotel tiers'], image: 'hotel', alt: 'The lobby of a contemporary hotel, with reception desks and low lounge seating', priceUnit: 'per trip', quoted: true },
+  { id: '19', category: 'travel', city: 'all', title: 'Airport Pickup & Drop-off', chineseTitle: '接送机服务', description: 'A driver at the exit with your name, help with the bags, and a schedule built around your flight — including the one that lands late.', meta: ['Name board', '60 min waiting'], image: 'pickup', alt: 'A driver holding a welcome sign in an airport arrivals hall, a black sedan waiting behind him', priceUnit: 'per transfer', quoted: true },
+  { id: '20', category: 'travel', city: 'all', title: 'Private Charter', chineseTitle: '包车服务', description: 'A car and driver by the day — cross-city, several stops, stop when you like. The driver knows the roads, you keep the timetable.', meta: ['Daily rate', '5–7 seats'], image: 'charter', alt: 'A black Toyota Alphard chartered for the day, parked at the entrance of a luxury hotel', priceUnit: 'per day', quoted: true },
+  { id: '21', category: 'travel', city: 'all', title: 'Local Guide Booking', chineseTitle: '当地导游代订', description: 'A guide matched to your city, language and interests. A full day together, built around the places you actually want to see.', meta: ['8-hour day', 'Chinese & English'], image: 'guide', alt: "A lakeside walk under willows in Beijing's Shichahai quarter", priceUnit: 'per day', quoted: true },
+  { id: '22', category: 'travel', city: 'all', title: '24-Hour Support', chineseTitle: '微信 / WhatsApp 24 小时咨询', description: 'One person to message when something changes — late arrivals, a missed connection, or a question you need answered now.', meta: ['One person', '24/7 chat'], image: 'support', alt: 'Hands replying to a message on a phone at a desk at night, a cup of tea beside them', priceUnit: 'per trip', quoted: true },
+]
+
+const categories: { id: CategoryId; label: string }[] = [
+  { id: 'health', label: 'Health & care' },
+  { id: 'local', label: 'Local experiences' },
+  { id: 'travel', label: 'Travel services' },
+]
+const cities: { id: CityId; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'beijing', label: 'Beijing' },
+  { id: 'xian', label: 'Xi’an' },
+]
+const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: string; title: string; intro: string; noteTitle: string; note: string; city: Partial<Record<Exclude<CityId, 'all'>, string>> }> = {
+  health: {
+    letter: 'A', label: 'Health & care', unit: 'services', title: 'Clinics we send our own family to.',
+    intro: 'Seeing a doctor in China isn’t about money — it’s language, registration, and knowing which department to walk into. Every item here is a standardised service with a price, an English-speaking coordinator, and a written report you can take home.',
+    noteTitle: 'The boundary', note: 'Every item above is a standardised service from a partner clinic, and the price includes English support and the written report. LVYV does not diagnose and does not replace your doctor. Escorted visits, interpreting or cross-border coordination are quoted separately — say so in your wish.',
+    city: {
+      beijing: 'In Beijing you don’t wait months for a checkup. We work with the city’s leading dental clinics and general hospitals — X-rays in the morning, films in your hand by afternoon, and someone translating every question along the way.',
+      xian: 'Xi’an’s older doctors work with their hands. Three fingers on the wrist before a word is spoken; needles and moxibustion often in a courtyard room that smells of herbs.',
+    },
+  },
+  local: {
+    letter: 'B', label: 'Local experiences', unit: 'experiences', title: 'Hours with the people who keep it alive.',
+    intro: 'The real China isn’t in a guidebook — it’s in somebody’s kitchen, a herbal shop, a craft that nearly died out. These are hours with specific people, and you are handed the tools, not the camera.',
+    noteTitle: 'About the hours', note: 'Sessions run in small groups, usually two to six people, and every material, apron and cup is included. Where a craft happens at a fixed hour — tai chi at dawn, tea at dusk — we tell you before you book.',
+    city: {
+      beijing: 'Beijing keeps its best hours in the ordinary: standing practice at the Temple of Heaven before dawn, dumplings with a grandmother in a hutong, twelve rounds of tea in an afternoon.',
+      xian: 'Xi’an tastes of smoke and flour — herbs in the morning market, hanfu at sunset on the wall, and a sheet of dough slapped until it rings.',
+    },
+  },
+  travel: {
+    letter: 'C', label: 'Travel services', unit: 'services', title: 'Land, and have the first day sorted.',
+    intro: 'The first few hours after landing are the ones people panic in: no data, no car, an address you can’t pronounce. This category doesn’t plan your days — it makes arriving and moving around feel ordinary.',
+    noteTitle: 'Why some prices are open', note: 'Flights, hotels, cars and guides move with season, party size and distance, so a fixed number would mislead you. Tell us your dates, how many of you, and your budget — you get a real quote, and you pay only after you confirm.', city: {},
+  },
+}
+
+const activeCategory = ref<CategoryId>('health')
+const activeCity = ref<CityId>('all')
 const commerce = useCommerce()
-const { data: catalog, status: catalogStatus, refresh: refreshCatalog } = useAsyncData(
-  'encounters-catalog',
-  commerce.products,
-  { server: false },
+const { data: catalog, status: catalogStatus, refresh: refreshCatalog } = await useAsyncData<CatalogProduct[]>(
+  'encounters-catalog-v2',
+  async () => {
+    try {
+      return await commerce.products()
+    } catch {
+      return []
+    }
+  },
 )
-const bySlug = new Map(encounterProducts.map(product => [product.slug, product]))
+onMounted(() => {
+  if (!catalog.value?.length) void refreshCatalog()
+})
 const catalogByCode = computed(() => new Map((catalog.value ?? []).map(product => [product.productCode, product])))
-function pathFor(slug: string) {
-  return encounterProductPath(bySlug.get(slug)!)
+const activeInfo = computed(() => categoryInfo[activeCategory.value])
+const visibleCards = computed(() => cards.filter(card => card.category === activeCategory.value && (activeCategory.value === 'travel' || activeCity.value === 'all' || card.city === activeCity.value)))
+const categoryCount = computed(() => cards.filter(card => card.category === activeCategory.value).length)
+const cityIntro = computed(() => activeCity.value === 'all' || activeCategory.value === 'travel' ? '' : activeInfo.value.city[activeCity.value])
+
+function cityCount(city: CityId) {
+  return cards.filter(card => card.category === activeCategory.value && (city === 'all' || card.city === city)).length
 }
-function listingFor(slug: string) {
-  const product = bySlug.get(slug)
-  return product?.ready ? catalogByCode.value.get(product.code) : undefined
+
+function cityName(city: CityId) {
+  return cities.find(item => item.id === city)?.label ?? 'Nationwide'
 }
-const isAvailable = (slug: string) => listingFor(slug)?.lowestPrice != null
-const nameFor = (slug: string) => listingFor(slug)?.name || bySlug.get(slug)?.title
-function priceFor(slug: string) {
-  if (!bySlug.get(slug)?.ready) return 'Currently unavailable'
-  const price = listingFor(slug)?.lowestPrice
-  if (price != null) return encounterPrice(price)
-  if (catalogStatus.value === 'idle' || catalogStatus.value === 'pending') return 'Checking price…'
+
+function selectCategory(category: CategoryId) {
+  activeCategory.value = category
+  activeCity.value = 'all'
+}
+
+function cardPath(card: EncounterCard) {
+  if (card.slug) return '/product/' + card.slug
+  if (card.productCode === 'CHINA-SIM') return '/product/china-sim'
+  return '/wish/create'
+}
+
+function priceFor(card: EncounterCard) {
+  if (card.quoted) return 'Quoted'
+  if (catalogStatus.value === 'pending' || catalogStatus.value === 'idle') return 'Checking price…'
+  const mappedProduct = card.productCode ? undefined : encounterProducts.find(product => product.slug === card.slug)
+  const productCode = card.productCode ?? mappedProduct?.code
+  const product = productCode ? catalogByCode.value.get(productCode) : undefined
+  if (typeof product?.lowestPrice === 'number' && Number.isFinite(product.lowestPrice) && product.lowestPrice >= 0) {
+    try {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency || 'USD', maximumFractionDigits: 2 }).format(product.lowestPrice)
+    } catch {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(product.lowestPrice)
+    }
+  }
   return catalogStatus.value === 'error' ? 'Price unavailable' : 'Currently unavailable'
 }
 
-const title = 'Encounters · LVYV — Travel That Heals'
-const description = 'Lightweight medical travel in China. Dental, TCM, health checkups — plus tea ceremonies, Tai Chi, calligraphy and cooking classes — embedded into your trip. English-speaking guides, licensed hospitals, same-day reports.'
-useLvyvSeo({
-  title,
-  description,
-  path: '/encounters',
-  image: '/images/encounters/wellness/great-wall.webp',
-  imageAlt: 'The Great Wall of China',
-  jsonLd: [webPageJsonLd(title, description, '/encounters')]
-})
-
-const activeSlide = ref(0)
-let slideInterval: ReturnType<typeof setInterval> | undefined
-
-function stopSlider() {
-  clearInterval(slideInterval)
-  slideInterval = undefined
-}
-
-function startSlider() {
-  if (slideInterval !== undefined || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  slideInterval = setInterval(() => {
-    activeSlide.value = 1 - activeSlide.value
-  }, 6000)
-}
-
-function resumeAfterHover(event: MouseEvent) {
-  const hero = event.currentTarget as HTMLElement
-  if (!hero.contains(document.activeElement)) startSlider()
-}
-
-function resumeAfterFocus(event: FocusEvent) {
-  const hero = event.currentTarget as HTMLElement
-  if (!hero.contains(event.relatedTarget as Node | null) && !hero.matches(':hover')) startSlider()
-}
-
-onMounted(startSlider)
-onBeforeUnmount(stopSlider)
-
-const allCategory = { value: 'all', label: 'All' }
-const sharedCategories = [
-  { value: 'culture', label: 'Culture' },
-  { value: 'food', label: 'Food' },
-  { value: 'craft', label: 'Craft' }
-]
-const tcmCategory = { value: 'tcm', label: 'TCM' }
-const beijingCategories = [allCategory, { value: 'medical', label: 'Light Medical' }, tcmCategory, ...sharedCategories]
-const xianCategories = [allCategory, tcmCategory, { value: 'herbal', label: 'Herbal' }, ...sharedCategories]
-const beijingCategory = ref('all')
-const xianCategory = ref('all')
+const title = 'Encounters · LVYV — health, craft and travel services across China'
+const description = 'Twenty-two services in China you can book on their own: English-speaking clinics and checkups in Beijing and Xi’an, hands-on craft and food hours, plus cars, guides and SIM cards for the days after you land.'
+useLvyvSeo({ title, description, path: '/encounters', image: '/images/encounters/catalog/hero-tcm.webp', imageAlt: 'A traditional Chinese medicine practitioner taking a patient’s pulse at the wrist', jsonLd: [webPageJsonLd(title, description, '/encounters')] })
 </script>
 
-<style scoped src="~/assets/css/encounters.css"></style>
+<style scoped>
+.encounters-page{--white:#fff;--lime:#cff380;--lime-deep:#b9e45c;--forest:#105446;--forest-deep:#0b3a30;--forest-ink:#0d2c25;--ink:#16332a;--muted:#54685c;--line:#e2e9e0;--line-soft:#eef3ec;--font-heading:"Didot","Bodoni Moda","Playfair Display",Georgia,"Songti SC",serif;--font-body:Inter,"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;--font-ui:"Inter Tight",Inter,"PingFang SC","Microsoft YaHei",sans-serif;--ease:cubic-bezier(.22,.7,.2,1);--navh:78px;color:var(--ink);background:#fff;font-family:var(--font-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.encounters-page *{box-sizing:border-box}.encounters-page a{color:inherit;text-decoration:none}.encounters-page button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}.encounters-page img{display:block;max-width:100%}.encounters-page section{position:relative;padding:0}.encounters-page h1,.encounters-page h2,.encounters-page h3{margin:0;color:var(--ink);font-family:var(--font-heading);font-weight:700}.encounters-page p{margin-top:0}.encounters-page ul{margin:0;padding:0;list-style:none}.container{position:relative;width:90%;max-width:1200px;margin:0 auto}.eyebrow{display:inline-block;color:var(--lime);font:700 10.5px var(--font-ui);letter-spacing:.22em;text-transform:uppercase}
+.enc-hero{overflow:hidden;padding:var(--navh) 0 0!important;background:var(--forest-deep)}.enc-hero-inner{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);width:90%;max-width:1200px;min-height:540px;margin:0 auto}.enc-hero-in{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;max-width:620px;padding:74px 7.2vw 76px 0}.enc-hero h1{max-width:none;margin:14px 0 0;color:#fff;font-size:clamp(43px,5.1vw,72px);line-height:1.04;text-transform:uppercase}.enc-hero h1 .hw{display:inline-block;color:var(--lime);font-style:italic}.enc-hero-copy{margin:18px 0 0!important;color:rgba(255,255,255,.92);font-size:16px;line-height:1.6}.enc-hero-lede{max-width:52ch;margin:10px 0 0!important;color:rgba(255,255,255,.7);font-size:13.5px;line-height:1.7}.enc-hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.enc-hero .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border:1px solid transparent;border-radius:3px;font:600 11.5px var(--font-ui);text-transform:uppercase}.enc-hero .btn svg{width:13px;height:13px;flex:none}.enc-hero .btn-lime{background:var(--lime);color:var(--forest-deep)}.enc-hero .btn-lime:hover{background:var(--lime-deep)}.enc-hero .btn-ghost{border-color:rgba(255,255,255,.42);color:#fff}.enc-hero .btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}.enc-hero-shot{position:relative;align-self:stretch;min-height:520px;margin:0;overflow:hidden;background:#193f34}.enc-hero-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.enc-facts-band{border-bottom:1px solid var(--line);background:#fff}.enc-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:28px 0!important}.enc-facts li b{display:block;color:var(--forest);font:700 10px var(--font-ui);letter-spacing:.16em;text-transform:uppercase}.enc-facts li span{display:block;margin-top:6px;color:var(--muted);font-size:13px;line-height:1.55}
+.enc-list{padding:0 0 112px!important;scroll-margin-top:84px}.enc-bar{position:sticky;top:var(--navh);z-index:60;border-bottom:1px solid var(--line);background:#fff}.enc-tabs{display:flex;justify-content:center;gap:clamp(22px,3.6vw,50px);overflow-x:auto;padding-top:22px;scrollbar-width:none}.enc-tabs::-webkit-scrollbar{display:none}.enc-tab{position:relative;flex:0 0 auto;padding:2px 0 12px;color:var(--muted);font-size:14px;white-space:nowrap}.enc-tab::after{position:absolute;right:0;bottom:0;left:0;height:2.5px;background:transparent;content:""}.enc-tab:hover,.enc-tab.is-on{color:var(--forest)}.enc-tab.is-on{font-weight:600}.enc-tab.is-on::after{background:var(--forest)}.enc-tab:focus-visible,.enc-city:focus-visible{outline:2px solid var(--forest);outline-offset:4px}.enc-citybar{display:flex;justify-content:center;padding:13px 0}.enc-cities{display:flex;gap:9px}.enc-city{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line)!important;border-radius:4px;color:var(--muted);font-size:12px}.enc-city:hover{border-color:#9fb0a4!important}.enc-city.is-on{border-color:var(--forest)!important;background:var(--forest);color:#fff}.enc-city i{font-size:10px;font-style:normal;opacity:.72}.enc-scope{color:var(--muted);font-size:12px}.enc-list-head{max-width:760px;padding:56px 0 34px}.enc-kicker{display:block;margin-bottom:10px;color:var(--forest);font:700 10px var(--font-ui);letter-spacing:.18em;text-transform:uppercase}.enc-bar-title{font-size:clamp(29px,3vw,42px);line-height:1.17}.enc-intro{max-width:75ch;margin:14px 0 0!important;color:var(--muted);font-size:14px;line-height:1.8}.enc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.enc-card{display:flex;min-width:0;flex-direction:column;border:1px solid var(--line);background:#fff;transition:transform .3s var(--ease),border-color .3s}.enc-card:hover{transform:translateY(-3px);border-color:#9fb0a4}.enc-card-media{position:relative;overflow:hidden;background:var(--line-soft)}.enc-card-media img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .7s var(--ease)}.enc-card:hover .enc-card-media img{transform:scale(1.035)}.enc-badge{position:absolute;top:12px;left:12px;padding:5px 9px;border:1px solid rgba(255,255,255,.48);background:rgba(255,255,255,.9);color:var(--forest-deep);font:600 9px var(--font-ui);letter-spacing:.12em;text-transform:uppercase}.enc-no{position:absolute;right:12px;bottom:9px;color:rgba(255,255,255,.88);font:italic 24px var(--font-heading);text-shadow:0 1px 8px rgba(0,0,0,.4)}.enc-card-body{display:flex;flex:1;flex-direction:column;padding:17px 17px 15px}.enc-card-body h3{font-size:17px;line-height:1.27}.enc-card-body h3 em{display:block;margin-top:4px;color:var(--muted);font:400 12px var(--font-body)}.enc-card-body>p:not(.enc-metas){margin:10px 0 0!important;color:var(--muted);font-size:12.5px;line-height:1.68}.enc-metas{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0!important}.enc-metas span{padding:4px 7px;background:#f3f6f1;color:var(--muted);font:600 9px var(--font-ui);letter-spacing:.06em;text-transform:uppercase}.enc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:17px}.enc-price{display:flex;min-width:0;flex-direction:column}.enc-price b{color:var(--forest-deep);font:700 20px var(--font-heading);line-height:1.15}.enc-price i{margin-top:3px;color:var(--muted);font:500 9px var(--font-ui);letter-spacing:.1em;text-transform:uppercase}.link-arrow{display:inline-flex;align-items:center;gap:8px;padding-bottom:4px;border-bottom:1.5px solid var(--lime);color:var(--forest);font:600 10px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.link-arrow svg{width:13px;height:13px;flex:0 0 13px}.link-arrow:hover{gap:13px;border-color:var(--forest)}.enc-note{display:grid;grid-template-columns:190px 1fr;gap:24px;margin-top:36px;padding:24px 26px;border:1px solid var(--line)}.enc-note .enc-kicker{margin:0;padding-top:3px}.enc-note p{margin:0!important;color:var(--muted);font-size:12.5px;line-height:1.8}
+.enc-deciding{padding:78px 0!important;background:#f7faf5}.deciding-inner{display:flex;align-items:center;justify-content:space-between;gap:34px}.deciding-inner .eyebrow{color:var(--forest)}.deciding-inner h2{margin-top:12px;font-size:clamp(30px,3.1vw,44px);line-height:1.14}.deciding-inner h2 em{color:var(--forest);font-weight:400}.deciding-inner p{max-width:55ch;margin:12px 0 0!important;color:var(--muted);font-size:14px;line-height:1.8}.deciding-inner>.link-arrow{flex:0 0 auto;font-size:11px}
+@media(max-width:900px){.encounters-page{--navh:78px}.enc-hero-inner{grid-template-columns:1fr;min-height:0}.enc-hero-in{max-width:720px;padding:62px 0 46px}.enc-hero h1{font-size:clamp(42px,8vw,62px)}.enc-hero-shot{min-height:320px;aspect-ratio:16/9}.enc-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 26px;padding:23px 0!important}.enc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.enc-list-head{padding-top:44px}.enc-note{grid-template-columns:1fr;gap:10px}}
+@media(max-width:680px){.encounters-page{--navh:64px}.container{width:90%}.enc-hero-in{padding:54px 0 36px}.enc-hero h1{font-size:42px}.enc-hero-copy{font-size:15px}.enc-hero-shot{min-height:260px;aspect-ratio:4/3}.enc-facts{gap:17px 14px;padding:20px 0!important}.enc-facts li b{font-size:9px;letter-spacing:.1em}.enc-facts li span{font-size:12px}.enc-tabs{justify-content:flex-start;gap:24px;padding-top:18px}.enc-tab{padding-bottom:11px;font-size:13px}.enc-citybar{justify-content:flex-start;overflow-x:auto}.enc-cities{gap:7px}.enc-city{padding:7px 9px}.enc-list{padding-bottom:70px!important}.enc-list-head{padding:38px 0 25px}.enc-bar-title{font-size:19.2px}.enc-intro{font-size:13px}.enc-grid{grid-template-columns:1fr;gap:14px}.enc-card-media img{aspect-ratio:16/10}.enc-card-body{padding:15px}.enc-card-body h3{font-size:17px}.enc-note{margin-top:25px;padding:19px}.enc-deciding{padding:58px 0!important}.deciding-inner{align-items:flex-start;flex-direction:column;gap:21px}.deciding-inner h2{font-size:32px}.deciding-inner p{font-size:13px}}
+</style>

@@ -227,20 +227,16 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.equal(response.status, 200)
       const html = await response.text()
       const main = html.match(/<main\b[^>]*class="encounters-page"[^>]*>([\s\S]*?)<\/main>/)?.[1] || ''
-      assert.equal([...main.matchAll(/<section\b/g)].length, 7)
+      assert.equal([...main.matchAll(/<section\b/g)].length, 4)
       assert.match(html, /<header\b[^>]*class="navbar"/)
-      assert.match(html, /<footer\b[^>]*class="footer"/)
-      assert.match(main, /The China <span[^>]*>Ritual<\/span>/)
-      assert.match(main, /Solo Encounters in Beijing/)
-      assert.match(main, /Solo Encounters in Xi&#39;an/)
-      assert.equal([...main.matchAll(/<a\b[^>]*class="solo-card-book"[^>]*>Book<\/a>/g)].length, 16)
-      assert.equal([...main.matchAll(/class="solo-card-compare"/g)].length, 16)
-      assert.equal([...main.matchAll(/class="solo-tip"[^>]*>\$17 — \$\d+ per experience/g)].length, 2)
-      assert.equal([...main.matchAll(/class="upgrade-bar-btn"[^>]*>Start Building →<\/a>/g)].length, 2)
-      assert.match(main, /The savings pay for your flight\./)
-      assert.doesNotMatch(main, />Details<\/a>/)
+      assert.match(html, /<footer\b[^>]*class="enc-home-footer"/)
+      assert.match(main, /Come for the trip\./)
+      assert.match(main, /Browse all 22/)
+      assert.equal([...main.matchAll(/<article\b[^>]*class="enc-card"/g)].length, 6)
+      assert.match(main, /enc-tabs/)
+      assert.match(main, /Fixed prices/)
       assert.match(main, /href="\/wish\/create"/)
-      assert.doesNotMatch(main, /href="#viral"|Loading featured routes|Featured Routes/)
+      assert.doesNotMatch(main, /\$17 — \$\d+ per experience|href="#viral"|Loading featured routes|Featured Routes/)
 
       const payloadPath = html.match(/data-src="(\/encounters\/_payload\.json[^\"]*)"/)?.[1]
       if (payloadPath) {
@@ -251,7 +247,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
 
       const images = [...new Set([...main.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(match => match[1]))]
       assert.equal(images.length, 7)
-      assert.ok(images.every(path => path.startsWith('/images/encounters/') && path.endsWith('.webp')))
+      assert.ok(images.every(path => path.startsWith('/images/encounters/catalog/') && path.endsWith('.webp')))
       await Promise.all(images.map(async path => {
         const image = await request(path, 'www.lvyv.com')
         assert.equal(image.status, 200, path)
@@ -272,7 +268,6 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       }
       for (const product of encounterProducts) {
         const path = encounterProductPath(product)
-        assert.ok(homepage.includes(`href="${path}"`), path)
         const response = await request(path, 'www.lvyv.com')
         assert.equal(response.status, 200, path)
         assert.match(response.headers.get('cache-control'), /no-store/)
