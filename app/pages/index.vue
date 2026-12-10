@@ -413,7 +413,7 @@
     </main>
 
     <!-- ============ 5. FOOTER ============ -->
-    <footer id="contact" class="footer home-foot">
+    <footer id="contact" class="home-foot">
       <img
         class="foot-hills"
         src="/images/home/foot-hills.webp"
@@ -2667,7 +2667,6 @@ h2.sec-title--wide {
   font-size: clamp(1.85rem, 2.75vw, 2.4rem);
   line-height: 1.2;
   letter-spacing: -.012em;
-  margin-top: 22px;
 }
 
 .kinds-head h2 em {
@@ -2835,11 +2834,10 @@ h2.sec-title--wide {
 
 /* ================= footer ================= */
 .home-foot {
-  background: var(--forest-deep) !important;
+  background: var(--forest-deep);
   color: #e9f2e6;
-  height: auto !important;
-  padding: 60px 0 0 !important;
-  border-top: 0 !important;
+  font-family: var(--hp-body);
+  padding: 60px 0 0;
   position: relative;
   overflow: hidden;
 }
@@ -2941,7 +2939,7 @@ h2.sec-title--wide {
   color: #ffb7b7;
 }
 
-.social {
+.home-foot .social {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -3017,19 +3015,21 @@ h2.sec-title--wide {
   margin-top: 8px;
 }
 
-.foot-record-link {
+.home-foot .foot-record-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  font-family: var(--hp-body);
   color: #7f9a85;
   transition: color .2s;
 }
 
-.foot-record-link:hover {
+.home-foot .foot-record-link:hover,
+.home-foot .foot-record-link:focus-visible {
   color: #d0e2d3;
 }
 
-.foot-record-link img {
+.home-foot .foot-record-link img {
   width: 15px;
   height: 15px;
   flex: 0 0 15px;
@@ -3054,17 +3054,26 @@ h2.sec-title--wide {
 }
 
 .foot-links a {
+  font-family: var(--hp-body);
   font-size: 12.5px;
   color: #b3c9b6;
   line-height: 1.6;
   transition: color .2s;
 }
 
-.foot-links a:hover {
+.foot-links a:hover,
+.foot-links a:focus-visible {
   color: #fff;
 }
 
-.foot-pay {
+.home-foot a:focus-visible,
+.news-form button:focus-visible,
+.home-page .chat-fab:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.home-foot .foot-pay {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
@@ -3090,7 +3099,7 @@ h2.sec-title--wide {
 }
 
 /* floating chat */
-.chat-fab {
+.home-page .chat-fab {
   position: fixed;
   right: 26px;
   bottom: 26px;
@@ -3111,17 +3120,18 @@ h2.sec-title--wide {
   transition: opacity .3s, transform .3s var(--ease), background .2s;
 }
 
-.chat-fab.show {
+.home-page .chat-fab.show {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
 
-.chat-fab:hover {
+.home-page .chat-fab:hover {
   background: var(--forest-deep);
+  color: #fff;
 }
 
-.chat-fab svg {
+.home-page .chat-fab svg {
   width: 17px;
   height: 17px;
   color: var(--lime);
@@ -3326,13 +3336,13 @@ h2.sec-title--wide {
     --navh: 64px;
   }
 
-  .chat-fab {
+  .home-page .chat-fab {
     right: 14px;
     bottom: 14px;
     padding: 12px;
   }
 
-  .chat-fab span {
+  .home-page .chat-fab span {
     display: none;
   }
 
@@ -3452,7 +3462,7 @@ h2.sec-title--wide {
   }
 
   .home-foot {
-    padding: 44px 0 0 !important;
+    padding: 44px 0 0;
   }
 
   .foot-hero {
@@ -3487,7 +3497,7 @@ h2.sec-title--wide {
     gap: 24px;
   }
 
-  .foot-pay {
+  .home-foot .foot-pay {
     justify-content: flex-start;
     flex-wrap: wrap;
     margin-top: 26px;
