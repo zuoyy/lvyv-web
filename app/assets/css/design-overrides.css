@@ -6,7 +6,7 @@
   --color-dark: #203d33;
   --color-slate-violet: #161c2d;
   --color-wish-bg: #fdfff3;
-  --mobile-navbar-height: 64px;
+  --mobile-navbar-height: 78px;
 }
 
 .sr-only {
@@ -741,6 +741,10 @@ a {
 }
 
 @media (max-width: 680px) {
+  :root {
+    --mobile-navbar-height: 64px;
+  }
+
   .navbar,
   .navbar.scrolled {
     height: var(--mobile-navbar-height, 64px);

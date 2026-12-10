@@ -1,5 +1,5 @@
 <template>
-  <div class="home-page">
+  <div class="home-page" :class="{ 'has-reveal': revealReady }">
     <main>
       <!-- ============ 1. HERO ============ -->
       <section
@@ -121,13 +121,13 @@
                 >
                   {{ panel.tabLabel }}
                 </button>
-                <NuxtLink class="jx-all" to="/wish">
-                  View all
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </NuxtLink>
               </div>
+              <NuxtLink class="jx-all" to="/wish">
+                View all
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </NuxtLink>
             </div>
           </div>
 
@@ -1083,12 +1083,21 @@ const HERO_DUR = 3000
 let heroTimer: ReturnType<typeof setInterval> | null = null
 let heroTouchStartX = 0
 
-const restartHeroTimer = () => {
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const stopHeroTimer = () => {
   if (heroTimer) {
     clearInterval(heroTimer)
     heroTimer = null
   }
-  if (heroPaused.value) return
+}
+
+const restartHeroTimer = () => {
+  stopHeroTimer()
+  if (heroPaused.value || document.hidden || prefersReducedMotion()) return
   heroTimer = setInterval(() => {
     activeSlide.value = (activeSlide.value + 1) % heroSlides.length
   }, HERO_DUR)
@@ -1101,10 +1110,7 @@ const goSlide = (index: number) => {
 
 const pauseHero = () => {
   heroPaused.value = true
-  if (heroTimer) {
-    clearInterval(heroTimer)
-    heroTimer = null
-  }
+  stopHeroTimer()
 }
 
 const resumeHero = () => {
@@ -1113,6 +1119,9 @@ const resumeHero = () => {
 }
 
 const onHeroKeydown = (event: KeyboardEvent) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  const target = event.target as HTMLElement | null
+  if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return
   if (window.scrollY > window.innerHeight * 0.8) return
   if (event.key === 'ArrowRight') goSlide(activeSlide.value + 1)
   if (event.key === 'ArrowLeft') goSlide(activeSlide.value - 1)
@@ -1148,8 +1157,7 @@ const stopServiceTimer = () => {
 
 const syncServiceCycle = () => {
   stopServiceTimer()
-  if (jxHold || !jxVisible || servicePanels.length < 2) return
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (jxHold || !jxVisible || document.hidden || servicePanels.length < 2 || prefersReducedMotion()) return
   jxTimer = setInterval(() => {
     activeService.value = (activeService.value + 1) % servicePanels.length
   }, JX_MS)
@@ -1171,8 +1179,13 @@ const resumeServiceCycle = () => {
 }
 
 const onVisibilityChange = () => {
-  if (document.hidden) stopServiceTimer()
-  else syncServiceCycle()
+  if (document.hidden) {
+    stopHeroTimer()
+    stopServiceTimer()
+  } else {
+    restartHeroTimer()
+    syncServiceCycle()
+  }
 }
 
 /* ================= Routes horizontal strip ================= */
@@ -1193,6 +1206,7 @@ const scrollRoutes = (delta: number) => {
 
 /* ================= Floating chat FAB & scroll reveal ================= */
 const showChatFab = ref(false)
+const revealReady = ref(false)
 const revealed = reactive<Record<string, boolean>>({})
 let revealObserver: IntersectionObserver | null = null
 let revealTargets: HTMLElement[] = []
@@ -1243,7 +1257,7 @@ const resetNewsletterFeedback = () => {
 }
 
 const handleSubscribe = async () => {
-  if (!newsletterEmail.value.trim() || newsletterSubmitting.value) return
+  if (!newsletterEmail.value.trim() || newsletterSubmitting.value || newsletterResolved.value) return
   newsletterState.value = 'submitting'
   try {
     const result = await newsletter.subscribe(newsletterEmail.value.trim())
@@ -1257,6 +1271,7 @@ const handleSubscribe = async () => {
 onMounted(() => {
   restartHeroTimer()
   document.addEventListener('keydown', onHeroKeydown)
+  document.addEventListener('visibilitychange', onVisibilityChange)
 
   if (svcCardRef.value) {
     if ('IntersectionObserver' in window) {
@@ -1269,7 +1284,6 @@ onMounted(() => {
       jxVisible = true
       syncServiceCycle()
     }
-    document.addEventListener('visibilitychange', onVisibilityChange)
   }
 
   updateRoutesNav()
@@ -1279,7 +1293,9 @@ onMounted(() => {
   window.addEventListener('scroll', onWindowScroll, { passive: true })
 
   revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
-  if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window && !prefersReducedMotion()) {
+    revealVisibleOrPassed()
+    revealReady.value = true
     revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -1290,7 +1306,6 @@ onMounted(() => {
       })
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 })
     revealTargets.forEach(el => revealObserver?.observe(el))
-    revealVisibleOrPassed()
   } else {
     revealTargets.forEach((el) => {
       if (el.dataset.reveal) revealed[el.dataset.reveal] = true
@@ -1300,7 +1315,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (heroTimer) clearInterval(heroTimer)
+  stopHeroTimer()
   stopServiceTimer()
   document.removeEventListener('keydown', onHeroKeydown)
   document.removeEventListener('visibilitychange', onVisibilityChange)
@@ -3114,12 +3129,15 @@ h2.sec-title--wide {
 
 /* ================= reveal ================= */
 .reveal {
-  opacity: 0;
-  transform: translateY(14px);
   transition: opacity .7s var(--ease), transform .7s var(--ease);
 }
 
-.reveal.in {
+.home-page.has-reveal .reveal:not(.in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.home-page.has-reveal .reveal.in {
   opacity: 1;
   transform: none;
 }
@@ -3513,7 +3531,7 @@ h2.sec-title--wide {
     animation: none;
   }
 
-  .reveal {
+  .home-page.has-reveal .reveal:not(.in) {
     opacity: 1;
     transform: none;
   }
