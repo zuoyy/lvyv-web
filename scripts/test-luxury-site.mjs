@@ -229,7 +229,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       const main = html.match(/<main\b[^>]*class="encounters-page"[^>]*>([\s\S]*?)<\/main>/)?.[1] || ''
       assert.equal([...main.matchAll(/<section\b/g)].length, 4)
       assert.match(html, /<header\b[^>]*class="navbar"/)
-      assert.match(html, /<footer\b[^>]*class="enc-home-footer"/)
+      assert.match(html, /<footer\b[^>]*class="home-foot"/)
       assert.match(main, /Come for the trip\./)
       assert.match(main, /Browse all 22/)
       assert.equal([...main.matchAll(/<article\b[^>]*class="enc-card"/g)].length, 6)

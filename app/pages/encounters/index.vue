@@ -4,7 +4,7 @@
       <div class="enc-hero-inner">
         <div class="enc-hero-in">
           <span class="eyebrow">Encounters</span>
-          <h1>Come for the trip.<br>Leave <span class="hw">in better shape</span>.</h1>
+          <h1>Come for the trip.<br>Leave <span class="hw">in better shape.</span></h1>
           <p class="enc-hero-copy">A checkup, an acupuncture hour, a craft learned by hand.</p>
           <p class="enc-hero-lede">Folded into days you were going to spend in China anyway. Three kinds of service, twenty-two of them, each booked on its own.</p>
           <div class="enc-hero-cta">
@@ -79,12 +79,12 @@
 
     <section class="enc-deciding">
       <div class="container deciding-inner">
-        <div>
+        <div class="deciding-title">
           <span class="eyebrow">Still deciding</span>
-          <h2>Not sure which one?<br><em>Tell us the trip.</em></h2>
-          <p>One message is enough. A real person picks the right few and fits them into the days you already have.</p>
+          <h2>Not sure which one?<br>Tell us the trip.</h2>
         </div>
-        <NuxtLink class="link-arrow" to="/wish/create">Start with a wish <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
+        <p>One message is enough. A real person picks the right few and fits them into the days you already have.</p>
+        <NuxtLink class="btn btn-forest" to="/wish/create">Start with a wish <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
       </div>
     </section>
   </main>
@@ -224,9 +224,11 @@ function priceFor(card: EncounterCard) {
   const product = productCode ? catalogByCode.value.get(productCode) : undefined
   if (typeof product?.lowestPrice === 'number' && Number.isFinite(product.lowestPrice) && product.lowestPrice >= 0) {
     try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency || 'USD', maximumFractionDigits: 2 }).format(product.lowestPrice)
+      const maximumFractionDigits = Number.isInteger(product.lowestPrice) ? 0 : 2
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: product.currency || 'USD', minimumFractionDigits: maximumFractionDigits, maximumFractionDigits }).format(product.lowestPrice)
     } catch {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(product.lowestPrice)
+      const maximumFractionDigits = Number.isInteger(product.lowestPrice) ? 0 : 2
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: maximumFractionDigits, maximumFractionDigits }).format(product.lowestPrice)
     }
   }
   return catalogStatus.value === 'error' ? 'Price unavailable' : 'Currently unavailable'
@@ -246,4 +248,35 @@ useLvyvSeo({ title, description, path: '/encounters', image: '/images/encounters
 .enc-deciding{padding:78px 0!important;background:#f7faf5}.deciding-inner{display:flex;align-items:center;justify-content:space-between;gap:34px}.deciding-inner .eyebrow{color:var(--forest)}.deciding-inner h2{margin-top:12px;font-size:clamp(30px,3.1vw,44px);line-height:1.14}.deciding-inner h2 em{color:var(--forest);font-weight:400}.deciding-inner p{max-width:55ch;margin:12px 0 0!important;color:var(--muted);font-size:14px;line-height:1.8}.deciding-inner>.link-arrow{flex:0 0 auto;font-size:11px}
 @media(max-width:900px){.encounters-page{--navh:78px}.enc-hero-inner{grid-template-columns:1fr;min-height:0}.enc-hero-in{max-width:720px;padding:62px 0 46px}.enc-hero h1{font-size:clamp(42px,8vw,62px)}.enc-hero-shot{min-height:320px;aspect-ratio:16/9}.enc-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 26px;padding:23px 0!important}.enc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.enc-list-head{padding-top:44px}.enc-note{grid-template-columns:1fr;gap:10px}}
 @media(max-width:680px){.encounters-page{--navh:64px}.container{width:90%}.enc-hero-in{padding:54px 0 36px}.enc-hero h1{font-size:42px}.enc-hero-copy{font-size:15px}.enc-hero-shot{min-height:260px;aspect-ratio:4/3}.enc-facts{gap:17px 14px;padding:20px 0!important}.enc-facts li b{font-size:9px;letter-spacing:.1em}.enc-facts li span{font-size:12px}.enc-tabs{justify-content:flex-start;gap:24px;padding-top:18px}.enc-tab{padding-bottom:11px;font-size:13px}.enc-citybar{justify-content:flex-start;overflow-x:auto}.enc-cities{gap:7px}.enc-city{padding:7px 9px}.enc-list{padding-bottom:70px!important}.enc-list-head{padding:38px 0 25px}.enc-bar-title{font-size:19.2px}.enc-intro{font-size:13px}.enc-grid{grid-template-columns:1fr;gap:14px}.enc-card-media img{aspect-ratio:16/10}.enc-card-body{padding:15px}.enc-card-body h3{font-size:17px}.enc-note{margin-top:25px;padding:19px}.enc-deciding{padding:58px 0!important}.deciding-inner{align-items:flex-start;flex-direction:column;gap:21px}.deciding-inner h2{font-size:32px}.deciding-inner p{font-size:13px}}
+
+/* Keep the imported prototype's card geometry explicit against site-wide image rules. */
+.encounters-page .enc-hero-inner{gap:clamp(24px,4vw,58px);align-items:center;min-height:min(62vh,560px);min-height:min(62svh,560px)}
+.encounters-page .enc-hero-in{padding:30px 0 46px}
+.encounters-page .enc-hero h1{font-size:clamp(24px,2.55vw,38.4px);line-height:1.18;letter-spacing:.03em}
+.encounters-page .enc-hero h1 .hw{display:inline;padding:0 .03em;font-family:var(--font-heading);font-size:1.12em;font-weight:700;line-height:1;font-style:italic;letter-spacing:0;text-transform:none}
+.encounters-page .enc-hero .btn{min-width:178px;justify-content:center;padding:15px 26px;letter-spacing:.14em}
+.encounters-page .enc-hero-shot{min-height:min(62vh,560px);min-height:min(62svh,560px);border-left:1px solid rgba(255,255,255,.12)}
+.encounters-page .enc-hero-shot img{height:100%;object-position:center 62%}
+.encounters-page .enc-intro{max-width:75ch;margin:16px 0 0!important;padding-left:18px;border-left:2px solid var(--lime);font-size:.92rem;line-height:1.85}
+.encounters-page .enc-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.encounters-page .enc-card{overflow:hidden;border-radius:4px;box-shadow:0 2px 8px rgba(16,84,70,.045)}
+.encounters-page .enc-card-media{aspect-ratio:16/10}
+.encounters-page .enc-card-media img{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.encounters-page .enc-badge{top:12px;right:12px;left:auto;padding:4px 9px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:8.5px;letter-spacing:.14em}
+.encounters-page .enc-no{right:auto;bottom:12px;left:12px;padding:3px 8px;border-radius:2px;background:rgba(11,58,48,.8);color:#fff;font-size:.86rem;line-height:1.2;text-shadow:none}
+.encounters-page .enc-card-body{padding:16px 16px 15px}
+.encounters-page .enc-card-body>p:not(.enc-metas){display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.79rem;line-height:1.66}
+.encounters-page .enc-deciding{padding:84px 0!important;background:#f7f7ef}
+.encounters-page .deciding-inner{display:grid;grid-template-columns:1.15fr .85fr auto;align-items:center;gap:44px}
+.encounters-page .deciding-title .eyebrow{color:var(--forest)}
+.encounters-page .deciding-title h2{margin-top:16px;font-size:clamp(28px,2.9vw,38.4px);line-height:1.14}
+.encounters-page .deciding-inner>p{max-width:38ch;margin:0!important;color:var(--muted);font-size:.94rem;line-height:1.8}
+.encounters-page .deciding-inner>.btn{justify-self:end}
+.encounters-page .btn-forest{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 22px;border-radius:999px;background:var(--forest);color:#fff;font:600 11px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.encounters-page .btn-forest:hover{background:var(--forest-deep)}
+.encounters-page .btn-forest svg{width:14px;height:14px}
+@media(max-width:1080px){.encounters-page .enc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.encounters-page .deciding-inner{grid-template-columns:1fr 1fr;gap:32px}.encounters-page .deciding-inner>.btn{grid-column:1/-1;justify-self:start}}
+@media(max-width:900px){.encounters-page .enc-hero-inner{grid-template-columns:1fr;gap:0;min-height:0}.encounters-page .enc-hero-in{align-items:center;max-width:none;padding:34px 0;text-align:center}.encounters-page .enc-hero h1{max-width:22ch}.encounters-page .enc-hero-shot{height:clamp(220px,44vw,320px);min-height:0;border:0;border-top:1px solid rgba(255,255,255,.12)}.encounters-page .enc-hero-shot img{object-position:center 55%}.encounters-page .enc-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:22px 0!important}.encounters-page .enc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.encounters-page .enc-note{grid-template-columns:1fr;gap:10px;padding:20px 22px}.encounters-page .enc-deciding{padding:64px 0!important}.encounters-page .deciding-inner{grid-template-columns:1fr;gap:22px}.encounters-page .deciding-inner>.btn{grid-column:auto;justify-self:start}}
+@media(max-width:680px){.encounters-page .enc-hero-in{padding:26px 0 28px}.encounters-page .enc-hero h1{font-size:clamp(24px,6.4vw,29px)}.encounters-page .enc-hero-cta{width:100%;flex-direction:column;align-items:stretch;gap:10px;margin-top:22px}.encounters-page .enc-hero .btn{width:100%;min-width:0;flex:1 1 auto}.encounters-page .enc-tabs{justify-content:center;gap:clamp(8px,3vw,14px);padding-top:18px}.encounters-page .enc-tab{padding-bottom:10px;font-size:clamp(11px,3vw,12px)}.encounters-page .enc-citybar{justify-content:flex-start;overflow-x:auto}.encounters-page .enc-cities{gap:7px}.encounters-page .enc-city{padding:7px 9px}.encounters-page .enc-list-head{margin:28px 0 24px;padding:0}.encounters-page .enc-bar-title{font-size:1.2rem}.encounters-page .enc-card-body{padding:15px}.encounters-page .deciding-title h2{font-size:32px}}
+@media(max-width:560px){.encounters-page .enc-grid{grid-template-columns:1fr;gap:18px}}
 </style>
