@@ -368,7 +368,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
             for (const section of ['xp-hero', 'xp-inc', 'xp-days', 'xp-book', 'xp-more']) assert.ok(html.includes(`class="${section}`), path)
           } else {
             assert.match(html, /<main\b[^>]*class="route-original"/, path)
-            assert.match(html, /<footer\b[^>]*class="footer"/, path)
+            assert.match(html, /<footer\b[^>]*class="home-foot"/, path)
           }
         }
         const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || ''

@@ -890,9 +890,10 @@ onBeforeUnmount(() => {
 .collection-card > footer {
   padding: 16px 20px;
   text-align: center;
-  color: #9aa59f;
+  color: #a9c3ad;
   font-size: 11px;
-  border-top: 1px solid #edf1ef;
+  background: #0b3a30;
+  border-top: 1px solid rgba(233, 242, 230, .12);
 }
 .toast {
   position: fixed;

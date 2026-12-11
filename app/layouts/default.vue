@@ -129,95 +129,7 @@
     <HomePromotionPopup v-if="isHomePage" :popup="homePromotions.popup.value" :open="homePromotions.popupOpen.value" @close="homePromotions.closePopup" />
 
     <EncounterHomeFooter v-if="isCitiesPage" />
-
-    <!-- Footer -->
-    <footer v-if="!hidesFooter" class="footer">
-      <div class="container footer-grid">
-        <div class="footer-brand-info">
-          <img src="/images/common/logo-footer.svg" alt="Lvyv Logo" class="footer-logo">
-          <p class="brand-subtext">The First Friends in China.</p>
-          <p class="copyright">© 2026&nbsp; Beijing LVYV International Travel Co., Ltd.</p>
-          <p class="copyright footer-records">
-            <a
-              href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM="
-              target="_blank"
-              rel="noopener"
-              referrerpolicy="origin"
-              class="footer-record-link footer-license-link"
-              aria-label="电子营业执照"
-            >
-              <img
-                :src="businessLicenseIconUrl"
-                alt="电子营业执照"
-                style="width: 16px; height: 16px; min-width: 16px; display: inline-block; vertical-align: middle;"
-              >
-            </a>
-            <a
-              href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211"
-              rel="noreferrer"
-              target="_blank"
-              class="footer-record-link footer-police-record"
-            >
-              <img
-                src="/images/common/gongan.png"
-                alt="公安备案图标"
-                style="width: 16px; height: 16px; min-width: 16px; display: inline-block; vertical-align: middle;"
-              >
-              <span>京公网安备11011302008211号</span>
-            </a>
-            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="footer-record-link">京ICP备2026042546号-1</a>
-          </p>
-        </div>
-
-        <div class="footer-links-column">
-          <h2>Explore</h2>
-          <ul>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">All Cities</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">Top Experiences</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">Luxury Collection</NuxtLink></li>
-          </ul>
-        </div>
-
-        <div class="footer-links-column">
-          <h2>Community</h2>
-          <ul>
-            <li><NuxtLink :prefetch="!isFaqPage" to="/encounters">Encounters</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="/#wish-pool">Wish Pool</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">Mission</NuxtLink></li>
-          </ul>
-        </div>
-
-        <div class="footer-links-column">
-          <h2>Company</h2>
-          <ul>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">About Us</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">Careers</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="#">Contact</NuxtLink></li>
-          </ul>
-        </div>
-
-        <div class="footer-links-column">
-          <h2>Support</h2>
-          <ul>
-            <li><NuxtLink :prefetch="!isFaqPage" to="/en/faq/">FAQ</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="/terms">Terms &amp; Conditions</NuxtLink></li>
-            <li><NuxtLink :prefetch="!isFaqPage" to="/intellectual-property-rights">Intellectual Property Rights</NuxtLink></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="container payment-methods" aria-label="Accepted payment methods">
-        <ul class="payment-logo-list">
-          <li><img src="/images/payment/visa.png" alt="Visa" width="320" height="200"></li>
-          <li><img src="/images/payment/mastercard.png" alt="Mastercard" width="320" height="200"></li>
-          <li><img src="/images/payment/maestro.png" alt="Maestro" width="320" height="200"></li>
-          <li><img src="/images/payment/discover.png" alt="Discover" width="288" height="200"></li>
-          <li><img src="/images/payment/diners-club.png" alt="Diners Club" width="276" height="200"></li>
-        </ul>
-      </div>
-
-
-    </footer>
+    <EncounterHomeFooter v-if="!hidesFooter" :show-chat-fab="false" />
   </div>
 </template>
 
@@ -225,7 +137,6 @@
 import { ref, watch, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { FontAwesomeIcon as AuthGlobeIcon } from '@fortawesome/vue-fontawesome'
 import { faTimes, faUser } from '@fortawesome/free-solid-svg-icons'
-import businessLicenseIconUrl from '~/assets/generated/common/yyzz-48.png'
 import { chinaSimCampaignUrl } from '~/composables/useHomePromotions'
 import { MAIN_SITE_ORIGIN } from '~~/shared/utils/luxurySite'
 import { encounterProducts } from '~~/shared/utils/encounterProducts'

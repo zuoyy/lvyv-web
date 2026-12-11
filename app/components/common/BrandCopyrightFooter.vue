@@ -15,21 +15,25 @@
             aria-label="电子营业执照"
           >
             <img
-              :src="businessLicenseIconUrl"
+              src="/images/common/yyzz-48.webp"
               alt="电子营业执照"
-              style="width: 16px; height: 16px; min-width: 16px; display: inline-block; vertical-align: middle;"
+              width="16"
+              height="16"
+              loading="lazy"
             >
           </a>
           <a
             href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
             class="act-footer-record-link act-footer-police-record"
           >
             <img
-              src="/images/common/gongan.png"
+              src="/images/common/gongan.webp"
               alt="公安备案图标"
-              style="width: 16px; height: 16px; min-width: 16px; display: inline-block; vertical-align: middle;"
+              width="16"
+              height="16"
+              loading="lazy"
             >
             <span>京公网安备11011302008211号</span>
           </a>
@@ -48,18 +52,18 @@
 </template>
 
 <script setup lang="ts">
-import businessLicenseIconUrl from '~/assets/generated/common/yyzz-48.png';
 </script>
 
 <style scoped>
 .activity-brand-footer {
   position: relative;
   width: 100%;
-  background-color: #0b1512;
-  color: rgba(255, 255, 255, 0.75);
+  background-color: #0b3a30;
+  color: #e9f2e6;
   padding: 40px 24px 48px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(233, 242, 230, 0.12);
   box-sizing: border-box;
+  font-family: Inter, Arial, sans-serif;
 }
 
 .act-footer-inner {
@@ -92,14 +96,14 @@ import businessLicenseIconUrl from '~/assets/generated/common/yyzz-48.png';
   font-size: 0.9rem;
   opacity: 0.8;
   margin: 0;
-  color: #c9d6cf;
+  color: #a9c3ad;
 }
 
 .act-copyright {
   font-size: 0.82rem;
   opacity: 0.65;
   margin: 0;
-  color: #a8b8b0;
+  color: #a9c3ad;
   line-height: 1.5;
 }
 
@@ -123,6 +127,6 @@ import businessLicenseIconUrl from '~/assets/generated/common/yyzz-48.png';
 
 .act-footer-record-link:hover {
   opacity: 1;
-  color: #5bb396;
+  color: #cff380;
 }
 </style>

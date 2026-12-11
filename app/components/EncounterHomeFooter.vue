@@ -67,7 +67,7 @@
         <li><img src="/images/payment/diners-club.webp" alt="Diners Club" width="276" height="200" loading="lazy"></li>
       </ul>
     </div>
-    <a class="chat-fab" :class="{ show: showChat }" href="#contact" aria-label="Chat with a designer">
+    <a v-if="props.showChatFab" class="chat-fab" :class="{ show: showChat }" href="#contact" aria-label="Chat with a designer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.9 8.9 0 01-3.7-.8L3 21l1.8-5.4A8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z" /></svg>
       <span>Chat with a designer</span>
     </a>
@@ -77,6 +77,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+const props = withDefaults(defineProps<{ showChatFab?: boolean }>(), { showChatFab: true })
 const currentYear = useState('home-footer-year', () => new Date().getFullYear())
 const email = ref('')
 const state = ref<'idle' | 'submitting' | 'done' | 'already' | 'error'>('idle')
@@ -106,6 +107,7 @@ function updateChatVisibility() {
 }
 
 onMounted(() => {
+  if (!props.showChatFab) return
   updateChatVisibility()
   window.addEventListener('scroll', updateChatVisibility, { passive: true })
 })
@@ -118,8 +120,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateChatVisibility)
 .foot-hero{display:grid;grid-template-columns:1fr 1.15fr .85fr;gap:44px;align-items:start}.foot-cta h3{margin:0;color:#fff;font:400 clamp(1.5rem,2.15vw,1.95rem)/1.26 "Playfair Display",Georgia,serif;letter-spacing:0}.foot-cta p{margin:14px 0 0;color:#a9c3ad;font-size:.8rem;line-height:1.72}
 .foot-sub{padding-top:2px}.home-foot .news-form{display:flex;align-items:center;max-width:440px;height:48px;overflow:hidden;border-radius:999px;background:#fff}.home-foot .news-form input{flex:1;min-width:0;padding:0 20px;border:0;outline:none;background:transparent;color:var(--ink);font:13.5px Inter,Arial,sans-serif}.home-foot .news-form input::placeholder{color:#8a9c90}.home-foot .news-form button{height:100%;padding:0 26px;border:0;background:var(--lime);color:var(--forest-deep);font:600 13.5px Inter,Arial,sans-serif;white-space:nowrap;cursor:pointer}.home-foot .news-form button:hover:not(:disabled){background:var(--lime-deep)}.home-foot .news-form button:disabled{opacity:.75;cursor:default}.news-feedback{margin:10px 0 0!important;color:var(--lime);font-size:12px;line-height:1.5}.news-feedback.is-error{color:#ffb7b7}
 .home-foot .social{display:flex;align-items:center;gap:24px;margin:24px 0 0;padding:0;list-style:none}.home-foot .social a{display:grid;width:30px;height:30px;place-items:center;color:#fff;opacity:.92;transition:color .2s,transform .2s,opacity .2s}.home-foot .social a:hover{color:var(--lime);opacity:1;transform:translateY(-2px)}.home-foot .social svg{display:block;width:auto;height:22px;fill:currentColor}
-.foot-tag{display:block;align-self:end;width:min(100%,280px);height:auto;aspect-ratio:382/91;margin:0 0 2px auto}.foot-divider{height:1px;margin:46px 0 38px;background:rgba(255,255,255,.16)}.foot-main{display:grid;grid-template-columns:.95fr 1.55fr;gap:52px;align-items:start}.foot-logo{display:block;width:auto;height:38px}.foot-line{margin:10px 0 0;color:#a9c3ad;font-size:.78rem;line-height:1.85}.foot-icp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0;color:#7f9a85;font-size:.72rem;line-height:1.8}.home-foot .foot-record-link{display:inline-flex;align-items:center;gap:5px;color:#7f9a85;text-decoration:none}.home-foot .foot-record-link img{display:block;width:15px;height:15px;object-fit:contain}.home-foot .foot-record-link:hover{color:#bdcfbf}
-.home-foot a:focus-visible,.home-foot .news-form button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.foot-tag{display:block;align-self:end;width:min(100%,280px);height:auto;aspect-ratio:382/91;margin:0 0 2px auto}.foot-divider{height:1px;margin:46px 0 38px;background:rgba(233,242,230,.12)}.foot-main{display:grid;grid-template-columns:.95fr 1.55fr;gap:52px;align-items:start}.foot-logo{display:block;width:auto;height:38px}.foot-line{margin:10px 0 0;color:#a9c3ad;font-size:.78rem;line-height:1.85}.foot-icp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0;color:#7f9a85;font-size:.72rem;line-height:1.8}.home-foot .foot-record-link{display:inline-flex;align-items:center;gap:5px;color:#7f9a85;text-decoration:none;transition:color .2s}.home-foot .foot-record-link img{display:block;width:15px;height:15px;object-fit:contain}.home-foot .foot-record-link:hover,.home-foot .foot-record-link:focus-visible{color:#d0e2d3}
+.home-foot a:focus-visible,.home-foot .news-form button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .foot-links{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}.foot-links h5{margin:0 0 14px;color:#fff;font:600 12.5px Inter,Arial,sans-serif}.foot-links ul{margin:0;padding:0;list-style:none}.foot-links li{margin-bottom:9px}.foot-links a{color:#b3c9b6;font-size:12.5px;line-height:1.6;text-decoration:none}.foot-links a:hover{color:#fff}.home-foot .foot-pay{display:flex;justify-content:flex-end;gap:8px;margin:34px 0 0;padding:0;list-style:none}.foot-pay li{flex:0 0 48px;width:48px;height:30px;overflow:hidden;border-radius:3px;background:#fff}.foot-pay img{display:block;width:100%;height:100%;object-fit:contain}
 .home-foot .chat-fab{position:fixed;right:26px;bottom:26px;z-index:900;display:inline-flex;align-items:center;gap:9px;padding:13px 20px;transform:translateY(12px);border-radius:999px;background:var(--forest);color:#fff;font-size:13px;font-weight:600;opacity:0;pointer-events:none;text-decoration:none;transition:opacity .3s,transform .3s cubic-bezier(.22,.7,.2,1),background .2s}.home-foot .chat-fab.show{transform:none;opacity:1;pointer-events:auto}.home-foot .chat-fab:hover{background:var(--forest-deep)}.home-foot .chat-fab svg{width:17px;height:17px;color:var(--lime)}
 @media(max-width:991px){.home-foot{padding-top:44px}.foot-hero{grid-template-columns:1fr;gap:26px}.foot-cta h3{font-size:1.45rem}.home-foot .news-form{max-width:none}.foot-tag{width:min(70%,220px);margin:2px auto 0 0}.foot-divider{margin:30px 0 28px}.foot-main{grid-template-columns:1fr;gap:30px}.foot-links{grid-template-columns:1fr 1fr;gap:24px}.home-foot .foot-pay{justify-content:flex-start;flex-wrap:wrap;margin-top:26px}.foot-hills{right:-25%;bottom:0;width:130%;opacity:.32}.home-foot .chat-fab{right:14px;bottom:14px;padding:12px}.home-foot .chat-fab span{display:none}}
