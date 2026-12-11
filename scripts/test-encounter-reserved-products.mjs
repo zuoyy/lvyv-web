@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { encounterCardPath, encounterProductPath, encounterProducts, encounterSitemapPaths } from '../shared/utils/encounterProducts.ts'
 import { encounterCardAction, encounterPriceView } from '../app/utils/encounterPrice.ts'
@@ -10,6 +11,7 @@ const reserved = [
   { number: 21, code: 'TRAVEL-LOCAL-GUIDE', slug: 'local-guide', image: '/images/encounters/catalog/guide.webp' },
   { number: 22, code: 'TRAVEL-24H-SUPPORT', slug: '24-hour-support', image: '/images/encounters/catalog/support.webp' },
 ]
+const nginxConfig = readFileSync(new URL('../web.conf', import.meta.url), 'utf8')
 
 test('Travel services map to reserved landing pages and preserve quoted encounter cards', () => {
   for (const expected of reserved) {
@@ -38,4 +40,18 @@ test('Ready encounter card paths switch to the mapped landing page and reserved 
     { landingPath: '/product/beijing-china-ritual' },
   ])
   assert.deepEqual(paths, ['/product/beijing-china-ritual'])
+})
+
+test('Nginx routes every reserved service URL with optional trailing slash to encounter SSR', () => {
+  const rule = nginxConfig.match(/location ~ \^\/product\/\((flights-hotels\|airport-pickup\|private-charter\|local-guide\|24-hour-support)\)\/\?\$ \{([\s\S]*?)\n    \}/)
+  assert.ok(rule, 'reserved services have a dedicated Nginx location rule')
+  assert.match(rule[2], /try_files\s+""\s+@encounter_ssr;/)
+  assert.match(rule[2], /add_header\s+X-Robots-Tag\s+"noindex, nofollow"\s+always;/)
+
+  const [, alternatives] = rule
+  const routePattern = new RegExp(`^/product/(?:${alternatives.split('|').join('|')})/?$`)
+  for (const { slug } of reserved) {
+    assert.equal(routePattern.test(`/product/${slug}`), true, `${slug} without trailing slash`)
+    assert.equal(routePattern.test(`/product/${slug}/`), true, `${slug} with trailing slash`)
+  }
 })

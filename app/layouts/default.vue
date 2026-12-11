@@ -232,6 +232,7 @@ import { faTimes, faUser } from '@fortawesome/free-solid-svg-icons'
 import businessLicenseIconUrl from '~/assets/generated/common/yyzz-48.png'
 import { chinaSimCampaignUrl } from '~/composables/useHomePromotions'
 import { MAIN_SITE_ORIGIN } from '~~/shared/utils/luxurySite'
+import { encounterProducts } from '~~/shared/utils/encounterProducts'
 
 const route = useRoute()
 const currentPath = computed(() => {
@@ -247,7 +248,8 @@ const sitePath = (path) => !import.meta.dev && isActivityPage.value ? MAIN_SITE_
 const isFaqPage = computed(() => /^\/(?:en\/|zh\/)?faq(?:\/|$)/.test(currentPath.value))
 const homePromotions = useHomePromotions()
 const isWishExperience = computed(() => currentPath.value === '/wish' || currentPath.value === '/wish/my')
-const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value))
+const reservedEncounterSlugs = new Set(encounterProducts.filter(product => product.kind === 'service').map(product => product.slug))
+const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value) || reservedEncounterSlugs.has(currentPath.value.slice('/product/'.length)))
 const isCitySignatureRoute = computed(() => /^\/product\/(?:xian-ancient-pharmacy|beijing-china-ritual|xian-wrist-pharmacy-day|xian-silk-road-fix|beijing-wrist-tcm-day|beijing-new-face-same-day)$/.test(currentPath.value))
 const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || isActivityPage.value || isWishExperience.value || currentPath.value === '/wish/create')
 const activeSection = ref('hero')

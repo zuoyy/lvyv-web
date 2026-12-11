@@ -5,7 +5,7 @@
         <nav aria-label="Breadcrumb">
           <NuxtLink to="/encounters">Encounters</NuxtLink>
           <span aria-hidden="true">/</span>
-          <span>Travel services</span>
+          <span>{{ product.categoryLabel || 'Travel services' }}</span>
         </nav>
         <p class="coming-soon-kicker">Service #{{ product.serviceNumber }} <span aria-hidden="true">·</span> {{ product.categoryLabel }} · Coming soon</p>
         <h1>{{ product.title }}</h1>
@@ -197,7 +197,7 @@ const relatedRoute = product.city === 'Beijing' ? '/product/beijing-china-ritual
 .coming-soon-image img { display: block; width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; }
 .coming-soon-image figcaption { position: absolute; right: 0; bottom: 0; padding: 10px 14px; background: rgba(252, 251, 247, .94); color: #40594c; font-size: 10px; }
 .coming-soon-note { display: flex; max-width: 1120px; align-items: flex-start; gap: 18px; margin: 54px auto 0; padding: 22px 0 0; border-top: 1px solid var(--soon-line); }
-.coming-soon-note-mark { width: 2px; min-height: 22px; background: #ad7b39; }
+.coming-soon-note-mark { flex: 0 0 2px; width: 2px; min-height: 22px; background: #ad7b39; }
 .coming-soon-note h2 { margin: 0; color: var(--soon-ink); font: 600 17px/1.4 "Playfair Display", Georgia, serif; }
 .coming-soon-note p { max-width: 720px; margin: 6px 0 0; color: var(--soon-muted); font-size: 12px; line-height: 1.7; }
 @media (max-width: 760px) {
