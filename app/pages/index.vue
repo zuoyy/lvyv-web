@@ -1342,7 +1342,7 @@ onBeforeUnmount(() => {
   --line-soft: #eef3ec;
   --hp-heading: "Didot", "Playfair Display", Georgia, "Songti SC", serif;
   --hp-body: "Inter", "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --hp-ui: "Inter Tight", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hp-ui: "Inter Tight App", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
   --hp-cursive: "Caveat", "Snell Roundhand", cursive;
   --max: 1200px;
   --ease: cubic-bezier(.22, .7, .2, 1);
