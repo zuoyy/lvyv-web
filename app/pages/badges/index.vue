@@ -2,7 +2,7 @@
   <AccountPageShell
     active-page="badges"
     title="My badges"
-    description="Milestones, memories and a little pride in every journey."
+    description="Celebrate your wishes, account milestones, and special events."
     :ready="ready"
   >
     <!-- Top Error Notice -->
@@ -152,7 +152,7 @@
           <label for="filter-category" class="filter-label">Collection</label>
           <select id="filter-category" v-model="category" class="filter-select" @change="changeFilter">
             <option value="">All Collections</option>
-            <option value="NORMAL">Journey Achievements</option>
+            <option value="NORMAL">Wish Achievements</option>
             <option value="LEVEL">Membership Milestones</option>
             <option value="EVENT">Special Events</option>
           </select>
@@ -508,12 +508,12 @@ const requirement = (b: BadgeDefinition) => {
   if (b.acquisition === 'REDEEM') return `Redeemable with ${b.price?.toLocaleString() || 0} reward points`
   switch (b.ruleType) {
     case 'REGISTER': return 'Complete account registration'
-    case 'WISH_COUNT': return `Submit ${b.target} travel wish${b.target > 1 ? 'es' : ''}`
-    case 'TRIP_COUNT': return `Complete ${b.target} travel journey${b.target > 1 ? 's' : ''}`
-    case 'TRIP_DAYS': return `Complete a journey spanning at least ${b.target} days`
-    case 'CITY_COUNT': return `Explore and finish journeys across ${b.target} distinct cities`
+    case 'WISH_COUNT': return `Submit ${b.target} wish${b.target > 1 ? 'es' : ''}`
+    case 'TRIP_COUNT': return `Complete ${b.target} eligible travel activities`
+    case 'TRIP_DAYS': return `Complete a travel activity of at least ${b.target} days`
+    case 'CITY_COUNT': return `Visit ${b.target} distinct cities through eligible activities`
     case 'LEVEL': return `Reach membership tier ${b.levelCode || ''}`
-    default: return 'Complete the journey achievement'
+    default: return 'Complete this achievement'
   }
 }
 

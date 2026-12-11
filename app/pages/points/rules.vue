@@ -193,13 +193,11 @@ const earnRules: EarnRule[] = [
   { action: 'Complete registration', points: 50, limit: 'One time', description: 'Awarded after signup is confirmed.', icon: ['fas', 'user-plus'] },
   { action: 'Submit a wish', points: 20, limit: 'Each submission', description: 'Awarded after the wish is created successfully.', icon: ['fas', 'heart'] },
   { action: 'Complete payment', points: 100, limit: 'Per order', description: 'Awarded after payment succeeds.', icon: ['fas', 'credit-card'] },
-  { action: 'Complete trip', points: 200, limit: 'Per order', description: 'Awarded one day after the trip ends.', icon: ['fas', 'plane'] },
 ]
 
 const spendRules: SpendRule[] = [
   { method: 'Order amount deduction', points: '100 points = $1.00 USD', description: 'Use points to offset part of an order.', icon: ['fas', 'circle-minus'] },
   { method: 'Redeem event badges', points: 'Varies by badge', description: 'Available during the event, subject to stock and your points balance.', icon: ['fas', 'award'] },
-  { method: 'Redeem free modification', points: '200 points / time', description: 'Use points after the free modification quota is used.', icon: ['fas', 'pen-to-square'] },
 ]
 
 const exchangeItems = [

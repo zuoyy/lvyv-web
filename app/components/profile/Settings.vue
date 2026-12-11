@@ -2,7 +2,7 @@
   <section class="settings">
     <header class="section-header">
       <h2>Settings</h2>
-      <p class="section-desc">Choose how Lvyv communicates with you and how your trips appear to others.</p>
+      <p class="section-desc">Choose how Lvyv communicates with you.</p>
     </header>
 
     <div v-if="loading" class="settings-loading" role="status"><span /> Loading settings...</div>
@@ -36,14 +36,10 @@
 
       <section class="settings-section">
         <div class="settings-heading">
-          <div><h3>Privacy</h3><p>Control how your travel activity appears to the community.</p></div>
+          <div><h3>Privacy</h3><p>Manage your account privacy preferences.</p></div>
           <font-awesome-icon :icon="['fas', 'shield-halved']" />
         </div>
         <div class="settings-list">
-          <label class="setting-row">
-            <span class="setting-copy"><strong>Trip visibility</strong><span>Allow other travellers to view and clone your public trips.</span></span>
-            <span class="toggle-control"><input v-model="tripVisibility" type="checkbox"><span class="toggle-track"><span /></span></span>
-          </label>
           <div class="setting-row disabled-row">
             <span class="setting-copy"><strong>Show in group travel</strong><span>Display your profile in group travel matching.</span></span>
             <span class="coming-soon">Coming soon</span>
@@ -71,12 +67,11 @@ type NotificationKey = 'POINTS' | 'MARKETING'
 const auth = useMemberAuth()
 const selectedLanguage = ref('en-US')
 const emailNotifications = reactive<Record<NotificationKey, boolean>>({ POINTS: true, MARKETING: false })
-const tripVisibility = ref(true)
 const loading = ref(true)
 const saving = ref(false)
 const message = ref('')
 const error = ref(false)
-const originalSettings = reactive({ selectedLanguage: 'en-US', notifications: { ...emailNotifications }, tripVisibility: true })
+const originalSettings = reactive({ selectedLanguage: 'en-US', notifications: { ...emailNotifications } })
 
 const notificationOptions: { key: NotificationKey; title: string; description: string }[] = [
   { key: 'POINTS', title: 'Points & rewards', description: 'Point balance changes and new reward levels.' },
@@ -96,7 +91,6 @@ onMounted(async () => {
   } finally {
     originalSettings.selectedLanguage = selectedLanguage.value
     originalSettings.notifications = { ...emailNotifications }
-    originalSettings.tripVisibility = tripVisibility.value
     loading.value = false
   }
 })
@@ -111,7 +105,6 @@ const saveSettings = async () => {
     if (Object.keys(changed).length) await auth.updatePreferences(changed)
     originalSettings.selectedLanguage = selectedLanguage.value
     originalSettings.notifications = { ...emailNotifications }
-    originalSettings.tripVisibility = tripVisibility.value
     message.value = 'Your settings have been saved.'
   } catch (caught) {
     error.value = true
@@ -124,7 +117,6 @@ const saveSettings = async () => {
 const resetSettings = () => {
   selectedLanguage.value = originalSettings.selectedLanguage
   Object.assign(emailNotifications, originalSettings.notifications)
-  tripVisibility.value = originalSettings.tripVisibility
   message.value = ''
   error.value = false
 }

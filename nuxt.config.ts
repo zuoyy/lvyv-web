@@ -97,7 +97,6 @@ export default defineNuxtConfig({
         '/login', '/login/**',
         '/referrals', '/referrals/**', '/register', '/register/**', '/auth/**',
         '/badges',
-        '/trips',
         '/faq',
         '/faq/',
         '/faq/**',

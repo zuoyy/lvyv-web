@@ -4,7 +4,7 @@
     <p v-if="loading" role="status">Loading your quotation…</p>
     <div v-else-if="error" role="alert"><p>{{ error }}</p><button type="button" @click="load">Try again</button></div>
     <template v-else-if="order">
-      <header class="quote-header"><div><p class="muted">{{ order.quotationNo || order.orderNo }}</p><h2>{{ order.productName }}</h2></div><strong>{{ money(order.totalAmount) }}</strong></header>
+      <header class="quote-header"><div><p class="muted">{{ order.quotationNo || order.orderNo }}</p><NuxtLink v-if="order.wishNo && order.wishId" class="wish-link" :to="`/profile?tab=my-wishes&wishId=${order.wishId}`">Related Wish · {{ order.wishNo }}</NuxtLink><h2>{{ order.productName }}</h2></div><strong>{{ money(order.totalAmount) }}</strong></header>
       <div class="quote-layout">
         <article class="quote-content faq-markdown" v-html="order.quotationHtml" />
         <aside class="quote-summary">
@@ -114,6 +114,7 @@ onBeforeUnmount(() => { if (timer) clearInterval(timer) })
 .back-link { color: #255b47; display: inline-block; margin-bottom: 20px; }
 .quote-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
 .quote-header h2 { margin: 4px 0; font-size: 26px; }.quote-header strong { font-size: 24px; white-space: nowrap; }.muted { color: #65746c; }
+.wish-link { display: inline-block; margin-top: 5px; color: #105446; font-size: 12px; text-decoration: underline; }
 .quote-layout { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 24px; align-items: start; }
 .quote-content,.quote-summary { padding: 24px; border: 1px solid #d5ded7; border-radius: 12px; background: white; min-width: 0; }
 .quote-summary { position: sticky; top: 24px; }.quote-summary h3 { margin-top: 0; }.quote-summary dl>div { margin-bottom: 14px; }.quote-summary dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }

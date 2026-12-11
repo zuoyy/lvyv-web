@@ -6,7 +6,7 @@
       <section class="hero">
         <div class="eyebrow">YOUR WISH · YOUR CHINA</div>
         <h1>You don't need a plan.<br>Just a wish.</h1>
-        <p>Tell us what you have in mind. A real local travel designer will help bring it to life.</p>
+        <p>Share what matters to you. We’ll prepare a personal quotation around your wishes.</p>
       </section>
 
       <form class="panel" novalidate @submit.prevent="submit">
@@ -287,7 +287,7 @@ onMounted(() => {
   if (route.query.resume === '1' && !saved) restored.value = false
   hydrated.value = true
 })
-useLvyvSeo({ title: 'The Wish Pool - LVYV Travel', description: 'Tell us what you have in mind. A real local travel designer will help bring it to life.', path: '/wish' })
+useLvyvSeo({ title: 'The Wish Pool - LVYV Travel', description: 'Share what matters to you and receive a personal quotation tailored to your wishes.', path: '/wish' })
 </script>
 
 <style scoped>

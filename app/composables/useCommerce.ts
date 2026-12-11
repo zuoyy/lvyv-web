@@ -31,6 +31,8 @@ export interface StoreOrder {
   deliveredTime?: string; expireTime: string; createTime: string; refundReason?: string
   orderType?: 'CATALOG' | 'QUOTATION'
   quotationNo?: string
+  wishId?: number
+  wishNo?: string
   displayStatus?: string
   canPay?: boolean
   canCancel?: boolean
