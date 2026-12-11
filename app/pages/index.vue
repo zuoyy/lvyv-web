@@ -121,13 +121,13 @@
                 >
                   {{ panel.tabLabel }}
                 </button>
+                <NuxtLink class="jx-all" to="/wish">
+                  View all
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </NuxtLink>
               </div>
-              <NuxtLink class="jx-all" to="/wish">
-                View all
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </NuxtLink>
             </div>
           </div>
 
@@ -518,7 +518,7 @@
               </a>
               <a
                 href="https://beian.mps.gov.cn/#/query/webSearch?code=11011302008211"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 target="_blank"
                 class="foot-record-link"
               >
@@ -576,18 +576,6 @@
         </ul>
       </div>
     </footer>
-
-    <a
-      class="chat-fab"
-      :class="{ show: showChatFab }"
-      href="#contact"
-      aria-label="Chat with a designer"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.9 8.9 0 01-3.7-.8L3 21l1.8-5.4A8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z" />
-      </svg>
-      <span>Chat with a designer</span>
-    </a>
   </div>
 </template>
 
@@ -1204,8 +1192,7 @@ const scrollRoutes = (delta: number) => {
   rtTrackRef.value?.scrollBy({ left: delta, behavior: 'smooth' })
 }
 
-/* ================= Floating chat FAB & scroll reveal ================= */
-const showChatFab = ref(false)
+/* ================= Scroll reveal ================= */
 const revealReady = ref(false)
 const revealed = reactive<Record<string, boolean>>({})
 let revealObserver: IntersectionObserver | null = null
@@ -1229,7 +1216,6 @@ const revealVisibleOrPassed = () => {
 }
 
 const onWindowScroll = () => {
-  showChatFab.value = window.scrollY > 620
   revealVisibleOrPassed()
 }
 
@@ -1340,9 +1326,9 @@ onBeforeUnmount(() => {
   --muted: #54685c;
   --line: #e2e9e0;
   --line-soft: #eef3ec;
-  --hp-heading: "Didot", "Playfair Display", Georgia, "Songti SC", serif;
+  --hp-heading: "Didot", "Bodoni Moda", "Playfair Display", Georgia, "Songti SC", serif;
   --hp-body: "Inter", "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --hp-ui: "Inter Tight App", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --hp-ui: "Inter Tight", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
   --hp-cursive: "Caveat", "Snell Roundhand", cursive;
   --max: 1200px;
   --ease: cubic-bezier(.22, .7, .2, 1);
@@ -1357,27 +1343,28 @@ onBeforeUnmount(() => {
   -webkit-font-smoothing: antialiased;
 }
 
-.home-page h1,
-.home-page h2,
-.home-page h3,
-.home-page h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--hp-heading);
   font-weight: 700;
   letter-spacing: -.018em;
   color: var(--ink);
 }
 
-.home-page a {
+a {
+  font-family: inherit;
   color: inherit;
   text-decoration: none;
 }
 
-.home-page img {
+img {
   display: block;
   max-width: 100%;
 }
 
-.home-page button {
+button {
   font: inherit;
   color: inherit;
   background: none;
@@ -1385,7 +1372,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.home-page ul {
+ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2479,7 +2466,6 @@ h2.sec-title--wide {
 .wish-quote {
   font-family: var(--hp-cursive);
   font-size: 1.9rem;
-  font-weight: 500;
   line-height: 1.26;
   color: var(--forest-ink);
 }
@@ -3067,8 +3053,7 @@ h2.sec-title--wide {
 }
 
 .home-foot a:focus-visible,
-.news-form button:focus-visible,
-.home-page .chat-fab:focus-visible {
+.news-form button:focus-visible {
   outline: 2px solid var(--lime);
   outline-offset: 2px;
 }
@@ -3096,45 +3081,6 @@ h2.sec-title--wide {
   height: 100%;
   object-fit: contain;
   display: block;
-}
-
-/* floating chat */
-.home-page .chat-fab {
-  position: fixed;
-  right: 26px;
-  bottom: 26px;
-  z-index: 900;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  background: var(--forest);
-  color: #fff;
-  border-radius: 999px;
-  padding: 13px 20px;
-  font-family: var(--hp-ui);
-  font-size: 13px;
-  font-weight: 600;
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-  transition: opacity .3s, transform .3s var(--ease), background .2s;
-}
-
-.home-page .chat-fab.show {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-.home-page .chat-fab:hover {
-  background: var(--forest-deep);
-  color: #fff;
-}
-
-.home-page .chat-fab svg {
-  width: 17px;
-  height: 17px;
-  color: var(--lime);
 }
 
 /* ================= reveal ================= */
@@ -3191,7 +3137,7 @@ h2.sec-title--wide {
 
 @media (max-width: 900px) {
   .services {
-    padding: 84px 0;
+    padding: 84px 0 96px;
   }
 
   .jx-head {
@@ -3334,16 +3280,6 @@ h2.sec-title--wide {
 @media (max-width: 680px) {
   .home-page {
     --navh: 64px;
-  }
-
-  .home-page .chat-fab {
-    right: 14px;
-    bottom: 14px;
-    padding: 12px;
-  }
-
-  .home-page .chat-fab span {
-    display: none;
   }
 
   .hero {
