@@ -74,7 +74,7 @@ onMounted(async () => {
     const member = await auth.loadMember()
     const redirect = safeRedirect(route.query.redirect)
     if (member && !member.passportCountryCode) {
-      await navigateTo('/profile?complete=passport')
+      await navigateTo({ path: '/profile', query: { complete: 'passport', redirect } })
     } else {
       await navigateTo(redirect)
     }

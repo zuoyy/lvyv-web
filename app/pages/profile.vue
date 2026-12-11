@@ -35,6 +35,7 @@
           </div>
 
           <div class="profile-card">
+            <ProfileMyWishesPanel v-if="activeTab === 'my-wishes'" />
             <MemberBadgeStrip v-if="activeTab === 'personal-info'" />
             <PersonalInfo
               v-if="activeTab === 'personal-info'"
@@ -61,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import MemberBadgeStrip from '~/components/profile/MemberBadgeStrip.vue'
 import ProfileSidebar from '~/components/profile/ProfileSidebar.vue'
 import PersonalInfo from '~/components/profile/PersonalInfo.vue'
 import AccountSecurity from '~/components/profile/AccountSecurity.vue'
@@ -69,7 +71,7 @@ import { assetKeyToPublicUrl } from '~/utils/avatars'
 
 useNoIndex()
 
-type ProfileSection = 'personal-info' | 'account-security' | 'settings'
+type ProfileSection = 'personal-info' | 'account-security' | 'settings' | 'my-wishes'
 
 interface ProfileDraft {
   nickname: string
@@ -88,8 +90,8 @@ const auth = useMemberAuth()
 const route = useRoute()
 const router = useRouter()
 const validSections: ProfileSection[] = ['personal-info', 'account-security', 'settings']
-const requestedSection = typeof route.query.section === 'string' ? route.query.section : ''
-const activeTab = ref<ProfileSection>(validSections.includes(requestedSection as ProfileSection)
+const requestedSection = typeof route.query.tab === 'string' ? route.query.tab : typeof route.query.section === 'string' ? route.query.section : ''
+const activeTab = ref<ProfileSection>([...validSections, 'my-wishes'].includes(requestedSection as ProfileSection)
   ? requestedSection as ProfileSection
   : 'personal-info')
 const avatar = ref('')
@@ -117,21 +119,29 @@ const activeSectionLabel = computed(() => ({
   'personal-info': 'Personal information',
   'account-security': 'Account security',
   settings: 'Settings',
+  'my-wishes': 'My Wishes',
 })[activeTab.value])
 
 const handleSidebarTab = (tab: string) => {
-  if (validSections.includes(tab as ProfileSection)) {
+  if ([...validSections, 'my-wishes'].includes(tab as ProfileSection)) {
     activeTab.value = tab as ProfileSection
   }
 }
 
 watch(activeTab, (section) => {
-  router.replace({ query: { ...route.query, section, complete: undefined } })
+  router.replace({ query: { ...route.query, section: section === 'my-wishes' ? undefined : section, tab: section === 'my-wishes' ? section : undefined, complete: undefined } })
+})
+
+watch(() => [route.query.tab, route.query.section], ([tab, section]) => {
+  const requested = typeof tab === 'string' ? tab : typeof section === 'string' ? section : 'personal-info'
+  if ([...validSections, 'my-wishes'].includes(requested as ProfileSection) && activeTab.value !== requested) {
+    activeTab.value = requested as ProfileSection
+  }
 })
 
 onMounted(async () => {
   if (!auth.token.value) {
-    await navigateTo('/login/?redirect=/profile')
+    await navigateTo(`/login/?redirect=${encodeURIComponent(route.fullPath)}`)
     return
   }
 
@@ -152,7 +162,7 @@ onMounted(async () => {
     avatarUrl.value = member.avatarUrl || ''
     needsPassportCompletion.value = !form.passportCountryCode && route.query.complete === 'passport'
   } catch {
-    if (!auth.token.value) await navigateTo('/login/?redirect=/profile')
+    if (!auth.token.value) await navigateTo(`/login/?redirect=${encodeURIComponent(route.fullPath)}`)
     return
   } finally {
     loading.value = false
@@ -185,6 +195,9 @@ const saveProfile = async (draft: ProfileDraft) => {
   avatar.value = draft.avatarObjectKey
   avatarUrl.value = assetKeyToPublicUrl(draft.avatarObjectKey)
   needsPassportCompletion.value = false
+  if (typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') && !route.query.redirect.startsWith('//')) {
+    await navigateTo(route.query.redirect, { replace: true })
+  }
 }
 </script>
 

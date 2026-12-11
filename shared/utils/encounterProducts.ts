@@ -49,9 +49,9 @@ export const encounterProductPath = (product: EncounterProduct) => '/product/' +
 
 export function encounterCardPath(card: { slug?: string; productCode?: string }) {
   const product = encounterProducts.find(item => item.slug === card.slug || item.code === card.productCode)
-  if (product) return product.ready ? encounterProductPath(product) : '/wish/create'
+  if (product) return product.ready ? encounterProductPath(product) : '/wish'
   if (card.productCode === 'CHINA-SIM') return '/product/china-sim'
-  return '/wish/create'
+  return '/wish'
 }
 
 export function encounterSitemapPaths(products: readonly { landingPath: string }[]) {

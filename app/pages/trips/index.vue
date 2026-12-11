@@ -29,7 +29,7 @@
       <div class="empty-symbol"><font-awesome-icon :icon="['fas', 'route']" /></div>
       <strong>{{ trips.length ? 'No trips match this filter' : 'No itineraries yet' }}</strong>
       <span>{{ trips.length ? 'Choose another view to see your trips.' : 'When a travel designer delivers your first itinerary, it will appear here.' }}</span>
-      <NuxtLink v-if="!trips.length" to="/wish/my">View my wishes</NuxtLink>
+      <NuxtLink v-if="!trips.length" to="/profile?tab=my-wishes">View my wishes</NuxtLink>
     </div>
 
     <div v-else class="trip-list">

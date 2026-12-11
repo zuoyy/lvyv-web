@@ -37,8 +37,8 @@ test('Signature catalog price status covers loading, available, unavailable, ref
   assert.deepEqual(citiesPriceView('error'), { value: 'Price unavailable', available: false })
   assert.equal(citiesCatalogResultState(false, true), 'success')
   assert.deepEqual(citiesPriceView('success'), { value: 'Currently unavailable', available: false })
-  assert.equal(signatureLandingPath(signatureRoutes[1]), '/wish/create')
-  assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, lowestPrice: undefined }), '/wish/create')
+  assert.equal(signatureLandingPath(signatureRoutes[1]), '/wish')
+  assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, lowestPrice: undefined }), '/wish')
   assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath: '', lowestPrice: 532 }), '/product/beijing-china-ritual')
   for (const landingPath of ['https://evil.com', '//evil.com', 'javascript:alert(1)']) {
     assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath }), '/product/beijing-china-ritual')

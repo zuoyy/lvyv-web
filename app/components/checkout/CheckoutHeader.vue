@@ -122,9 +122,7 @@ const accountMenu = ref<HTMLElement | null>(null)
 const avatarFailed = ref(false)
 const mobileMenuOpen = ref(false)
 
-const startWishPath = computed(() => memberToken.value
-  ? '/wish/create'
-  : `/login/?redirect=${encodeURIComponent('/wish/create')}`)
+const startWishPath = computed(() => '/wish')
 
 const tokenDisplayName = computed(() => {
   if (!memberToken.value) return ''

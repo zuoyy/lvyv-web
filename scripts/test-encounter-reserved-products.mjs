@@ -24,7 +24,7 @@ test('Travel services map to reserved landing pages and preserve quoted encounte
     assert.equal(product.city, 'Nationwide')
     assert.equal(product.image, expected.image)
     assert.equal(encounterProductPath(product), `/product/${expected.slug}`)
-    assert.equal(encounterCardPath({ productCode: expected.code, slug: expected.slug }), '/wish/create')
+    assert.equal(encounterCardPath({ productCode: expected.code, slug: expected.slug }), '/wish')
     assert.equal(encounterCardAction(encounterPriceView(true, 'success')), 'Book this one')
     assert.deepEqual(encounterPriceView(true, 'success'), { value: 'Quoted', showUnit: true })
   }

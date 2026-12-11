@@ -1,14 +1,10 @@
 <template>
-  <div class="app-layout" :class="{ 'app-layout--wish': isWishExperience, 'app-layout--encounters': isEncountersExperience, 'app-layout--home-with-announcement': isHomePage && !!homePromotions.announcement.value && !homePromotions.announcementDismissed.value }">
+  <div class="app-layout" :class="{ 'app-layout--encounters': isEncountersExperience, 'app-layout--home-with-announcement': isHomePage && !!homePromotions.announcement.value && !homePromotions.announcementDismissed.value }">
     <HomeAnnouncementBar v-if="isHomePage" :announcement="homePromotions.announcement.value" />
     <!-- Header / Navigation -->
     <header class="navbar" :class="{ 'scrolled': isScrolled }">
       <div class="nav-container">
         <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/')" class="brand">
-          <span class="brand-logo wish-brand-logo" aria-label="Lvyv Logo">
-            <img src="/images/wish/logo-main.svg" alt="" loading="eager" decoding="sync">
-            <img src="/images/wish/logo-accent.svg" alt="" loading="eager" decoding="sync">
-          </span>
           <img src="/images/common/logo-header.svg" alt="Lvyv Logo" class="brand-logo brand-logo--default">
         </NuxtLink>
 
@@ -247,18 +243,15 @@ const sitePath = (path) => !import.meta.dev && isActivityPage.value ? MAIN_SITE_
 // 阅读文档时不预取导航和页脚指向的整站资源，避免与正文首屏竞争带宽。
 const isFaqPage = computed(() => /^\/(?:en\/|zh\/)?faq(?:\/|$)/.test(currentPath.value))
 const homePromotions = useHomePromotions()
-const isWishExperience = computed(() => currentPath.value === '/wish' || currentPath.value === '/wish/my')
 const reservedEncounterSlugs = new Set(encounterProducts.filter(product => product.kind === 'service').map(product => product.slug))
 const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value) || reservedEncounterSlugs.has(currentPath.value.slice('/product/'.length)))
 const isCitySignatureRoute = computed(() => /^\/product\/(?:xian-ancient-pharmacy|beijing-china-ritual|xian-wrist-pharmacy-day|xian-silk-road-fix|beijing-wrist-tcm-day|beijing-new-face-same-day)$/.test(currentPath.value))
-const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || isActivityPage.value || isWishExperience.value || currentPath.value === '/wish/create')
+const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || currentPath.value === '/wish' || isActivityPage.value)
 const activeSection = ref('hero')
 // Keep the first client render identical to SSR; sync scroll state after mount.
 const isScrolled = ref(false)
 const { token: memberToken, member, loadMember, clearSession, logout: logoutMember } = useMemberAuth()
-const startWishPath = computed(() => sitePath(memberToken.value
-  ? '/wish/create'
-  : `/login/?redirect=${encodeURIComponent('/wish/create')}`))
+const startWishPath = computed(() => sitePath('/wish'))
 const accountOpen = ref(false)
 const accountMenu = ref(null)
 const avatarFailed = ref(false)
@@ -446,81 +439,6 @@ onBeforeUnmount(() => {
   border-color: #105446;
 }
 
-.app-layout--wish .nav-china-sim {
-  border-color: rgba(255, 255, 255, 0.45);
-  color: #fff;
-}
-
-.app-layout--wish .nav-china-sim:hover,
-.app-layout--wish .nav-china-sim:focus-visible {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #fff;
-}
-
-.app-layout--wish .navbar,
-.app-layout--wish .navbar.scrolled {
-  background: transparent !important;
-  border-bottom: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.wish-brand-logo {
-  position: relative;
-  display: none;
-  width: 120px;
-  height: 41px;
-  flex: 0 0 120px;
-  line-height: 0;
-}
-
-.app-layout--wish .wish-brand-logo {
-  display: block;
-}
-
-.app-layout--wish .brand-logo--default {
-  display: none;
-}
-
-.wish-brand-logo img {
-  position: absolute;
-  display: block;
-  max-width: none;
-}
-
-.wish-brand-logo img:first-child {
-  inset: 0 auto auto 0;
-  width: 94.747px;
-  height: 40.996px;
-}
-
-.wish-brand-logo img:last-child {
-  top: 11.25px;
-  left: 96.65px;
-  width: 23.357px;
-  height: 10.83px;
-}
-
-.app-layout--wish .nav-links > a,
-.app-layout--wish .nav-login,
-.app-layout--wish .member-trigger {
-  color: #fff;
-}
-
-.app-layout--wish .nav-links > a:hover,
-.app-layout--wish .nav-links > a.active {
-  color: #fff;
-}
-
-.app-layout--wish .nav-login-icon {
-  display: none;
-}
-
-.app-layout--wish .mobile-nav-toggle .hamburger-line {
-  background-color: #fff;
-}
-
 @media (min-width: 901px) and (max-width: 1199px) {
   .nav-container {
     width: calc(100% - 40px);
@@ -549,24 +467,6 @@ onBeforeUnmount(() => {
 
   .app-layout--home-with-announcement .navbar.scrolled {
     top: 0;
-  }
-
-  .wish-brand-logo {
-    width: 106px;
-    height: 37px;
-    flex-basis: 106px;
-  }
-
-  .wish-brand-logo img:first-child {
-    width: 83.7px;
-    height: 36.24px;
-  }
-
-  .wish-brand-logo img:last-child {
-    top: 9.94px;
-    left: 85.38px;
-    width: 20.63px;
-    height: 9.56px;
   }
 
   .nav-china-sim__hot {

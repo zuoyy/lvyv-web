@@ -9,7 +9,7 @@
           <p class="enc-hero-lede">Folded into days you were going to spend in China anyway. Three kinds of service, twenty-two of them, each booked on its own.</p>
           <div class="enc-hero-cta">
             <a class="btn btn-lime" href="#list" @click.prevent="scrollToList">Browse all 22<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></a>
-            <NuxtLink class="btn btn-ghost" to="/wish/create">Start with a wish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></NuxtLink>
+            <NuxtLink class="btn btn-ghost" to="/wish">Start with a wish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></NuxtLink>
           </div>
         </div>
         <figure class="enc-hero-shot">
@@ -84,7 +84,7 @@
           <h2>Not sure which one?<br>Tell us the trip.</h2>
         </div>
         <p>One message is enough. A real person picks the right few and fits them into the days you already have.</p>
-        <NuxtLink class="btn btn-forest" to="/wish/create">Start with a wish <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
+        <NuxtLink class="btn btn-forest" to="/wish">Start with a wish <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
       </div>
     </section>
   </main>

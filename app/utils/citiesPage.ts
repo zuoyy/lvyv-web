@@ -104,7 +104,7 @@ export function citiesPriceView(status: CitiesCatalogStatus, product?: TourProdu
 
 export function signatureLandingPath(route: SignatureRoute, product?: TourProduct): string {
   const view = citiesPriceView('success', product)
-  if (!view.available) return '/wish/create'
+  if (!view.available) return '/wish'
   const landingPath = product?.landingPath
   const safeLandingPath = typeof landingPath === 'string'
     && /^\/(?!\/)/.test(landingPath)

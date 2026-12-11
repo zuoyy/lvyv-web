@@ -26,11 +26,11 @@
             <span>Profile</span>
           </button>
         </li>
-        <li :class="{ active: activeTab === 'wishes' }">
-          <NuxtLink to="/wish/my" class="nav-link" @click="emit('close')">
+        <li :class="{ active: activeTab === 'my-wishes' }">
+          <button class="nav-link" type="button" @click="handleTabChange('my-wishes')">
             <span class="nav-icon icon-wishes" aria-hidden="true" />
             <span>My Wishes</span>
-          </NuxtLink>
+          </button>
         </li>
         <li :class="{ active: activeTab === 'orders' }">
           <NuxtLink to="/orders" class="nav-link" @click="emit('close')">

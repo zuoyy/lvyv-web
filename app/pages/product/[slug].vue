@@ -14,7 +14,7 @@
           <span v-for="highlight in product.highlights" :key="highlight">{{ highlight }}</span>
         </div>
         <div class="coming-soon-actions">
-          <NuxtLink class="coming-soon-primary" to="/wish/create">Write your wish</NuxtLink>
+          <NuxtLink class="coming-soon-primary" to="/wish">Write your wish</NuxtLink>
           <NuxtLink class="coming-soon-secondary" to="/encounters">Back to Encounters</NuxtLink>
         </div>
       </div>

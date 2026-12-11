@@ -75,7 +75,7 @@
           Routes could not be loaded. <button type="button" @click="refreshActivities">Try again</button>
         </div>
         <div v-else-if="!activities.length" class="ct-state" role="status">
-          No English itineraries are available yet. <NuxtLink to="/wish/create">Write your wish</NuxtLink>
+          No English itineraries are available yet. <NuxtLink to="/wish">Write your wish</NuxtLink>
         </div>
         <div v-else class="ct-grid">
           <article v-for="activity in activities" :key="activity.code" class="rt-card">
@@ -96,7 +96,7 @@
     <section class="closing">
       <div class="cities-container closing-in">
         <div><h3>Not sure which one is yours?</h3><p>One sentence is enough: where, what needs fixing, how many days. A real person reads it and writes back.</p></div>
-        <NuxtLink class="btn" to="/wish/create">Write your wish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M12.5 6.5L18 12l-5.5 5.5"/></svg></NuxtLink>
+        <NuxtLink class="btn" to="/wish">Write your wish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M12.5 6.5L18 12l-5.5 5.5"/></svg></NuxtLink>
       </div>
     </section>
   </main>

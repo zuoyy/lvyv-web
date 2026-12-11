@@ -208,7 +208,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.doesNotMatch(body, /blocked-handler|blocked-script|javascript:/)
       assert.match(html, /<header[^>]*class="navbar/)
       assert.doesNotMatch(html, /href="(?:https:\/\/www\.lvyv\.com)?\/health(?:\/|")/)
-      for (const path of ['/#hero', '/wish', '/encounters', '/about', '/en/faq/', '/login/', '/login/?redirect=%2Fwish%2Fcreate']) {
+      for (const path of ['/#hero', '/wish', '/encounters', '/about', '/en/faq/', '/login/']) {
         assert.ok(html.includes(`href="https://www.lvyv.com${path}"`), `Main-site navigation: ${path}`)
       }
       assert.match(html, /aria-label="Toggle Navigation"/)
@@ -300,7 +300,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.equal([...main.matchAll(/<article\b[^>]*class="enc-card"/g)].length, 6)
       assert.match(main, /enc-tabs/)
       assert.match(main, /Fixed prices/)
-      assert.match(main, /href="\/wish\/create"/)
+      assert.match(main, /href="\/wish"/)
       assert.doesNotMatch(main, /\$17 — \$\d+ per experience|href="#viral"|Loading featured routes|Featured Routes/)
 
       const payloadPath = html.match(/data-src="(\/encounters\/_payload\.json[^\"]*)"/)?.[1]
@@ -339,7 +339,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
           assert.match(html, /Coming soon/)
           assert.match(html, /Landing page in development/)
           assert.match(html, /currently arranged by custom quote/)
-          assert.match(html, /href="\/wish\/create"[^>]*>Write your wish/)
+          assert.match(html, /href="\/wish"[^>]*>Write your wish/)
           assert.match(html, /href="\/encounters"[^>]*>Back to Encounters/)
           assert.match(html, /name="robots" content="noindex, nofollow"/)
           assert.doesNotMatch(html, /Continue to checkout|This encounter is currently unavailable/)
