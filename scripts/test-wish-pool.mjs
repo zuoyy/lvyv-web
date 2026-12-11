@@ -9,10 +9,15 @@ for (const kind of ['city', 'date', 'pax', 'budget']) {
 }
 assert.match(page, /onDialogClose\s*=\s*\(\)\s*=>\s*\{\s*if\s*\(!dialog\.value\?\.open\)\s*clearModalDraft\(\)/)
 assert.match(page, /I know my dates/)
+assert.match(page, /name="wish-date-mode"/)
 assert.match(page, /v-model="modalDraft\.startDate"/)
 assert.match(page, /v-model="modalDraft\.endDate"/)
 assert.match(page, /v-model="modalDraft\.preferredMonth"/)
 assert.match(page, /v-model="modalDraft\.durationCode"/)
+assert.match(page, /<use href="#arrow" \/>/)
+assert.match(page, /\.close\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;[^}]*flex-shrink:\s*0;/)
+assert.match(page, /button:focus:not\(:focus-visible\)[^{]*\{[^}]*outline:\s*none;/)
+assert.doesNotMatch(page, /#eaf6d0|budget-option:has\(input:checked\)/)
 const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText
 const exports = {}
 new Function('exports', code)(exports)
