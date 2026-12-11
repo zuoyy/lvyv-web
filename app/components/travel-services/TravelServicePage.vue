@@ -21,8 +21,8 @@ const page = await pageLoaders[props.slug]()
 const pageRoot = ref<HTMLElement | null>(null)
 let cleanup: (() => void) | undefined
 const layoutCalibration = `
-.travel-service-page .hero-eyebrow{display:table}
-.travel-service-page .tl-time{display:block;width:max-content}
+.travel-service-page.travel-service-page .travel-service-detail .hero-eyebrow{display:table}
+.travel-service-page.travel-service-page .travel-service-detail .tl-time{display:block;width:max-content}
 .travel-service-page .tl-phase{vertical-align:top}
 .travel-service-page .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:1100}
 .travel-service-page .req-modal-copy-act{display:none;margin-top:18px}

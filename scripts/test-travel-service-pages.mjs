@@ -51,8 +51,8 @@ test('prototype shell is removed and shared page handles site footer and request
   assert.match(component, /overflowLocked/)
   assert.match(component, /window\.clearTimeout\(focusTimer\)/)
   assert.match(component, /position:fixed;left:0;right:0;bottom:0/)
-  assert.match(component, /\.travel-service-page \.hero-eyebrow\{display:table\}/)
-  assert.match(component, /\.travel-service-page \.tl-time\{display:block;width:max-content\}/)
+  assert.match(component, /\.travel-service-page\.travel-service-page \.travel-service-detail \.hero-eyebrow\{display:table\}/)
+  assert.match(component, /\.travel-service-page\.travel-service-page \.travel-service-detail \.tl-time\{display:block;width:max-content\}/)
   assert.match(component, /\.travel-service-page \.tl-phase\{vertical-align:top\}/)
   for (const slug of slugs) {
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
