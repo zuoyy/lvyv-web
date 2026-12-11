@@ -12,6 +12,7 @@ const reserved = [
   { number: 22, code: 'TRAVEL-24H-SUPPORT', slug: '24-hour-support', image: '/images/encounters/catalog/support.webp' },
 ]
 const nginxConfig = readFileSync(new URL('../web.conf', import.meta.url), 'utf8')
+const defaultLayout = readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8')
 
 test('Travel services map to reserved landing pages and preserve quoted encounter cards', () => {
   for (const expected of reserved) {
@@ -40,6 +41,13 @@ test('Ready encounter card paths switch to the mapped landing page and reserved 
     { landingPath: '/product/beijing-china-ritual' },
   ])
   assert.deepEqual(paths, ['/product/airport-pickup', '/product/private-charter', '/product/local-guide', '/product/24-hour-support', '/product/beijing-china-ritual'])
+})
+
+test('Reserved flights-hotels keeps Encounters navigation active without hiding the default footer', () => {
+  assert.match(defaultLayout, /const servicePaths = new Set\(encounterProducts\.filter\(product => product\.kind === 'service'\)/)
+  assert.match(defaultLayout, /const isEncountersExperience = computed\(\(\) =>[\s\S]*servicePaths\.has\(currentPath\.value\)\)/)
+  assert.match(defaultLayout, /const hidesFooter = computed\(\(\) =>[\s\S]*isLiveServicePath\.value\)/)
+  assert.doesNotMatch(defaultLayout.match(/const hidesFooter = computed\(\(\) =>([\s\S]*?)\n/)?.[1] ?? '', /servicePaths/)
 })
 
 test('Nginx sends launched travel services to indexable SSR and keeps flights-hotels reserved', () => {
