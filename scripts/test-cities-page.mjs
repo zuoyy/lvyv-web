@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  citiesCatalogResultState,
+  citiesCatalogStartState,
+  citiesPriceView,
+  mapClassicActivity,
+  signatureLandingPath,
+  signatureRoutes,
+} from '../app/utils/citiesPage.ts'
+
+test('Signature routes keep the six agreed product mappings and prototype layout', () => {
+  assert.deepEqual(signatureRoutes.map(route => route.code), [
+    'ENC-XA-ANCIENT-PHARMACY',
+    'ENC-BJ-CHINA-RITUAL',
+    'ENC-XA-WRIST-PHARMACY-DAY',
+    'ENC-XA-SILK-ROAD-FIX',
+    'ENC-BJ-WRIST-TCM-DAY',
+    'ENC-BJ-NEW-FACE-SAME-DAY',
+  ])
+  assert.deepEqual(signatureRoutes.map(route => route.layout), ['hero', 'tall', 'mini', 'mini', 'mini', 'mini'])
+  assert.deepEqual(signatureRoutes.map(route => route.titleEmphasis || ''), ['pharmacy', 'ritual', '', 'repair', '', 'same day'])
+})
+
+test('Signature catalog price status covers loading, available, unavailable, refresh retention and recovery', () => {
+  const product = { productCode: 'ENC-BJ-CHINA-RITUAL', lowestPrice: 532, currency: 'USD', landingPath: '/product/beijing-china-ritual' }
+  assert.equal(citiesCatalogStartState(false), 'pending')
+  assert.equal(citiesPriceView('pending').value, 'Checking price…')
+  assert.deepEqual(citiesPriceView('success', product), { value: 'From $532', available: true })
+  assert.deepEqual(citiesPriceView('success', { ...product, lowestPrice: 532.25 }), { value: 'From $532.25', available: true })
+  assert.equal(signatureLandingPath(signatureRoutes[1], product), product.landingPath)
+  assert.equal(citiesCatalogStartState(true), 'success')
+  assert.equal(citiesCatalogResultState(true, false), 'success')
+  assert.deepEqual(citiesPriceView('success', product), { value: 'From $532', available: true })
+  assert.equal(citiesCatalogResultState(false, false), 'error')
+  assert.deepEqual(citiesPriceView('error'), { value: 'Price unavailable', available: false })
+  assert.equal(citiesCatalogResultState(false, true), 'success')
+  assert.deepEqual(citiesPriceView('success'), { value: 'Currently unavailable', available: false })
+  assert.equal(signatureLandingPath(signatureRoutes[1]), '/wish/create')
+  assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, lowestPrice: undefined }), '/wish/create')
+  assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath: '', lowestPrice: 532 }), '/product/beijing-china-ritual')
+})
+
+test('Classic activity mapping uses localized fields, hides empty metadata and rejects known non-English records', () => {
+  assert.deepEqual(mapClassicActivity({
+    activityCode: 'activity_1', language: 'en-US', city: 'Xi’an', title: 'Old City Walk', shareTitle: 'Fallback title',
+    shareImageUrl: 'https://cdn.example.com/share.webp', archiveImageUrl: 'https://cdn.example.com/archive.webp',
+    durationDescription: '  3 days  ', priceDescription: 'From $800 / person',
+  }), {
+    code: 'activity_1', image: 'https://cdn.example.com/share.webp', days: '3 days', city: 'Xi’an',
+    title: 'Old City Walk', price: 'From $800 / person', href: '/activity/activity_1',
+  })
+  assert.deepEqual(mapClassicActivity({
+    activityCode: 'activity_2', language: 'English', shareTitle: 'English title', archiveImageUrl: 'archive.webp',
+  }), {
+    code: 'activity_2', image: 'archive.webp', days: '', city: '', title: 'English title', price: '', href: '/activity/activity_2',
+  })
+  assert.equal(mapClassicActivity({ activityCode: 'activity_3', language: 'zh-CN', title: '中文' }), null)
+  assert.equal(mapClassicActivity({ activityCode: 'activity_3', title: '中文行程' }), null)
+  assert.equal(mapClassicActivity({ activityCode: 'activity_3', title: 'English title' })?.title, 'English title')
+  assert.equal(mapClassicActivity({ activityCode: 'activity/4', title: 'Name' })?.href, '/activity/activity%2F4')
+})
