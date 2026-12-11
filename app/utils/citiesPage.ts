@@ -104,7 +104,22 @@ export function citiesPriceView(status: CitiesCatalogStatus, product?: TourProdu
 
 export function signatureLandingPath(route: SignatureRoute, product?: TourProduct): string {
   const view = citiesPriceView('success', product)
-  return view.available && product?.landingPath ? product.landingPath : view.available ? `/product/${route.slug}` : '/wish/create'
+  if (!view.available) return '/wish/create'
+  const landingPath = product?.landingPath
+  const safeLandingPath = typeof landingPath === 'string'
+    && /^\/(?!\/)/.test(landingPath)
+    && !/^[a-z][a-z\d+.-]*:/i.test(landingPath)
+    && !/[\\\u0000-\u001f\u007f]/.test(landingPath)
+  return safeLandingPath ? landingPath : `/product/${route.slug}`
+}
+
+export function signatureCardDetails(route: SignatureRoute, status: CitiesCatalogStatus, product?: TourProduct) {
+  const price = citiesPriceView(status, product)
+  return {
+    ...price,
+    priceNote: price.available ? route.priceNote : '',
+    action: price.available ? 'View details' : 'Write your wish',
+  }
 }
 
 export function mapClassicActivity(activity: CitiesActivity) {

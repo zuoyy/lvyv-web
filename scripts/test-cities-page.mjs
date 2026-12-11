@@ -5,6 +5,7 @@ import {
   citiesCatalogStartState,
   citiesPriceView,
   mapClassicActivity,
+  signatureCardDetails,
   signatureLandingPath,
   signatureRoutes,
 } from '../app/utils/citiesPage.ts'
@@ -39,6 +40,23 @@ test('Signature catalog price status covers loading, available, unavailable, ref
   assert.equal(signatureLandingPath(signatureRoutes[1]), '/wish/create')
   assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, lowestPrice: undefined }), '/wish/create')
   assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath: '', lowestPrice: 532 }), '/product/beijing-china-ritual')
+  for (const landingPath of ['https://evil.com', '//evil.com', 'javascript:alert(1)']) {
+    assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath }), '/product/beijing-china-ritual')
+  }
+  assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath: '/product/safe\npath' }), '/product/beijing-china-ritual')
+  assert.equal(signatureLandingPath(signatureRoutes[1], { ...product, landingPath: '/custom/route?from=cities#details' }), '/custom/route?from=cities#details')
+  assert.deepEqual(signatureCardDetails(signatureRoutes[1], 'success'), {
+    value: 'Currently unavailable', available: false, priceNote: '', action: 'Write your wish',
+  })
+  assert.deepEqual(signatureCardDetails(signatureRoutes[1], 'pending'), {
+    value: 'Checking price…', available: false, priceNote: '', action: 'Write your wish',
+  })
+  assert.deepEqual(signatureCardDetails(signatureRoutes[1], 'error'), {
+    value: 'Price unavailable', available: false, priceNote: '', action: 'Write your wish',
+  })
+  assert.deepEqual(signatureCardDetails(signatureRoutes[1], 'success', product), {
+    value: 'From $532', available: true, priceNote: 'per person · two nights included', action: 'View details',
+  })
 })
 
 test('Classic activity mapping uses localized fields, hides empty metadata and rejects known non-English records', () => {

@@ -1,5 +1,5 @@
 <template>
-  <main ref="pageRoot" class="cities-page" :style="{ '--navh': `${navHeight}px` }">
+  <main class="cities-page" :style="{ '--navh': `${navHeight}px` }">
     <section id="top" class="cities-hero">
       <div class="cities-hero-media"><img src="/images/cities/cities-hero.webp" alt="Shanghai’s Lujiazui skyline and the Oriental Pearl Tower at dusk, seen across the Huangpu River"></div>
       <div class="cities-container ch-in">
@@ -55,8 +55,8 @@
               <p class="sg-quote">{{ route.quote }}</p>
               <div v-if="route.chips?.length" class="sg-chips"><span v-for="chip in route.chips" :key="chip">{{ chip }}</span></div>
               <div class="sg-foot">
-                <span class="sg-price"><b>{{ signaturePrice(route).value }}</b><i>{{ route.priceNote }}</i></span>
-                <span class="sg-go">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                <span class="sg-price"><b>{{ signatureCard(route).value }}</b><i v-if="signatureCard(route).priceNote">{{ signatureCard(route).priceNote }}</i></span>
+                <span class="sg-go">{{ signatureCard(route).action }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
               </div>
             </div>
           </NuxtLink>
@@ -105,12 +105,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { TourProduct, CitiesActivity } from '~/utils/citiesPage'
-import { citiesCatalogResultState, citiesCatalogStartState, citiesPriceView, mapClassicActivity, signatureLandingPath, signatureRoutes } from '~/utils/citiesPage'
+import { citiesCatalogResultState, citiesCatalogStartState, mapClassicActivity, signatureCardDetails, signatureLandingPath, signatureRoutes } from '~/utils/citiesPage'
 import { activityLink } from '~~/shared/utils/luxurySite'
 
 interface ApiResult<T> { code: number; data: T; msg?: string }
 interface ActivityPage { list: CitiesActivity[]; total: number }
-const pageRoot = ref<HTMLElement | null>(null)
 const activeSection = ref<'signature' | 'classic'>('signature')
 const navHeight = ref(78)
 const config = useRuntimeConfig()
@@ -137,18 +136,27 @@ async function fetchCatalog() {
 }
 
 async function fetchActivities() {
-  const response = await $fetch<ApiResult<ActivityPage>>('/luxury/activity/published?language=en-US&featured=false&page=1&size=50', {
-    baseURL: apiBase.value,
-    timeout: 10_000,
-    retry: 0,
-  })
-  if (response.code !== 0 && response.code !== 200) throw new Error(response.msg || 'Unable to load routes')
-  const list = response.data?.list || []
-  const mappedActivities = list.map(mapClassicActivity).filter((item): item is NonNullable<ReturnType<typeof mapClassicActivity>> => Boolean(item))
+  const pageSize = 50
+  const maxPages = 5
+  const allActivities: CitiesActivity[] = []
+  let total = 0
+  for (let page = 1; page <= maxPages; page++) {
+    const response = await $fetch<ApiResult<ActivityPage>>(`/luxury/activity/published?language=en-US&featured=false&page=${page}&size=${pageSize}`, {
+      baseURL: apiBase.value,
+      timeout: 10_000,
+      retry: 0,
+    })
+    if (response.code !== 0 && response.code !== 200) throw new Error(response.msg || 'Unable to load routes')
+    const list = response.data?.list || []
+    allActivities.push(...list)
+    total = response.data?.total ?? allActivities.length
+    if (allActivities.length >= total || list.length < pageSize) break
+  }
+  const mappedActivities = allActivities.map(mapClassicActivity).filter((item): item is NonNullable<ReturnType<typeof mapClassicActivity>> => Boolean(item))
   return {
     activities: mappedActivities
       .map(activity => ({ ...activity, href: activityLink(activity.code) })),
-    total: list.every(activity => activity.language) ? response.data?.total ?? mappedActivities.length : mappedActivities.length,
+    total: mappedActivities.length,
   }
 }
 
@@ -185,8 +193,8 @@ function productFor(route: typeof signatureRoutes[number]) {
   return catalog.value.find(product => product.productCode === route.code)
 }
 
-function signaturePrice(route: typeof signatureRoutes[number]) {
-  return citiesPriceView(catalogStatus.value, productFor(route))
+function signatureCard(route: typeof signatureRoutes[number]) {
+  return signatureCardDetails(route, catalogStatus.value, productFor(route))
 }
 
 function signatureHref(route: typeof signatureRoutes[number]) {
@@ -251,22 +259,31 @@ onBeforeUnmount(() => {
   if (scrollFrame) cancelAnimationFrame(scrollFrame)
 })
 
-function syncNav() {
-  const navbar = document.querySelector<HTMLElement>('.navbar')
-  navHeight.value = navbar?.getBoundingClientRect().height || 78
-}
-
 function scrollTo(id: 'signature' | 'classic') {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' })
 }
 
 function useClassicFallback(event: Event) {
   const image = event.currentTarget as HTMLImageElement
-  image.onerror = null
+  if (image.dataset.fallbackApplied === 'true' || new URL(image.src).pathname.endsWith('/images/cities/route-xian.webp')) {
+    image.style.visibility = 'hidden'
+    return
+  }
+  image.dataset.fallbackApplied = 'true'
   image.src = '/images/cities/route-xian.webp'
 }
 
-useHead({ title: 'Cities, two ways in | LVYV', meta: [{ name: 'description', content: 'Two ways into every city: signature routes that fold light medical care into the trip, and classic itineraries.' }] })
+const seoTitle = 'Cities, two ways in | LVYV'
+const seoDescription = 'Two ways into every city: signature routes that fold light medical care into the trip, and classic itineraries.'
+useLvyvSeo({
+  title: seoTitle,
+  description: seoDescription,
+  path: '/cities',
+  image: '/images/cities/cities-hero.webp',
+  imageAlt: 'Shanghai’s Lujiazui skyline and the Oriental Pearl Tower at dusk, seen across the Huangpu River',
+  jsonLd: [webPageJsonLd(seoTitle, seoDescription, '/cities')],
+})
 </script>
 
 <style scoped>
