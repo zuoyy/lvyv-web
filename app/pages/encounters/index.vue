@@ -8,7 +8,7 @@
           <p class="enc-hero-copy">A checkup, an acupuncture hour, a craft learned by hand.</p>
           <p class="enc-hero-lede">Folded into days you were going to spend in China anyway. Three kinds of service, twenty-two of them, each booked on its own.</p>
           <div class="enc-hero-cta">
-            <a class="btn btn-lime" href="#list">Browse all 22<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></a>
+            <a class="btn btn-lime" href="#list" @click.prevent="scrollToList">Browse all 22<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></a>
             <NuxtLink class="btn btn-ghost" to="/wish/create">Start with a wish<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14" /><path d="M12.5 6.5 18 12l-5.5 5.5" /></svg></NuxtLink>
           </div>
         </div>
@@ -182,6 +182,23 @@ const encBar = ref<HTMLElement | null>(null)
 const isBarStuck = ref(false)
 let navResizeObserver: ResizeObserver | undefined
 let syncFrame = 0
+let pendingAnchorCorrection = false
+
+function cancelEncounterAnchorCorrection() {
+  pendingAnchorCorrection = false
+}
+
+function scrollToList() {
+  const list = document.querySelector<HTMLElement>('#list')
+  const navbar = document.querySelector<HTMLElement>('.navbar')
+  if (!list || !navbar) return
+  const targetTop = list.getBoundingClientRect().top + window.scrollY - encounterNavTargetHeight(navbar)
+  window.scrollTo({ top: targetTop, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
+function encounterNavTargetHeight(navbar: HTMLElement) {
+  return window.matchMedia('(max-width: 680px)').matches ? navbar.offsetHeight : Math.min(navbar.offsetHeight, 68)
+}
 
 function syncEncounterNav() {
   if (syncFrame) cancelAnimationFrame(syncFrame)
@@ -198,14 +215,20 @@ function syncEncounterNav() {
 }
 
 function finishEncounterAnchor() {
+  if (!pendingAnchorCorrection) return
+  pendingAnchorCorrection = false
   syncEncounterNav()
-  requestAnimationFrame(() => {
-    const list = document.querySelector<HTMLElement>('#list')
-    const navbar = document.querySelector<HTMLElement>('.navbar')
-    if (location.hash !== '#list' || !list || !navbar) return
-    const offset = list.getBoundingClientRect().top - navbar.getBoundingClientRect().bottom
-    if (Math.abs(offset) > 0.5) window.scrollBy({ top: offset, behavior: 'instant' })
-  })
+  const list = document.querySelector<HTMLElement>('#list')
+  const navbar = document.querySelector<HTMLElement>('.navbar')
+  if (location.hash !== '#list' || !list || !navbar) return
+  const targetTop = list.getBoundingClientRect().top + window.scrollY - encounterNavTargetHeight(navbar)
+  if (Math.abs(window.scrollY - targetTop) > 0.5) window.scrollTo({ top: targetTop, behavior: 'instant' })
+}
+
+function onEncounterHashChange() {
+  if (location.hash !== '#list') return
+  pendingAnchorCorrection = true
+  requestAnimationFrame(finishEncounterAnchor)
 }
 
 const commerce = useCommerce()
@@ -220,12 +243,16 @@ onMounted(() => {
 })
 onMounted(() => {
   syncEncounterNav()
+  pendingAnchorCorrection = location.hash === '#list'
+  const cancelEvents: (keyof WindowEventMap)[] = ['wheel', 'touchstart', 'keydown']
+  cancelEvents.forEach(event => window.addEventListener(event, cancelEncounterAnchorCorrection, { once: true, passive: true }))
+  window.addEventListener('hashchange', onEncounterHashChange)
+  if (pendingAnchorCorrection) requestAnimationFrame(finishEncounterAnchor)
   const navbar = document.querySelector<HTMLElement>('.navbar')
   if (navbar) {
     navResizeObserver = new ResizeObserver(syncEncounterNav)
     navResizeObserver.observe(navbar)
     navbar.addEventListener('transitionrun', syncEncounterNav)
-    navbar.addEventListener('transitionend', finishEncounterAnchor)
   }
   window.addEventListener('scroll', syncEncounterNav, { passive: true })
   window.addEventListener('resize', syncEncounterNav, { passive: true })
@@ -234,7 +261,10 @@ onBeforeUnmount(() => {
   navResizeObserver?.disconnect()
   const navbar = document.querySelector<HTMLElement>('.navbar')
   navbar?.removeEventListener('transitionrun', syncEncounterNav)
-  navbar?.removeEventListener('transitionend', finishEncounterAnchor)
+  window.removeEventListener('hashchange', onEncounterHashChange)
+  window.removeEventListener('wheel', cancelEncounterAnchorCorrection)
+  window.removeEventListener('touchstart', cancelEncounterAnchorCorrection)
+  window.removeEventListener('keydown', cancelEncounterAnchorCorrection)
   window.removeEventListener('scroll', syncEncounterNav)
   window.removeEventListener('resize', syncEncounterNav)
   document.documentElement.style.removeProperty('--enc-nav-h')
@@ -448,5 +478,6 @@ useLvyvSeo({ title, description, path: '/encounters', image: '/images/encounters
 @media(max-width:900px){.encounters-page .enc-hero-inner{grid-template-columns:1fr;gap:0;min-height:0}.encounters-page .enc-hero-in{align-items:center;text-align:center;max-width:none;padding:34px 0}.encounters-page .enc-hero h1{max-width:22ch}.encounters-page .enc-hero-shot{min-height:0;height:clamp(220px,44vw,320px);border-left:0;border-top:1px solid rgba(255,255,255,.12)}.encounters-page .enc-hero-shot img{object-position:center 55%}.encounters-page .enc-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:22px 0}.encounters-page .enc-bar{padding:16px 0 12px}.encounters-page .enc-bar.is-stuck{padding:11px 0 9px}.encounters-page .enc-cities{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;flex-wrap:nowrap;scrollbar-width:none}.encounters-page .enc-cities::-webkit-scrollbar{display:none}.encounters-page .enc-city{flex:0 0 auto}.encounters-page .enc-list-head{margin:28px 0 24px}.encounters-page .enc-note{grid-template-columns:1fr;gap:10px;padding:20px 22px}.encounters-page .enc-deciding{padding:64px 0}.encounters-page .deciding-inner{grid-template-columns:1fr;gap:22px}.encounters-page .deciding-inner>.btn{justify-self:start}}
 @media(max-width:820px){.encounters-page .enc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.encounters-page{--navh:64px}.encounters-page .enc-facts{gap:18px 16px;padding:20px 0!important}.encounters-page .enc-hero-in{padding:26px 0 28px}.encounters-page .enc-hero-shot{height:clamp(200px,52vw,260px)}.encounters-page .enc-hero h1{margin-top:14px}.encounters-page .enc-hero-cta{gap:10px;margin-top:22px}.encounters-page .enc-hero .btn{min-width:0;flex:1 1 auto}.encounters-page .enc-tab{padding:2px 0 10px;font-size:13px}.encounters-page .enc-tabs{gap:22px;padding:0}.encounters-page .enc-list{padding-bottom:78px!important}.encounters-page .enc-bar-title{font-size:1.2rem}.encounters-page .enc-card-body{padding:15px 15px 14px}}
+.encounters-page .enc-bar{top:var(--enc-nav-h,var(--navh))}
 @media(max-width:560px){.encounters-page .enc-grid{grid-template-columns:1fr;gap:18px}.encounters-page .enc-hero-cta{width:100%}.encounters-page .enc-hero .btn{flex:1 1 100%}}
 </style>

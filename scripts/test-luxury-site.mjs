@@ -11,6 +11,13 @@ import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, enc
 
 test('Encounters 目录价格兼容预渲染刷新、失败状态与 China SIM 套餐单位', () => {
   const pageSource = readFileSync(new URL('../app/pages/encounters/index.vue', import.meta.url), 'utf8')
+  assert.match(pageSource, /href="#list" @click\.prevent="scrollToList"/)
+  assert.match(pageSource, /function scrollToList\(\)[\s\S]*?window\.scrollTo\(\{ top: targetTop, behavior:/)
+  assert.match(pageSource, /function finishEncounterAnchor\(\) \{\s*if \(!pendingAnchorCorrection\) return/)
+  assert.match(pageSource, /window\.addEventListener\('hashchange', onEncounterHashChange\)/)
+  assert.match(pageSource, /cancelEvents[\s\S]*?\['wheel', 'touchstart', 'keydown'\]/)
+  assert.doesNotMatch(pageSource, /transitionend[^\n]*finishEncounterAnchor/)
+  assert.doesNotMatch(pageSource, /window\.scrollBy\(/)
   assert.match(pageSource, /onMounted\(\(\) => \{\s*void refreshClientCatalog\(\)\s*\}\)/)
   assert.match(pageSource, /catalog\.value = await commerce\.products\(\)/)
   assert.doesNotMatch(pageSource, /async\s*\(\)\s*=>\s*\{\s*try\s*\{\s*return await commerce\.products\(\)/)
