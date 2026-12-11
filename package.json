@@ -15,6 +15,7 @@
     "typecheck": "nuxt typecheck",
     "test:luxury": "node --test scripts/test-luxury-site.mjs",
     "test:cities": "node --experimental-strip-types --test scripts/test-cities-page.mjs",
+    "test:city-routes": "node --experimental-strip-types --test scripts/test-city-signature-experiences.mjs",
     "postinstall": "nuxt prepare",
     "test:share": "node --test scripts/test-activity-share.mjs"
   },

@@ -15,8 +15,8 @@
         <nav class="nav-links">
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/#hero')" :class="{ active: currentPath === '/' && activeSection === 'hero' }">Home</NuxtLink>
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/wish')" :class="{ active: currentPath.startsWith('/wish') }">Wish</NuxtLink>
-          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') }">Cities</NuxtLink>
-          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/encounters')" :class="{ active: isEncountersExperience }">Encounters</NuxtLink>
+          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') || isCitySignatureRoute }">Cities</NuxtLink>
+          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/encounters')" :class="{ active: isEncountersExperience && !isCitySignatureRoute }">Encounters</NuxtLink>
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/about')" :class="{ active: currentPath === '/about' }">About</NuxtLink>
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/en/faq/')" :class="{ active: currentPath.includes('/faq') }">FAQ</NuxtLink>
         </nav>
@@ -92,8 +92,8 @@
           <nav class="mobile-nav-links">
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/#hero')" class="mobile-nav-item" :class="{ active: currentPath === '/' && activeSection === 'hero' }" @click="handleNavClick('/#hero')">Home</NuxtLink>
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/wish')" class="mobile-nav-item" :class="{ active: currentPath === '/wish' }" @click="handleNavClick('/wish')">Wish</NuxtLink>
-            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" class="mobile-nav-item" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') }" @click="handleNavClick('/cities')">Cities</NuxtLink>
-            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/encounters')" class="mobile-nav-item" :class="{ active: isEncountersExperience }" @click="handleNavClick('/encounters')">Encounters</NuxtLink>
+            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" class="mobile-nav-item" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') || isCitySignatureRoute }" @click="handleNavClick('/cities')">Cities</NuxtLink>
+            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/encounters')" class="mobile-nav-item" :class="{ active: isEncountersExperience && !isCitySignatureRoute }" @click="handleNavClick('/encounters')">Encounters</NuxtLink>
 
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/about')" class="mobile-nav-item" :class="{ active: currentPath === '/about' }" @click="handleNavClick('/about')">About</NuxtLink>
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/en/faq/')" class="mobile-nav-item" :class="{ active: currentPath.includes('/faq') }" @click="handleNavClick('/en/faq/')">FAQ</NuxtLink>
@@ -248,7 +248,8 @@ const isFaqPage = computed(() => /^\/(?:en\/|zh\/)?faq(?:\/|$)/.test(currentPath
 const homePromotions = useHomePromotions()
 const isWishExperience = computed(() => currentPath.value === '/wish' || currentPath.value === '/wish/my')
 const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value))
-const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || currentPath.value === '/encounters' || isActivityPage.value || isWishExperience.value || currentPath.value === '/wish/create')
+const isCitySignatureRoute = computed(() => /^\/product\/(?:xian-ancient-pharmacy|beijing-china-ritual|xian-wrist-pharmacy-day|xian-silk-road-fix|beijing-wrist-tcm-day|beijing-new-face-same-day)$/.test(currentPath.value))
+const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || isActivityPage.value || isWishExperience.value || currentPath.value === '/wish/create')
 const activeSection = ref('hero')
 // Keep the first client render identical to SSR; sync scroll state after mount.
 const isScrolled = ref(false)

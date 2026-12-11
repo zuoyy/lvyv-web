@@ -306,14 +306,10 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
     await t.test('22 个商品直达，只有已上架且有原稿的页面允许预订及索引', async () => {
       const homepage = await (await request('/encounters', 'www.lvyv.com')).text()
       const checkedImages = new Set()
-      const routeSections = {
-        '/product/beijing-china-ritual': ['savings', 'itinerary', 'included'],
-        '/product/beijing-wrist-tcm-day': ['story', 'treatments', 'schedule', 'faq'],
-        '/product/beijing-new-face-same-day': ['story', 'treatments', 'schedule', 'faq'],
-        '/product/xian-ancient-pharmacy': ['why', 'itinerary', 'included'],
-        '/product/xian-wrist-pharmacy-day': ['story', 'treatments', 'schedule', 'faq'],
-        '/product/xian-silk-road-fix': ['story', 'treatments', 'schedule', 'faq'],
-      }
+      const cityRoutes = new Set([
+        '/product/beijing-china-ritual', '/product/beijing-wrist-tcm-day', '/product/beijing-new-face-same-day',
+        '/product/xian-ancient-pharmacy', '/product/xian-wrist-pharmacy-day', '/product/xian-silk-road-fix',
+      ])
       for (const product of encounterProducts) {
         const path = encounterProductPath(product)
         const response = await request(path, 'www.lvyv.com')
@@ -332,14 +328,20 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
           assert.doesNotMatch(html, /Continue to checkout/)
         }
         if (product.kind === 'route') {
-          assert.match(html, /<main\b[^>]*class="route-original"/, path)
-          assert.match(html, /<header\b[^>]*class="navbar"/, path)
-          assert.match(html, /<footer\b[^>]*class="footer"/, path)
-          for (const section of routeSections[path]) assert.ok(html.includes(`id="${section}"`), path)
+          if (cityRoutes.has(path)) {
+            assert.match(html, /<main\b[^>]*class="experience-page"/, path)
+            assert.match(html, /<header\b[^>]*class="navbar"/, path)
+            assert.match(html, /<footer\b[^>]*class="home-foot"/, path)
+            for (const section of ['xp-hero', 'xp-inc', 'xp-days', 'xp-book', 'xp-more']) assert.ok(html.includes(`class="${section}`), path)
+          } else {
+            assert.match(html, /<main\b[^>]*class="route-original"/, path)
+            assert.match(html, /<footer\b[^>]*class="footer"/, path)
+          }
         }
         const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || ''
+        const routeImages = cityRoutes.has(path) ? /(?:src="|url\(['"]?)(\/images\/(?:encounters|cities)\/[^'")\s]+)/g : /(?:src="|url\(['"]?)(\/images\/encounters\/[^'")\s]+)/g
         const photos = [...new Set(
-          Array.from(main.replaceAll('&#39;', "'").replaceAll('&quot;', '"').matchAll(/(?:src="|url\(['"]?)(\/images\/encounters\/[^'")\s]+)/g), match => match[1]),
+          Array.from(main.replaceAll('&#39;', "'").replaceAll('&quot;', '"').matchAll(routeImages), match => match[1]),
         )]
         assert.ok(photos.length > 0, path)
         for (const photo of photos) {
@@ -365,8 +367,8 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         assert.equal(response.status, 200)
         const html = await response.text()
         assert.match(html, /name="robots" content="noindex/)
-        assert.match(html, /Try again/)
-        assert.match(html, /id="itinerary"/)
+        assert.match(html, /Price unavailable/)
+        assert.match(html, /class="xp-days"/)
       } finally {
         catalogOffline = false
       }
