@@ -39,7 +39,7 @@
         <section><h4>Additional Details</h4><template v-if="selected.wishType !== 'HEALTH'"><p><b>Travel pace</b>{{ selected.travelPace || 'Not specified' }}</p><p><b>Who it’s for</b>{{ (selected.travelFit || []).join(', ') || 'Not specified' }}</p><p><b>Activity level</b>{{ selected.activityLevel || 'Not specified' }}</p><p><b>Preferred setting</b>{{ selected.preferredSetting || 'Not specified' }}</p></template><p><b>Services</b>{{ (selected.extraServices || []).join(', ') || 'None selected' }}</p><p><b>Notes</b>{{ selected.specialNotes || 'None' }}</p></section>
         <section><h4>Progress</h4><p><b>Status</b>{{ statusName(selected.status) }}</p><p><b>Team</b>{{ teamForType(selected.wishType) }}</p></section>
         <section v-if="selected.latestOrderNo && !selected.quotations?.length"><h4>Latest quotation</h4><p><b>{{ selected.latestQuotationNo || 'Quotation' }}</b>{{ money(selected.latestQuotationAmount) }}</p><p><b>Status</b>{{ quotationStatus(selected.latestQuotationStatus) }}</p><p v-if="selected.latestQuotationStatus === 'PENDING_PAYMENT' && selected.latestOrderExpireTime"><b>Pay by</b>{{ formatDateTime(selected.latestOrderExpireTime) }}</p><NuxtLink class="quotation-link" :to="`/orders/${encodeURIComponent(selected.latestOrderNo)}`">{{ selected.latestQuotationStatus === 'PENDING_PAYMENT' ? 'View Quotation & Pay →' : 'View Quotation →' }}</NuxtLink></section>
-        <section v-if="selected.quotations?.length"><h4>Quotation history</h4><div v-for="quotation in selected.quotations" :key="quotation.quotationNo" class="quotation-history"><div><strong>{{ quotation.quotationNo }}</strong><span>{{ quotation.name }} · {{ money(quotation.amount, quotation.currency) }}</span><small>{{ quotationStatus(quotation.displayStatus) }}<template v-if="quotation.displayStatus === 'PENDING_PAYMENT' && quotation.expireTime"> · Pay by {{ formatDateTime(quotation.expireTime) }}</template></small></div><NuxtLink v-if="quotation.orderNo" :to="`/orders/${encodeURIComponent(quotation.orderNo)}`">{{ quotation.displayStatus === 'PENDING_PAYMENT' ? 'View & Pay' : 'View' }} →</NuxtLink></div></section>
+        <section v-if="selected.quotations?.length"><h4>Quotation history</h4><div v-for="quotation in selected.quotations" :key="quotation.quotationNo" class="quotation-history"><div><strong>{{ quotation.quotationNo }}</strong><span>{{ quotation.name }} · {{ money(quotation.amount, quotation.currency) }}</span><small>{{ quotationStatus(quotation.displayStatus) }}<template v-if="quotation.displayStatus === 'PENDING_PAYMENT' && (quotation.validUntil || quotation.expireTime)"> · Pay by {{ formatDateTime(quotation.validUntil || quotation.expireTime || '') }}</template></small></div><NuxtLink v-if="quotation.orderNo" :to="`/orders/${encodeURIComponent(quotation.orderNo)}`">{{ quotation.displayStatus === 'PENDING_PAYMENT' ? 'View & Pay' : 'View' }} →</NuxtLink></div></section>
       </div>
       <div class="dialog-actions"><button type="button" @click="detailDialog?.close()">Close</button></div>
     </dialog>
@@ -52,7 +52,7 @@ import { optionLabel, wishDestinationsLabel, wishTimingLabel } from '~/utils/wis
 interface WishRecord {
   id: number | string; wishNo?: string; wishType?: string; description?: string; status: string; statusLabel?: string
   latestQuotationNo?: string; latestQuotationStatus?: string; latestQuotationAmount?: number; latestOrderNo?: string; latestOrderExpireTime?: string
-  quotations?: Array<{ quotationNo: string; name: string; amount: number; currency: string; displayStatus: string; orderNo?: string; expireTime?: string; publishedTime?: string }>
+  quotations?: Array<{ quotationNo: string; name: string; amount: number; currency: string; displayStatus: string; orderNo?: string; validUntil?: string; expireTime?: string; publishedTime?: string }>
   createTime?: string; createdAt?: string; cities?: Array<string | { label?: string; name?: string; code?: string }>; cityItems?: Array<string | { label?: string; name?: string; code?: string }>; cityCodes?: string[]
   otherCity?: string; dateMode?: 'EXACT' | 'FLEXIBLE' | 'UNDECIDED' | null; startDate?: string; endDate?: string; preferredMonth?: string; durationCode?: string; tripDays?: number | string
   paxUnknown?: boolean; paxAdults?: number; paxChildren?: number; budgetLevel?: string; interests?: string[]; careTypes?: string[]
@@ -86,8 +86,8 @@ const fetchWishes = async () => {
     const result = await auth.request<PageData>(`/tour/wishes/page?${query}`, undefined, 'GET')
     wishes.value = (result.list || []).map(normalizeWish)
     total.value = result.total || 0
+    if (submittedWishId.value && !submitted.value) await openRequestedWish(submittedWishId.value)
     const highlighted = wishes.value.find(w => String(w.id) === submittedWishId.value)
-    if (highlighted) await showDetails(highlighted)
     if (highlighted) await nextTick(() => document.querySelector('.highlighted')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
   } catch (e) { loadError.value = e instanceof Error ? e.message : 'Unable to load your wishes.' }
   finally { loading.value = false }
@@ -118,18 +118,23 @@ const showDetails = async (wish: WishRecord) => {
   detailError.value = ''
   detailDialog.value?.showModal()
   try {
-    const result = await auth.request<{ wish?: WishRecord } & WishRecord>(`/tour/wishes/${wish.id}`, undefined, 'GET')
-    const detailResult = result
-    const detail = detailResult?.wish || detailResult
+    const result = await auth.request<{ wish?: WishRecord; quotations?: WishRecord['quotations'] } & Partial<WishRecord>>(`/tour/wishes/${wish.id}`, undefined, 'GET')
+    const detail = result?.wish || result
     if (detail) {
       const listWish = selected.value || wish
       selected.value = normalizeWish({
         ...listWish,
         ...detail,
+        quotations: result?.quotations ?? detail?.quotations ?? listWish.quotations,
       })
     }
   } catch (error) { detailError.value = error instanceof Error ? error.message : 'Unable to load wish details.' }
   finally { detailLoading.value = false }
+}
+const openRequestedWish = async (id: string) => {
+  if (!id || submitted.value) return
+  const wish = wishes.value.find(item => String(item.id) === id)
+  await showDetails(wish || { id, status: 'SUBMITTED' })
 }
 const typeName = (type?: string) => type === 'HEALTH' ? 'Health & Care' : type === 'BOTH' ? 'Travel + Care' : 'Travel'
 const statusNames: Record<string, string> = { SUBMITTED: 'Submitted', QUOTING: 'Preparing Quotation', WAITING_PAYMENT: 'Quotation Ready', PAID: 'Paid', DELIVERED: 'Delivered', CLOSED: 'Closed', CANCELLED: 'Cancelled', ITINERARY_PLANNING: 'In Design', WAITING_CONFIRMATION: 'Ready to Review', REVISION_REQUESTED: 'Revision Requested', REVISING: 'In Revision' }
@@ -142,10 +147,10 @@ const timing = (w: WishRecord) => wishTimingLabel(w)
 const travelers = (w: WishRecord) => w.paxUnknown ?? (w.paxAdults == null && w.paxChildren == null) ? 'Not sure yet' : `${w.paxAdults ?? 1} adult${w.paxAdults === 1 ? '' : 's'}${w.paxChildren ? ` · ${w.paxChildren} ${w.paxChildren === 1 ? 'child' : 'children'}` : ''}`
 const preferenceTags = (w: WishRecord) => w.wishType === 'HEALTH' ? w.careTypes || [] : w.interests || []
 const preferenceSummary = (w: WishRecord) => preferenceTags(w).join(' · ') || 'A personalized request for LVYV designers.'
-const quotationStatus = (value?: string) => ({ PENDING_PAYMENT: 'Awaiting payment', PAID: 'Paid', COMPLETED: 'Completed', EXPIRED: 'Expired', CANCELLED: 'Cancelled', VOIDED: 'Voided', REFUNDED: 'Refunded' }[value || ''] || value || 'Published')
+const quotationStatus = (value?: string) => ({ PENDING_PAYMENT: 'Awaiting payment', PAYMENT_PROCESSING: 'Payment Processing', PAYMENT_REVIEW: 'Payment Under Review', PAID: 'Paid', COMPLETED: 'Completed', EXPIRED: 'Expired', CANCELLED: 'Cancelled', VOIDED: 'Voided', REFUNDED: 'Refunded' }[value || ''] || value || 'Published')
 const money = (amount?: number, currency = 'USD') => amount == null ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount)
 const formatDateTime = (value: string) => new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
-watch(submittedWishId, async (id) => { if (!id) return; const wish = wishes.value.find(item => String(item.id) === id); if (wish) await showDetails(wish) })
+watch(submittedWishId, async id => { if (id && !submitted.value) await openRequestedWish(id) })
 onMounted(fetchWishes)
 </script>
 

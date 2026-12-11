@@ -4,6 +4,7 @@ import ts from 'typescript'
 
 const source = readFileSync(new URL('../app/utils/wishPoolOptions.ts', import.meta.url), 'utf8')
 const page = readFileSync(new URL('../app/pages/wish/index.vue', import.meta.url), 'utf8')
+const wishesPanel = readFileSync(new URL('../app/components/profile/ProfileMyWishesPanel.vue', import.meta.url), 'utf8')
 for (const kind of ['city', 'date', 'pax', 'budget']) {
   assert.ok(page.includes(`modal === '${kind}' && modalDraft`), `${kind} modal content branch must render`)
 }
@@ -18,6 +19,12 @@ assert.match(page, /<use href="#arrow" \/>/)
 assert.match(page, /\.close\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;[^}]*flex-shrink:\s*0;/)
 assert.match(page, /button:focus:not\(:focus-visible\)[^{]*\{[^}]*outline:\s*none;/)
 assert.doesNotMatch(page, /#eaf6d0|budget-option:has\(input:checked\)/)
+assert.match(wishesPanel, /quotations:\s*result\?\.quotations\s*\?\?\s*detail\?\.quotations\s*\?\?\s*listWish\.quotations/)
+assert.match(wishesPanel, /quotation\.validUntil\s*\|\|\s*quotation\.expireTime/)
+assert.match(wishesPanel, /PAYMENT_PROCESSING:\s*'Payment Processing'/)
+assert.match(wishesPanel, /PAYMENT_REVIEW:\s*'Payment Under Review'/)
+assert.match(wishesPanel, /await showDetails\(wish\s*\|\|\s*\{\s*id,\s*status:\s*'SUBMITTED'\s*\}\)/)
+assert.match(wishesPanel, /if\s*\(!id\s*\|\|\s*submitted\.value\)\s*return/)
 const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText
 const exports = {}
 new Function('exports', code)(exports)
