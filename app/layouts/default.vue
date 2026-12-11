@@ -129,7 +129,7 @@
     <HomePromotionPopup v-if="isHomePage" :popup="homePromotions.popup.value" :open="homePromotions.popupOpen.value" @close="homePromotions.closePopup" />
 
     <EncounterHomeFooter v-if="isCitiesPage" />
-    <EncounterHomeFooter v-if="!hidesFooter" :show-chat-fab="false" />
+    <EncounterHomeFooter v-if="!hidesFooter" />
   </div>
 </template>
 

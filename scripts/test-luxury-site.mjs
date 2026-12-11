@@ -12,6 +12,8 @@ import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, enc
 
 test('首页轮播三个 CTA 对应各自的区块，平滑停靠且不改写锚点', () => {
   const pageSource = readFileSync(new URL('../app/pages/index.vue', import.meta.url), 'utf8')
+  assert.match(pageSource, /class="foot-hero"[\s\S]*?Start your journey[\s\S]*?Subscribe for travel inspiration/)
+  assert.match(pageSource, /class="foot-divider"/)
   for (const [label, id] of [
     ['Explore China', 'services'],
     ['Explore Our Services', 'catalog'],
@@ -295,6 +297,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.equal([...main.matchAll(/<section\b/g)].length, 4)
       assert.match(html, /<header\b[^>]*class="navbar"/)
       assert.match(html, /<footer\b[^>]*class="home-foot"/)
+      assert.doesNotMatch(html, /class="foot-hero"|class="foot-divider"|Start your journey|Subscribe for travel inspiration|Chat with a designer/)
       assert.match(main, /Come for the trip\./)
       assert.match(main, /Browse all 22/)
       assert.equal([...main.matchAll(/<article\b[^>]*class="enc-card"/g)].length, 6)
@@ -320,6 +323,27 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       }))
     })
 
+    await t.test('订阅区仅由首页输出，共享页脚页面统一保留下半区', async () => {
+      const homepage = await request('/', 'www.lvyv.com')
+      assert.equal(homepage.status, 200)
+      const homeHtml = await homepage.text()
+      assert.match(homeHtml, /class="foot-hero"[\s\S]*?Start your journey[\s\S]*?Subscribe for travel inspiration/)
+      assert.match(homeHtml, /class="foot-divider"/)
+      assert.equal((homeHtml.match(/class="foot-pay"/g) || []).length, 1)
+
+      for (const path of ['/about', '/product/china-sim', '/encounters', '/cities', '/cities/chengdu']) {
+        const response = await request(path, 'www.lvyv.com')
+        assert.equal(response.status, 200, path)
+        const html = await response.text()
+        assert.equal((html.match(/<footer\b[^>]*class="home-foot"/g) || []).length, 1, path)
+        assert.doesNotMatch(html, /class="foot-hero"|class="foot-divider"|Start your journey|Subscribe for travel inspiration|Enter your email|Chat with a designer/, path)
+        assert.equal((html.match(/class="foot-pay"/g) || []).length, 1, path)
+        assert.match(html, /rel="noopener" referrerpolicy="origin" class="foot-record-link"/, path)
+        assert.match(html, /京公网安备11011302008211号/, path)
+        assert.match(html, /京ICP备2026042546号-1/, path)
+      }
+    })
+
     await t.test('22 个商品直达，只有已上架且有原稿的页面允许预订及索引', async () => {
       const homepage = await (await request('/encounters', 'www.lvyv.com')).text()
       const checkedImages = new Set()
@@ -334,6 +358,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         assert.match(response.headers.get('cache-control'), /no-store/)
         const html = await response.text()
         assert.ok(html.includes(`rel="canonical" href="https://www.lvyv.com${path}"`), path)
+        assert.doesNotMatch(html, /class="foot-hero"|class="foot-divider"|Start your journey|Subscribe for travel inspiration|Chat with a designer/, path)
         if (!product.ready) {
           assert.match(html, new RegExp(`Service #${product.serviceNumber}`))
           assert.match(html, /Coming soon/)
