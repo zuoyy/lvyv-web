@@ -412,7 +412,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         const photos = [...new Set(
           Array.from(main.replaceAll('&#39;', "'").replaceAll('&quot;', '"').matchAll(routeImages), match => match[1]),
         )]
-        if (product.code !== 'TRAVEL-FLIGHTS-HOTELS') assert.ok(photos.length > 0, path)
+        assert.ok(photos.length > 0, path)
         for (const photo of photos) {
           assert.ok(photo.endsWith('.webp'), photo)
           if (checkedImages.has(photo)) continue

@@ -21,8 +21,8 @@ const page = await pageLoaders[props.slug]()
 const pageRoot = ref<HTMLElement | null>(null)
 let cleanup: (() => void) | undefined
 const layoutCalibration = `
-.travel-service-page.travel-service-page .travel-service-detail .hero-eyebrow{display:table}
-.travel-service-page.travel-service-page .travel-service-detail .tl-time{display:block;width:max-content}
+.travel-service-page .hero-eyebrow{display:table}
+.travel-service-page .tl-time{display:block;width:max-content}
 .travel-service-page .tl-phase{vertical-align:top}
 .travel-service-page .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:1100}
 .travel-service-page .req-modal-copy-act{display:none;margin-top:18px}
@@ -135,7 +135,13 @@ onMounted(() => {
       const label = form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)?.textContent?.replace(/\*/g, '').trim()
       return [field.name, label || field.name]
     }))
-    summary = [`[LVYV ${page.title} Request]`, ...[...new FormData(form).entries()].map(([key, value]) => `${fieldLabels.get(key) || key}: ${value || 'TBD'}`), '', '(No payment on this page — formal quote and contract apply.)'].join('\n')
+    summary = [`[LVYV ${page.title} Request]`, ...[...new FormData(form).entries()].map(([key, value]) => {
+      const field = form.elements.namedItem(key)
+      const readableValue = field instanceof HTMLSelectElement
+        ? field.options[field.selectedIndex]?.textContent?.replace(/\s+/g, ' ').trim()
+        : value
+      return `${fieldLabels.get(key) || key}: ${readableValue || 'TBD'}`
+    }), '', '(No payment on this page — formal quote and contract apply.)'].join('\n')
     if (modalSummary) modalSummary.textContent = summary
     openModal('confirm')
   }

@@ -51,8 +51,8 @@ test('prototype shell is removed and shared page handles site footer and request
   assert.match(component, /overflowLocked/)
   assert.match(component, /window\.clearTimeout\(focusTimer\)/)
   assert.match(component, /position:fixed;left:0;right:0;bottom:0/)
-  assert.match(component, /\.travel-service-page\.travel-service-page \.travel-service-detail \.hero-eyebrow\{display:table\}/)
-  assert.match(component, /\.travel-service-page\.travel-service-page \.travel-service-detail \.tl-time\{display:block;width:max-content\}/)
+  assert.doesNotMatch(component, /\.travel-service-page\.travel-service-page/)
+  assert.match(component, /field\.options\[field\.selectedIndex\]\?\.textContent\?\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)/)
   assert.match(component, /\.travel-service-page \.tl-phase\{vertical-align:top\}/)
   for (const slug of slugs) {
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
@@ -69,6 +69,10 @@ test('flights and hotels retains English sections, brand logos and reusable conf
   assert.equal([...page.markup.matchAll(/<img\b[^>]*\/brands\//g)].length, 12)
   assert.doesNotMatch(page.markup, /<script|\son\w+=|data-zh|workbuddy|https?:\/\//i)
   assert.match(page.css, /hero-courtyard-sm\.webp/)
+  assert.doesNotMatch(page.css, /width:\s*(?:93\.484375|58\.453125)px|\.travel-service-detail\+\.encounter-home-footer|\.travel-service-page html\.lang-zh/)
+  assert.match(page.markup, /<select id="fHotel"[\s\S]*?<option value="recommend">Concierge's recommendation<\/option>/)
+  assert.match(page.markup, /<select id="fBundle"[\s\S]*?<option value="both">Flights \+ hotel \(recommended\)<\/option>/)
+  assert.match(page.markup, /<option value="aironly">Flights only, no hotel<\/option>/)
 })
 
 test('SEO JSON-LD serializer escapes script-breaking characters', () => {
