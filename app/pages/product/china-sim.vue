@@ -165,52 +165,6 @@
       </div>
     </section>
 
-    <!-- ===== STEPS ===== -->
-    <section class="section">
-      <div class="section-head rv">
-        <div class="eyebrow">Activation</div>
-        <h2 class="section-title">Four steps. <span class="italic">Three minutes.</span></h2>
-        <p class="section-lead">Everything happens on your phone. No queue, no appointment, no Chinese required.</p>
-      </div>
-      <div class="steps rv">
-        <div class="step">
-          <div class="step-card">
-            <h4>Scan to start</h4>
-            <p>Scan the QR code on the back of your SIM card with your phone camera, tap "Start Activation", and select the plan that fits your stay.</p>
-          </div>
-          <div class="step-num">1</div>
-          <div class="step-empty"></div>
-        </div>
-        <div class="step flip">
-          <div class="step-empty"></div>
-          <div class="step-num">2</div>
-          <div class="step-card">
-            <h4>Verify your document</h4>
-            <p>Photograph the photo page and signature page of your passport, plus one shot of the passport held together with the SIM card. The system checks your details automatically.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-card">
-            <h4>Tap your passport</h4>
-            <p>Hold the back of your phone against your passport. NFC reads the chip inside, and a quick face check confirms you are who the passport says you are.</p>
-          </div>
-          <div class="step-num">3</div>
-          <div class="step-empty"></div>
-        </div>
-        <div class="step flip">
-          <div class="step-empty"></div>
-          <div class="step-num">4</div>
-          <div class="step-card">
-            <h4>Sign and go</h4>
-            <p>Sign in the box, and your card is live. Slot it into your phone and the signal is full — navigation, payment, ride-hailing, translation, everything, right now.</p>
-          </div>
-        </div>
-      </div>
-      <div class="step-tips rv">
-        <strong>Before you start:</strong> you'll need an Android phone with NFC enabled and your passport. If the first NFC read takes longer than five minutes, a short re-verification step may be required. Once activated, everything works immediately.
-      </div>
-    </section>
-
     <!-- ===== TRUST / SECURITY ===== -->
     <section class="section alt">
       <div class="section-inner">
