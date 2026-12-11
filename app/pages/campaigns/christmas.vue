@@ -44,14 +44,13 @@
           <div class="xm-field"><label for="billing-email">Email</label><input id="billing-email" v-model.trim="billing.email" type="email" required autocomplete="email"></div>
           <div class="xm-field"><label for="billing-phone">Phone</label><input id="billing-phone" v-model.trim="billing.phone" type="tel" required autocomplete="tel"></div>
           <div class="xm-field"><label for="billing-country">Country</label><select id="billing-country" v-model="billing.country" required autocomplete="country"><option value="">Select country</option><option v-for="country in countries" :key="country[1]" :value="country[1]">{{ country[0] }}</option></select></div>
-          <div class="xm-field"><label for="billing-state">State / province</label><select v-if="regions.length" id="billing-state" v-model="billing.state" required autocomplete="address-level1"><option value="">Select region</option><option v-for="region in regions" :key="region[1]" :value="shortRegion(region[1])">{{ region[0] }}</option></select><input v-else id="billing-state" v-model.trim="billing.state" autocomplete="address-level1" required maxlength="6" pattern="[A-Za-z0-9]{1,6}"></div>
+          <div class="xm-field"><label for="billing-state">State / province</label><select v-if="stateOptions.length" id="billing-state" v-model="billing.state" required autocomplete="address-level1"><option value="">Select region</option><option v-for="region in stateOptions" :key="region.code" :value="region.code">{{ region.name }}</option></select><input v-else id="billing-state" v-model.trim="billing.state" autocomplete="address-level1" required maxlength="6" pattern="[A-Za-z0-9]{1,6}" placeholder="Region code"></div>
         </div>
-          <p v-if="!catalogReady" class="xm-error" role="alert">{{ catalogMessage }}</p><p v-if="message" class="xm-error" role="alert">{{ message }}</p><button class="btn xm-cta" type="submit" :disabled="busy || !catalogReady">{{ busy ? 'Preparing secure checkout…' : `Pay ${usd(price)} · checkout now` }}</button></form><button type="button" class="xm-back" @click="step = 1">← Back</button>
+          <p v-if="!catalogReady" class="xm-error" role="alert">{{ catalogMessage }}</p><p v-if="message" class="xm-error" role="alert">{{ message }}</p><button class="btn xm-cta" type="submit" :disabled="busy || !catalogReady">{{ busy ? 'Preparing secure checkout…' : `Pay ${usd(price)} · checkout now` }}</button></form><button v-if="!auth.token.value" type="button" class="xm-back" @click="step = 1">← Back</button>
       </div>
-      <div v-else class="xm-success" id="claimDone"><div class="tick">✓</div><h3>Your bundle order is confirmed</h3><p>Your $69 payment is confirmed. The four benefits are included in one bundle order and can each be redeemed on their own.</p><NuxtLink class="btn xm-cta" to="/orders">View my orders</NuxtLink></div>
+      <div v-else class="xm-success" id="claimDone"><div class="tick">✓</div><h3>Your bundle order is confirmed</h3><p>Your {{ usd(verifiedOrder?.totalAmount || price) }} payment is confirmed. The four benefits are included in one bundle order and can each be redeemed on their own.</p><NuxtLink class="btn xm-cta" to="/orders">View my orders</NuxtLink></div>
     </div></div></section>
     <section class="xm-sec xm-sec--forest xm-end"><div class="x-wrap"><span class="xm-eyebrow">Not ready yet?</span><h2>Take a look at what<br><em>we do in China first.</em></h2><p>No rush. Browse the services and the cities — and when a trip takes shape, the bundle will still be here.</p><div class="xm-end-acts"><NuxtLink class="btn btn-fill" to="/cities">See our services</NuxtLink><NuxtLink class="btn btn-ghost" to="/wish">Make a wish</NuxtLink></div></div></section>
-    <NuxtLink class="chat-fab" to="/wish" aria-label="Chat with a designer"><span aria-hidden="true">◌</span><span>Chat with a designer</span></NuxtLink>
   </main>
 </template>
 
@@ -59,9 +58,11 @@
 import '~/assets/css/christmas.css'
 import { allCountries } from 'country-region-data'
 import { randomRegistrationAvatar } from '~/utils/avatars'
-import { CHRISTMAS_FALLBACK_PRICE, CHRISTMAS_PRODUCT_CODE, CHRISTMAS_SKU_CODE, christmasInitialStep, christmasOrderPayload, selectChristmasSku } from '~/utils/christmas'
+import { CHRISTMAS_FALLBACK_PRICE, CHRISTMAS_PRODUCT_CODE, CHRISTMAS_SKU_CODE, christmasInitialStep, christmasOrderPayload, christmasStateOptions, normalizeChristmasMemberRegion, selectChristmasSku, submitChristmasCheckout, verifyChristmasReturn } from '~/utils/christmas'
 import type { CatalogDetail } from '~/composables/useCommerce'
+import type { StoreOrder } from '~/composables/useCommerce'
 import { absoluteUrl, useLvyvSeo, webPageJsonLd } from '~/composables/useSeo'
+import { detectMemberTimeZone } from '~/composables/useMemberTimeZone'
 
 const PRODUCT = CHRISTMAS_PRODUCT_CODE
 const SKU = CHRISTMAS_SKU_CODE
@@ -74,7 +75,7 @@ const step = ref<1 | 2 | 3>(1)
 const loginMode = ref(false)
 const message = ref('')
 const cooldown = ref(0)
-const verifiedOrder = ref(false)
+const verifiedOrder = ref<StoreOrder>()
 const quotedAmount = ref<number>()
 const activeSection = ref('gift')
 const navHeight = ref(78)
@@ -90,15 +91,16 @@ const steps = [{ n: '1', title: 'Create an account', copy: 'Google one-tap or em
 const form = reactive({ email: '', code: '', password: '', confirmPassword: '' })
 const loginForm = reactive({ email: '', password: '' })
 const billing = reactive({ firstName: '', lastName: '', email: '', phone: '', country: '', state: '' })
-watch(() => billing.country, () => { if (!regions.value.some(([, code]) => shortRegion(code) === billing.state)) billing.state = '' })
+watch(() => billing.country, () => { if (stateOptions.value.length && !stateOptions.value.some(({ code }) => code === billing.state)) billing.state = '' })
 const countries = allCountries
 const regions = computed(() => countries.find(country => country[1] === billing.country)?.[2] || [])
-const shortRegion = (region: string) => region.startsWith(`${billing.country}-`) ? region.slice(billing.country.length + 1) : region
+const stateOptions = computed(() => christmasStateOptions(regions.value, billing.country))
 const selectedSku = computed(() => selectChristmasSku(catalog.value?.skus || []))
 const price = computed(() => quotedAmount.value ?? selectedSku.value?.price ?? catalog.value?.product.lowestPrice ?? CHRISTMAS_FALLBACK_PRICE)
 const catalogReady = computed(() => Boolean(catalog.value?.product.productCode === PRODUCT && selectedSku.value))
 const catalogMessage = 'This presale is not available to purchase right now. Please try again later.'
 const usd = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', trailingZeroDisplay: 'stripIfInteger' }).format(amount)
+const checkoutState: { payloadKey?: string; requestId?: string } = {}
 useLvyvSeo({ title: 'LVYV 2027 Presale · A $69 China Trip Bundle Worth $171', description: 'This Christmas, book your 2027 China trip early. One $69 bundle order includes four independently redeemable travel benefits.', path: '/campaigns/christmas', image: '/images/home/foot-hills.webp', jsonLd: webPageJsonLd('LVYV 2027 Presale', 'One $69 bundle order with four travel benefits.', '/campaigns/christmas') })
 
 async function loadCatalog() {
@@ -108,7 +110,7 @@ async function loadCatalog() {
 async function requestCode() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { message.value = 'Enter a valid email address first.'; return }
   busy.value = true; message.value = ''
-  try { await auth.sendRegistrationCode(form.email); cooldown.value = 60; const timer = setInterval(() => { cooldown.value--; if (!cooldown.value) clearInterval(timer) }, 1000) }
+  try { await auth.sendRegistrationCode(form.email); cooldown.value = 60; if (codeTimer) clearInterval(codeTimer); codeTimer = setInterval(() => { cooldown.value--; if (!cooldown.value && codeTimer) { clearInterval(codeTimer); codeTimer = undefined } }, 1000) }
   catch (error) { message.value = error instanceof Error ? error.message : 'Unable to send a code. Please try again.' }
   finally { busy.value = false }
 }
@@ -120,7 +122,7 @@ async function register() {
   if (form.password !== form.confirmPassword) { message.value = 'Passwords do not match.'; return }
   busy.value = true
   try {
-    await auth.register({ email: form.email, password: form.password, verificationCode: form.code, avatarObjectKey: randomRegistrationAvatar(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })
+    await auth.register({ email: form.email, password: form.password, verificationCode: form.code, avatarObjectKey: randomRegistrationAvatar(), timezone: detectMemberTimeZone() })
     await signIn(form.email, form.password)
   } catch (error) { message.value = error instanceof Error ? error.message : 'Could not create your account. Please try again.' }
   finally { busy.value = false }
@@ -135,7 +137,8 @@ async function login() {
 function applyMember() {
   const member = auth.member.value
   if (!member) return
-  Object.assign(billing, { firstName: member.firstName || '', lastName: member.lastName || '', email: member.email, phone: member.mobile || '', country: (member.country || '').toUpperCase(), state: member.stateProvince || '' })
+  const country = (member.country || '').toUpperCase()
+  Object.assign(billing, { firstName: member.firstName || '', lastName: member.lastName || '', email: member.email, phone: member.mobile || '', country, state: normalizeChristmasMemberRegion(member.stateProvince || '', country) })
 }
 async function switchAccount() { await auth.logout(); step.value = 1; loginMode.value = true; message.value = '' }
 async function placeOrder() {
@@ -143,23 +146,30 @@ async function placeOrder() {
   if (!catalogReady.value) { await loadCatalog(); if (!catalogReady.value) return }
   busy.value = true; message.value = ''
   try {
-    const quote = await commerce.quote(PRODUCT, SKU, 1)
-    if (quote.totalAmount !== price.value) catalog.value = { ...catalog.value!, skus: catalog.value!.skus.map(item => item.skuCode === SKU ? { ...item, price: quote.unitPrice } : item) }
-    const checkoutRequestId = crypto.randomUUID().replaceAll('-', '')
-    quotedAmount.value = quote.totalAmount
-    const order = await commerce.create(christmasOrderPayload({ price: quote.totalAmount, contact: { ...billing }, checkoutRequestId }))
-    if (!order.orderNo) throw new Error('The order could not be created. Please try again.')
-    await navigateTo(`/orders/${encodeURIComponent(order.orderNo)}/pay?returnTo=${encodeURIComponent('/campaigns/christmas')}`)
+    const clickedPrice = price.value
+    const result = await submitChristmasCheckout({
+      payload: christmasOrderPayload({ price: clickedPrice, contact: { ...billing }, checkoutRequestId: '' }),
+      displayedPrice: clickedPrice,
+      quote: () => commerce.quote(PRODUCT, SKU, 1),
+      create: payload => commerce.create(payload),
+      state: checkoutState,
+      createRequestId: () => crypto.randomUUID().replaceAll('-', '')
+    })
+    if (result.kind === 'price-changed') { quotedAmount.value = result.amount; message.value = `The price has changed to ${usd(result.amount)}. Please review the updated price and click pay again.`; return }
+    if (result.kind === 'failed') throw new Error('The order could not be created. Please try again.')
+    await navigateTo(`/orders/${encodeURIComponent(result.order.orderNo!)}/pay?returnTo=${encodeURIComponent('/campaigns/christmas')}`)
   } catch (error) { message.value = error instanceof Error ? error.message : 'Unable to start checkout. Please try again.' }
   finally { busy.value = false }
 }
 function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }) }
 function syncNav() { navHeight.value = document.querySelector('.navbar')?.getBoundingClientRect().height || 78 }
 let observer: IntersectionObserver | undefined
+let resizeObserver: ResizeObserver | undefined
+let codeTimer: ReturnType<typeof setInterval> | undefined
 onMounted(async () => {
   syncNav()
   const navbar = document.querySelector('.navbar')
-  if (navbar && 'ResizeObserver' in window) new ResizeObserver(syncNav).observe(navbar)
+  if (navbar && 'ResizeObserver' in window) { resizeObserver = new ResizeObserver(syncNav); resizeObserver.observe(navbar) }
   observer = new IntersectionObserver(entries => { for (const entry of entries) if (entry.isIntersecting) activeSection.value = entry.target.id }, { rootMargin: '-25% 0px -65% 0px' })
   for (const item of sections) { const section = document.getElementById(item.id); if (section) observer.observe(section) }
   if (auth.token.value) { const member = await auth.loadMember().catch(() => null); if (member) { applyMember(); step.value = christmasInitialStep(true) } }
@@ -168,16 +178,17 @@ onMounted(async () => {
   const orderNo = typeof route.query.orderNo === 'string' ? route.query.orderNo : ''
   if (paymentNo || orderNo) {
     try {
-      if (paymentNo) {
-        const payment = await useTourCommerce().getPayment(paymentNo)
-        if (payment.status === 'SUCCEEDED' && payment.orderNo) verifiedOrder.value = (await commerce.order(payment.orderNo)).status === 'PAID'
-      }
-      if (!verifiedOrder.value && orderNo) verifiedOrder.value = (await commerce.order(orderNo)).status === 'PAID'
+      verifiedOrder.value = await verifyChristmasReturn({
+        paymentNo: paymentNo || undefined,
+        orderNo: orderNo || undefined,
+        getPayment: no => useTourCommerce().getPayment(no),
+        getOrder: no => commerce.order(no)
+      }) as StoreOrder | undefined
       if (verifiedOrder.value) { step.value = 3; history.replaceState({}, '', '/campaigns/christmas#claim') }
-    } catch { verifiedOrder.value = false }
+    } catch { verifiedOrder.value = undefined }
   }
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => { observer?.disconnect(); resizeObserver?.disconnect(); if (codeTimer) clearInterval(codeTimer) })
 watch(() => route.query, async query => {
   const redirect = typeof query.redirect === 'string' ? query.redirect : ''
   if (redirect.startsWith('/campaigns/christmas') && auth.token.value) { const member = await auth.loadMember().catch(() => null); if (member) { applyMember(); step.value = 2 } }

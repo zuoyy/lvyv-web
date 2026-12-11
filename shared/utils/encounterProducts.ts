@@ -56,7 +56,7 @@ export function encounterCardPath(card: { slug?: string; productCode?: string })
 
 export function encounterSitemapPaths(products: readonly { landingPath: string }[]) {
   const reservedPaths = new Set(encounterProducts.filter(product => !product.ready).map(encounterProductPath))
-  return products.filter(product => !reservedPaths.has(product.landingPath)).map(product => product.landingPath)
+  return products.filter(product => product.landingPath !== '/campaigns/christmas' && !reservedPaths.has(product.landingPath)).map(product => product.landingPath)
 }
 
 export const encounterImage = (name: string) => /^(?:\/|https?:\/\/)/i.test(name)

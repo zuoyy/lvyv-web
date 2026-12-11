@@ -203,6 +203,7 @@ import CheckoutHeader from '~/components/checkout/CheckoutHeader.vue'
 import { cardPaymentFailureMessage } from '~/utils/paymentMessages'
 import { embeddedAdapters, embeddedEvent, trustedSdkUrl, paymentSdkData, observeCardFormReady, type EmbeddedChannel } from '~/utils/oceanpaymentEmbedded'
 import { observeWalletInteraction } from '~/utils/walletInteraction'
+import { christmasPaymentReturnQuery } from '~/utils/christmas'
 import type { PaymentView, PaymentChannelView, PaymentChannel, PaymentOptionsView } from '~/composables/useTourCommerce'
 
 definePageMeta({ middleware: 'member-auth', layout: false })
@@ -228,7 +229,7 @@ const commerce = useTourCommerce()
 const store = useCommerce()
 const auth = useMemberAuth()
 const route = useRoute()
-const paymentReturnQuery = () => (typeof route !== 'undefined' && route.query?.returnTo === '/campaigns/christmas') || (typeof window !== 'undefined' && window.sessionStorage?.getItem('payment-return-to') === '/campaigns/christmas') ? { returnTo: '/campaigns/christmas' } : {}
+const paymentReturnQuery = (paymentOrder = order.value) => christmasPaymentReturnQuery(paymentOrder)
 const paymentResultUrl = (no: string) => `/payment/result?paymentNo=${encodeURIComponent(no)}${paymentReturnQuery().returnTo ? '&returnTo=%2Fcampaigns%2Fchristmas' : ''}`
 const order = ref<StoreOrder>()
 const channels = ref<PaymentChannelView[]>([])
@@ -874,7 +875,7 @@ async function load() {
       const query = existing?.status === 'SUCCEEDED'
         ? { paymentNo: existing.paymentNo }
         : { orderNo: loadedOrder.orderNo }
-      await navigateTo({ path: '/payment/result', query: { ...query, ...paymentReturnQuery() } }, { replace: true })
+      await navigateTo({ path: '/payment/result', query: { ...query, ...paymentReturnQuery(loadedOrder) } }, { replace: true })
       return
     }
     if (loadedOrder.status !== 'PENDING_PAYMENT') return
@@ -920,7 +921,6 @@ async function load() {
 }
 
 onMounted(() => {
-  if (typeof route !== 'undefined' && route.query?.returnTo === '/campaigns/christmas') sessionStorage.setItem('payment-return-to', '/campaigns/christmas')
   window.history.replaceState(window.history.state, '', `/orders/${encodeURIComponent(String(route.params.orderNo))}/pay`)
   stopCardFormReady = observeCardFormReady(window,
     () => selected.value === 'CREDIT_CARD' ? session.value?.sandbox : undefined,

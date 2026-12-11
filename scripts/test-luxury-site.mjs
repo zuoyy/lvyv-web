@@ -331,7 +331,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.match(homeHtml, /class="foot-divider"/)
       assert.equal((homeHtml.match(/class="foot-pay"/g) || []).length, 1)
 
-      for (const path of ['/about', '/product/china-sim', '/encounters', '/cities', '/cities/chengdu', '/wish']) {
+      for (const path of ['/about', '/product/china-sim', '/encounters', '/cities', '/cities/chengdu', '/wish', '/campaigns/christmas']) {
         const response = await request(path, 'www.lvyv.com')
         assert.equal(response.status, 200, path)
         const html = await response.text()

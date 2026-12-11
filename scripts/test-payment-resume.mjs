@@ -7,11 +7,12 @@ import ts from 'typescript'
 import * as embedded from '../app/utils/oceanpaymentEmbedded.ts'
 import * as messages from '../app/utils/paymentMessages.ts'
 import * as walletInteraction from '../app/utils/walletInteraction.ts'
+import * as christmas from '../app/utils/christmas.ts'
 
 const source = readFileSync(new URL('../app/pages/orders/[orderNo]/pay.vue', import.meta.url), 'utf8')
   .match(/<script setup lang="ts">([\s\S]*?)<\/script>/)[1]
 const compiled = ts.transpileModule(source +
-  '\nObject.assign(exports, { load, submit, submitWallet, selectChannel, selected, session, locked, paymentExpired, orderUnavailable, now, error, callback, sdkMessage, sdkReady, preparing, resetting, submitting, resetEmbeddedSession, startWalletProcessing, cancelWalletProcessing, walletProcessingChannel, walletOverlayVisible, walletActivationConfirmed, hasApplePay, hasGooglePay, initWallets });', {
+  '\nObject.assign(exports, { load, submit, submitWallet, selectChannel, selected, session, locked, paymentExpired, orderUnavailable, now, error, callback, sdkMessage, sdkReady, preparing, resetting, submitting, resetEmbeddedSession, startWalletProcessing, cancelWalletProcessing, walletProcessingChannel, walletOverlayVisible, walletActivationConfirmed, hasApplePay, hasGooglePay, initWallets, order, paymentResultUrl });', {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
 
@@ -39,7 +40,7 @@ function setup({ status = 'PENDING_PAYMENT', expired = false, existing = null, a
   runInNewContext(compiled, {
     exports, ref, computed, nextTick, Error, URL,
     document,
-    require: name => name.endsWith('oceanpaymentEmbedded') ? embedded : name.endsWith('paymentMessages') ? messages : name.endsWith('walletInteraction') ? walletInteraction : {},
+    require: name => name.endsWith('oceanpaymentEmbedded') ? embedded : name.endsWith('paymentMessages') ? messages : name.endsWith('walletInteraction') ? walletInteraction : name.endsWith('/christmas') ? christmas : {},
     definePageMeta: () => {}, useHead: () => {}, useRoute: () => ({ params: { orderNo: 'ORD_TEST' } }),
     useMemberAuth: () => ({ request: async (...args) => { calls.push(['embedded-result']); return api.embeddedResult?.(...args) } }),
     useCommerce: () => ({
@@ -277,6 +278,19 @@ test('重新打开已支付订单的付款地址时进入独立结果页', async
     await page.open()
     assert.deepEqual(structuredClone(page.redirects), [{ path: '/payment/result', query }])
     assert.deepEqual(page.calls, [])
+  }
+})
+
+test('付款成功与重试回跳只绑定当前活动订单，不继承到其他商品', async () => {
+  const bundle = { orderNo: 'ORD_BUNDLE', productCode: christmas.CHRISTMAS_PRODUCT_CODE, skuCode: christmas.CHRISTMAS_SKU_CODE, status: 'PAID', expireTime: new Date(Date.now() + 60_000).toISOString() }
+  const sim = { orderNo: 'ORD_SIM', productCode: 'CHINA-SIM', skuCode: 'SIM-02', status: 'PAID', expireTime: new Date(Date.now() + 60_000).toISOString() }
+  for (const [current, expected] of [[bundle, { returnTo: '/campaigns/christmas' }], [sim, {}]]) {
+    const page = setup({ status: 'PAID', api: { getOrder: () => current } })
+    await page.open()
+    assert.deepEqual(JSON.parse(JSON.stringify(page.redirects[0].query)), { orderNo: current.orderNo, ...expected })
+    page.order.value = current
+    const url = page.paymentResultUrl('PAY_RETRY')
+    assert.equal(url.includes('returnTo=%2Fcampaigns%2Fchristmas'), Boolean(expected.returnTo))
   }
 })
 

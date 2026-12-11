@@ -14,6 +14,7 @@
 import type { StoreOrder } from '~/composables/useCommerce'
 import type { PaymentView } from '~/composables/useTourCommerce'
 import { cardPaymentFailureMessage } from '~/utils/paymentMessages'
+import { christmasReturnPath, isChristmasOrder } from '~/utils/christmas'
 definePageMeta({ middleware: 'member-auth' })
 useNoIndex()
 const route = useRoute()
@@ -32,13 +33,13 @@ const bookingPending = computed(() => paidOrder.value?.status === 'PAID'
 const terminalFailure = computed(() => ['FAILED','EXPIRED','REVIEW_REQUIRED'].includes(payment.value?.status || ''))
 const retryableFailure = computed(() => ['FAILED','EXPIRED'].includes(payment.value?.status || ''))
 const returnPath = computed(() => {
-  if (succeeded.value) return route.query.returnTo === '/campaigns/christmas' ? { path: '/campaigns/christmas', query: { orderNo: payment.value?.orderNo || paidOrder.value?.orderNo } } : { path: '/orders' }
+  if (succeeded.value) return christmasReturnPath(paidOrder.value, route.query.returnTo) || { path: '/orders' }
   const order = payment.value?.orderNo
-  if (retryableFailure.value && order) return { path: `/orders/${encodeURIComponent(order)}/pay` }
+  if (retryableFailure.value && order) return { path: `/orders/${encodeURIComponent(order)}/pay`, query: isChristmasOrder(paidOrder.value) && route.query.returnTo === '/campaigns/christmas' ? { returnTo: '/campaigns/christmas' } : {} }
   return { path: '/orders', query: order ? { order } : {} }
 })
 const actionLabel = computed(() => {
-  if (succeeded.value) return route.query.returnTo === '/campaigns/christmas' ? 'Return to the bundle' : 'View my orders'
+  if (succeeded.value) return christmasReturnPath(paidOrder.value, route.query.returnTo) ? 'Return to the bundle' : 'View my orders'
   return retryableFailure.value ? 'Try another payment method' : 'View order status'
 })
 const title = computed(() => {
@@ -63,7 +64,7 @@ async function load() {
     }
     payment.value = await commerce.getPayment(no)
     loadError.value = false
-    if (payment.value.status === 'SUCCEEDED' && payment.value.orderNo) {
+    if (payment.value.orderNo) {
       paidOrder.value = await store.order(payment.value.orderNo).catch(() => undefined)
     }
     if (!disposed && ['CREATED', 'PENDING', 'UNKNOWN'].includes(payment.value.status) && attempts++ < 40)

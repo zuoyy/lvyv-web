@@ -273,6 +273,8 @@
 .christmas-page .xm-cta:hover{background:var(--forest-deep)}
 .christmas-page .xm-cta:disabled{opacity:.6;cursor:not-allowed}
 .christmas-page .xm-fine{margin-top:14px;text-align:center;font-size:10.5px;color:#8a9a90;line-height:1.6}
+.christmas-page .xm-error{margin:14px 0;padding:11px 14px;border:1px solid #e7b8b2;border-radius:3px;
+  background:#fff1ef;color:#8f2f28;font-size:.86rem;line-height:1.55}
 .christmas-page .xm-summary{margin:20px 0;border:1px solid var(--line);border-radius:3px;background:var(--white)}
 .christmas-page .xm-summary div{display:flex;justify-content:space-between;padding:13px 16px;font-size:.9rem;color:var(--ink);
   border-bottom:1px solid var(--line)}

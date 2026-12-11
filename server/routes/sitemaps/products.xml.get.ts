@@ -6,6 +6,8 @@ export default defineEventHandler(async (event) => {
   if (![0, 200].includes(response.code)) throw createError({ statusCode: 502, statusMessage: 'Product catalog unavailable' })
   setHeader(event, 'Content-Type', 'application/xml; charset=utf-8')
   setHeader(event, 'Cache-Control', 'no-cache')
-  const urls = encounterSitemapPaths(response.data).map(path => '<url><loc>https://www.lvyv.com' + path + '</loc></url>')
+  const urls = encounterSitemapPaths(response.data)
+    .filter(path => path !== '/campaigns/christmas')
+    .map(path => '<url><loc>https://www.lvyv.com' + path + '</loc></url>')
   return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>'
 })
