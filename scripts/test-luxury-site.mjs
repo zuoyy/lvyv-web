@@ -347,7 +347,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       }
     })
 
-    await t.test('22 个商品直达，服务页可索引、flights-hotels 保持预留', async () => {
+    await t.test('22 个商品直达，已上线服务页可索引', async () => {
       const homepage = await (await request('/encounters', 'www.lvyv.com')).text()
       const checkedImages = new Set()
       const cityRoutes = new Set([

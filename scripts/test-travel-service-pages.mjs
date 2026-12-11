@@ -4,10 +4,10 @@ import test from 'node:test'
 import { encounterCardPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
 import { serializeJsonLd } from '../shared/utils/seoJson.ts'
 
-const slugs = ['airport-pickup', 'private-charter', 'local-guide', '24-hour-support']
+const slugs = ['airport-pickup', 'private-charter', 'local-guide', '24-hour-support', 'flights-hotels']
 const root = new URL('../', import.meta.url)
 
-test('four launched services have thin route files and ready catalog mappings', () => {
+test('five launched services have thin route files and ready catalog mappings', () => {
   for (const slug of slugs) {
     const route = readFileSync(new URL(`app/pages/product/${slug}.vue`, root), 'utf8')
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
@@ -30,12 +30,12 @@ test('prototype assets are local WebP files and every converted file is referenc
   for (const slug of slugs) {
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
     assert.doesNotMatch(page.markup + page.css, /lvyv-travel-home\.app\.workbuddy\.host|assets\/[^\s)]+\.(?:jpe?g|png)/i)
-    for (const match of page.markup.matchAll(/\/images\/travel-services\/([a-z0-9-]+\.webp)/gi)) referenced.add(match[1])
-    for (const match of page.css.matchAll(/\/images\/travel-services\/([a-z0-9-]+\.webp)/gi)) referenced.add(match[1])
+    for (const match of (page.markup + page.css).matchAll(/\/images\/travel-services\/((?:[a-z0-9-]+\/)*[a-z0-9-]+\.webp)/gi)) referenced.add(match[1])
     assert.ok(existsSync(new URL(`public${page.heroImage}`, root)), `${slug} hero exists`)
   }
-  const files = readdirSync(new URL('public/images/travel-services/', root)).filter(file => file.endsWith('.webp'))
+  const files = readdirSync(new URL('public/images/travel-services/', root), { recursive: true }).filter(file => file.endsWith('.webp'))
   assert.deepEqual([...files].sort(), [...referenced].sort(), 'no missing or unreferenced WebP files')
+  assert.equal(files.filter(file => file.startsWith('flights-hotels/')).length, 18)
 })
 
 test('prototype shell is removed and shared page handles site footer and request interactions', () => {
@@ -60,15 +60,17 @@ test('prototype shell is removed and shared page handles site footer and request
   }
 })
 
-test('SEO JSON-LD serializer escapes script-breaking characters and flights-hotels stays reserved', () => {
+test('flights and hotels retains English sections, brand logos and reusable confirmation controls', () => {
+  const page = JSON.parse(readFileSync(new URL('app/data/travel-services/flights-hotels.json', root), 'utf8'))
+  assert.equal([...page.markup.matchAll(/<section\b/g)].length, 9)
+  for (const id of ['hero', 'brands', 'details', 'service-flow', 'onboarding', 'compare', 'faq', 'request', 'reqConfirm', 'reqCancel', 'reqModalCopyAct']) {
+    assert.match(page.markup, new RegExp(`id="${id}"`))
+  }
+  assert.equal([...page.markup.matchAll(/<img\b[^>]*\/brands\//g)].length, 12)
+  assert.doesNotMatch(page.markup, /<script|\son\w+=|data-zh|workbuddy|https?:\/\//i)
+  assert.match(page.css, /hero-courtyard-sm\.webp/)
+})
+
+test('SEO JSON-LD serializer escapes script-breaking characters', () => {
   assert.equal(serializeJsonLd({ value: '</script>&\u2028' }), '{"value":"\\u003c/script\\u003e\\u0026\\u2028"}')
-  const flights = encounterProducts.find(item => item.code === 'TRAVEL-FLIGHTS-HOTELS')
-  assert.equal(flights?.ready, false)
-  assert.equal(encounterCardPath({ productCode: flights?.code, slug: flights?.slug }), '/wish')
-  const nginx = readFileSync(new URL('web.conf', root), 'utf8')
-  const liveRule = nginx.split('\n').filter(line => line.includes('airport-pickup|private-charter|local-guide|24-hour-support'))[0]
-  assert.ok(liveRule)
-  assert.doesNotMatch(liveRule, /flights-hotels|X-Robots-Tag/)
-  const reservedRule = nginx.slice(nginx.indexOf('location ~ ^/product/flights-hotels'))
-  assert.match(reservedRule, /X-Robots-Tag "noindex, nofollow"/)
 })

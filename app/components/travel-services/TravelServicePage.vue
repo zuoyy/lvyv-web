@@ -14,6 +14,7 @@ const pageLoaders = {
   'private-charter': () => import('~/data/travel-services/private-charter.json').then(module => module.default),
   'local-guide': () => import('~/data/travel-services/local-guide.json').then(module => module.default),
   '24-hour-support': () => import('~/data/travel-services/24-hour-support.json').then(module => module.default),
+  'flights-hotels': () => import('~/data/travel-services/flights-hotels.json').then(module => module.default),
 }
 const props = defineProps<{ slug: keyof typeof pageLoaders }>()
 const page = await pageLoaders[props.slug]()
