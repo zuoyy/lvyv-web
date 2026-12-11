@@ -10,6 +10,22 @@ import { encounterImage, encounterProductPath, encounterProducts } from '../shar
 import { citySignatureExperiences } from '../app/utils/citySignatureExperiences.ts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView } from '../app/utils/encounterPrice.ts'
 
+test('首页轮播三个 CTA 对应各自的区块，平滑停靠且不改写锚点', () => {
+  const pageSource = readFileSync(new URL('../app/pages/index.vue', import.meta.url), 'utf8')
+  for (const [label, id] of [
+    ['Explore China', 'services'],
+    ['Explore Our Services', 'catalog'],
+    ['Make a wish', 'wish'],
+  ]) {
+    assert.match(pageSource, new RegExp(`ctaLabel: '${label}',\\s*ctaTarget: '${id}'`))
+    assert.match(pageSource, new RegExp(`<section id="${id}"`))
+  }
+  assert.match(pageSource, /:href="`#\$\{slide\.ctaTarget\}`"[\s\S]*?@click\.prevent="scrollToHeroTarget\(slide\.ctaTarget\)"/)
+  assert.match(pageSource, /const top = section\.getBoundingClientRect\(\)\.top \+ window\.scrollY - navbarHeight/)
+  assert.match(pageSource, /window\.scrollTo\(\{ top, behavior: prefersReducedMotion\(\) \? 'instant' : 'smooth' \}\)/)
+  assert.doesNotMatch(pageSource, /transitionend|location\.hash|history\.(pushState|replaceState)/)
+})
+
 test('Encounters 目录价格兼容预渲染刷新、失败状态与 China SIM 套餐单位', () => {
   const pageSource = readFileSync(new URL('../app/pages/encounters/index.vue', import.meta.url), 'utf8')
   assert.match(pageSource, /href="#list" @click\.prevent="scrollToList"/)

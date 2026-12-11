@@ -44,14 +44,12 @@
               {{ slide.lede }}
             </p>
             <div class="slide-actions">
-              <NuxtLink v-if="slide.ctaTo.startsWith('/')" class="btn btn-lime" :to="slide.ctaTo">
-                {{ slide.ctaLabel }}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 12h14" />
-                  <path d="M12.5 6.5L18 12l-5.5 5.5" />
-                </svg>
-              </NuxtLink>
-              <a v-else class="btn btn-lime" :href="slide.ctaTo">
+              <a
+                class="btn btn-lime"
+                :href="`#${slide.ctaTarget}`"
+                :tabindex="activeSlide === index ? undefined : -1"
+                @click.prevent="scrollToHeroTarget(slide.ctaTarget)"
+              >
                 {{ slide.ctaLabel }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M4 12h14" />
@@ -97,7 +95,7 @@
       </div>
 
       <!-- ============ 2. SERVICES ============ -->
-      <section id="services" class="services">
+      <section id="services" class="services" tabindex="-1">
         <div class="home-container">
           <div class="jx-head reveal" :class="{ in: revealed['jx-head'] }" data-reveal="jx-head">
             <div>
@@ -252,7 +250,7 @@
       </section>
 
       <!-- ============ 3. WISH ============ -->
-      <section id="wish" class="wish">
+      <section id="wish" class="wish" tabindex="-1">
         <div class="wish-band">
           <div class="home-container">
             <div class="head-center reveal" :class="{ in: revealed['wish-head'] }" data-reveal="wish-head">
@@ -361,7 +359,7 @@
       </section>
 
       <!-- ============ 4. THREE KINDS OF SERVICE ============ -->
-      <section id="catalog" class="kinds">
+      <section id="catalog" class="kinds" tabindex="-1">
         <div class="home-container">
           <div class="kinds-head reveal" :class="{ in: revealed['kinds-head'] }" data-reveal="kinds-head">
             <span class="eyebrow">What you can book</span>
@@ -602,7 +600,7 @@ interface HeroSlide {
   lede: string
   ledeMaxWidth?: string
   ctaLabel: string
-  ctaTo: string
+  ctaTarget: 'services' | 'catalog' | 'wish'
 }
 
 interface ServiceItem {
@@ -668,7 +666,7 @@ const heroSlides: HeroSlide[] = [
     copy: 'Discover China, Your Way.',
     lede: 'One wish in. A real trip out.',
     ctaLabel: 'Explore China',
-    ctaTo: '#services'
+    ctaTarget: 'services'
   },
   {
     id: 'temple',
@@ -683,7 +681,7 @@ const heroSlides: HeroSlide[] = [
     copy: 'You bring the curiosity. We bring the rest.',
     lede: 'Local experiences, easy rides, real wellness — and the little things in between.',
     ctaLabel: 'Explore Our Services',
-    ctaTo: '#services'
+    ctaTarget: 'catalog'
   },
   {
     id: 'xian',
@@ -700,7 +698,7 @@ const heroSlides: HeroSlide[] = [
     lede: 'No forty-field forms. One sentence, then a real person builds it — and you see every step.',
     ledeMaxWidth: '50ch',
     ctaLabel: 'Make a wish',
-    ctaTo: '/wish'
+    ctaTarget: 'wish'
   }
 ]
 
@@ -1096,6 +1094,16 @@ const goSlide = (index: number) => {
   restartHeroTimer()
 }
 
+const scrollToHeroTarget = (id: HeroSlide['ctaTarget']) => {
+  const section = document.getElementById(id)
+  if (!section) return
+
+  const navbarHeight = Number.parseFloat(getComputedStyle(section).getPropertyValue('--home-scrolled-nav-height'))
+  const top = section.getBoundingClientRect().top + window.scrollY - navbarHeight
+  section.focus({ preventScroll: true })
+  window.scrollTo({ top, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+}
+
 const pauseHero = () => {
   heroPaused.value = true
   stopHeroTimer()
@@ -1357,6 +1365,23 @@ a {
   font-family: inherit;
   color: inherit;
   text-decoration: none;
+}
+
+#services,
+#catalog,
+#wish {
+  /* Match .navbar.scrolled; native anchors already include html's scroll-padding. */
+  --home-scrolled-nav-height: 68px;
+  scroll-margin-top: calc(var(--home-scrolled-nav-height) - 78px);
+}
+
+@media (max-width: 680px) {
+  #services,
+  #catalog,
+  #wish {
+    --home-scrolled-nav-height: var(--mobile-navbar-height, 64px);
+    scroll-margin-top: 0;
+  }
 }
 
 img {
