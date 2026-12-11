@@ -30,7 +30,7 @@
     </section>
 
     <section id="list" class="enc-list">
-      <div class="enc-bar">
+      <div ref="encBar" class="enc-bar" :class="{ 'is-stuck': isBarStuck }">
         <div class="container">
           <div class="enc-tabs" role="tablist" aria-label="Type of service">
             <button v-for="category in categories" :id="`enc-tab-${category.id}`" :key="category.id" class="enc-tab" :class="{ 'is-on': activeCategory === category.id }" type="button" role="tab" aria-controls="enc-panel" :aria-selected="activeCategory === category.id" :tabindex="activeCategory === category.id ? 0 : -1" @keydown="onTabKeydown($event, category.id)" @click="selectCategory(category.id)">{{ category.label }}</button>
@@ -92,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
@@ -178,6 +178,36 @@ const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: st
 
 const activeCategory = ref<CategoryId>('health')
 const activeCity = ref<CityId>('all')
+const encBar = ref<HTMLElement | null>(null)
+const isBarStuck = ref(false)
+let navResizeObserver: ResizeObserver | undefined
+let syncFrame = 0
+
+function syncEncounterNav() {
+  if (syncFrame) cancelAnimationFrame(syncFrame)
+  syncFrame = requestAnimationFrame(() => {
+    syncFrame = 0
+    const navbar = document.querySelector<HTMLElement>('.navbar')
+    if (!navbar || !encBar.value) return
+
+    const headerBottom = navbar.getBoundingClientRect().bottom
+    document.querySelector<HTMLElement>('.encounters-page')?.style.setProperty('--enc-nav-h', `${headerBottom}px`)
+    document.documentElement.style.setProperty('--enc-nav-h', `${headerBottom}px`)
+    isBarStuck.value = encBar.value.getBoundingClientRect().top <= headerBottom + 0.5
+  })
+}
+
+function finishEncounterAnchor() {
+  syncEncounterNav()
+  requestAnimationFrame(() => {
+    const list = document.querySelector<HTMLElement>('#list')
+    const navbar = document.querySelector<HTMLElement>('.navbar')
+    if (location.hash !== '#list' || !list || !navbar) return
+    const offset = list.getBoundingClientRect().top - navbar.getBoundingClientRect().bottom
+    if (Math.abs(offset) > 0.5) window.scrollBy({ top: offset, behavior: 'instant' })
+  })
+}
+
 const commerce = useCommerce()
 const { data: catalog, status: catalogStatus } = await useAsyncData<CatalogProduct[]>(
   'encounters-catalog-v2',
@@ -187,6 +217,28 @@ const { data: catalog, status: catalogStatus } = await useAsyncData<CatalogProdu
 const catalogState = ref<CatalogStatus>(catalogStatus.value)
 onMounted(() => {
   void refreshClientCatalog()
+})
+onMounted(() => {
+  syncEncounterNav()
+  const navbar = document.querySelector<HTMLElement>('.navbar')
+  if (navbar) {
+    navResizeObserver = new ResizeObserver(syncEncounterNav)
+    navResizeObserver.observe(navbar)
+    navbar.addEventListener('transitionrun', syncEncounterNav)
+    navbar.addEventListener('transitionend', finishEncounterAnchor)
+  }
+  window.addEventListener('scroll', syncEncounterNav, { passive: true })
+  window.addEventListener('resize', syncEncounterNav, { passive: true })
+})
+onBeforeUnmount(() => {
+  navResizeObserver?.disconnect()
+  const navbar = document.querySelector<HTMLElement>('.navbar')
+  navbar?.removeEventListener('transitionrun', syncEncounterNav)
+  navbar?.removeEventListener('transitionend', finishEncounterAnchor)
+  window.removeEventListener('scroll', syncEncounterNav)
+  window.removeEventListener('resize', syncEncounterNav)
+  document.documentElement.style.removeProperty('--enc-nav-h')
+  if (syncFrame) cancelAnimationFrame(syncFrame)
 })
 const catalogByCode = computed(() => new Map((catalog.value ?? []).map(product => [product.productCode, product])))
 const activeInfo = computed(() => categoryInfo[activeCategory.value])
@@ -334,8 +386,10 @@ useLvyvSeo({ title, description, path: '/encounters', image: '/images/encounters
 .encounters-page .enc-facts li b{display:block;font-family:var(--font-ui);font-size:10px;font-weight:700;line-height:1.6;letter-spacing:.16em;text-transform:uppercase;color:var(--forest)}
 .encounters-page .enc-facts li span{display:block;margin-top:6px;font-size:.83rem;line-height:1.55;color:var(--muted)}
 
-.encounters-page .enc-list{padding:0 0 112px!important;background:var(--white);scroll-margin-top:calc(var(--navh) + 6px)}
-.encounters-page .enc-bar{position:sticky;top:var(--navh);z-index:60;background:var(--white);border-bottom:1px solid var(--line);padding:20px 0 15px;transition:padding .25s var(--ease),box-shadow .25s var(--ease)}
+.encounters-page .enc-list{padding:0 0 112px!important;background:var(--white);scroll-margin-top:0}
+.encounters-page .enc-bar{position:sticky;top:var(--enc-nav-h,var(--navh));z-index:60;background:#fff;border-bottom:1px solid var(--line);padding:20px 0 15px;transition:padding .25s var(--ease),box-shadow .25s var(--ease)}
+:global(html:has(.encounters-page)){scroll-padding-top:var(--enc-nav-h,78px)}
+@media(max-width:680px){:global(html:has(.encounters-page)){scroll-padding-top:var(--enc-nav-h,64px)}}
 .encounters-page .enc-bar.is-stuck{padding:13px 0 11px;box-shadow:0 1px 0 var(--line),0 10px 26px rgba(16,84,70,.055)}
 .encounters-page .enc-tabs{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(22px,3.6vw,50px);overflow-x:auto;padding:0;scrollbar-width:none;-ms-overflow-style:none}
 .encounters-page .enc-tabs::-webkit-scrollbar{display:none}
