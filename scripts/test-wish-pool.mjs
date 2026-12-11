@@ -3,6 +3,16 @@ import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 
 const source = readFileSync(new URL('../app/utils/wishPoolOptions.ts', import.meta.url), 'utf8')
+const page = readFileSync(new URL('../app/pages/wish/index.vue', import.meta.url), 'utf8')
+for (const kind of ['city', 'date', 'pax', 'budget']) {
+  assert.ok(page.includes(`modal === '${kind}' && modalDraft`), `${kind} modal content branch must render`)
+}
+assert.match(page, /onDialogClose\s*=\s*\(\)\s*=>\s*\{\s*if\s*\(!dialog\.value\?\.open\)\s*clearModalDraft\(\)/)
+assert.match(page, /I know my dates/)
+assert.match(page, /v-model="modalDraft\.startDate"/)
+assert.match(page, /v-model="modalDraft\.endDate"/)
+assert.match(page, /v-model="modalDraft\.preferredMonth"/)
+assert.match(page, /v-model="modalDraft\.durationCode"/)
 const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText
 const exports = {}
 new Function('exports', code)(exports)

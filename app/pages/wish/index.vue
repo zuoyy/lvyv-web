@@ -76,7 +76,7 @@
       <div class="trust"><span><svg class="icon"><use href="#person" /></svg>Real Local Designers</span><span><svg class="icon"><use href="#heart" /></svg>Made Around You</span><span><svg class="icon"><use href="#chat" /></svg>Personal Support</span></div>
     </div>
 
-    <dialog ref="dialog" class="modal" @click.self="closeDialog" @close="clearModalDraft">
+    <dialog ref="dialog" class="modal" @click.self="closeDialog" @close="onDialogClose">
       <div class="modalhead"><h2>{{ modalTitle }}</h2><button type="button" class="close" aria-label="Close dialog" @click="closeDialog">×</button></div>
       <div class="modalbody">
         <template v-if="modal === 'legal'">
@@ -191,6 +191,7 @@ const toggleModalValue = (key: 'cities', value: string) => {
 const showLegal = (kind: 'privacy' | 'health') => openDialog('legal', kind === 'privacy' ? 'Privacy Policy' : 'Health Information Notice')
 const clearModalDraft = () => { modalDraft.value = null; modalError.value = '' }
 const closeDialog = () => { dialog.value?.close(); clearModalDraft() }
+const onDialogClose = () => { if (!dialog.value?.open) clearModalDraft() }
 const confirmDialog = () => {
   if (modal.value === 'sample' && samplePending.value) draft.description = samplePending.value
   if (modalDraft.value && ['city', 'date', 'pax', 'budget'].includes(modal.value)) {
@@ -249,6 +250,8 @@ useLvyvSeo({ title: 'The Wish Pool - LVYV Travel', description: 'Tell us what yo
 .wish-pool-page .modal{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d1d1d}
 .wish-pool-page .modal button,.wish-pool-page .modal input,.wish-pool-page .modal textarea,.wish-pool-page .modal select,.wish-pool-page .modal label,.wish-pool-page .modal a,.wish-pool-page .modal p,.wish-pool-page .modal span,.wish-pool-page .modal output,.wish-pool-page .modal strong{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none}
 .wish-pool-page .modalhead h2{font-family:Didot,"Bodoni MT",Georgia,serif;color:#16332a;font-size:29px;font-weight:700;line-height:1.13;letter-spacing:-.6px}
+.wish-pool-page .close{width:34px;height:34px;min-width:34px;flex:0 0 34px;aspect-ratio:1;border-radius:50%;background:var(--soft);color:var(--green);border:0;font-size:23px;line-height:1;outline:none}
+.wish-pool-page .close:focus-visible{outline:3px solid #6a9e53;outline-offset:3px}
 .wish-pool-page .modalbody p.pax-intro,.wish-pool-page .modalbody p.budget-intro{margin:12px 0;color:#54685c;font-size:12px;line-height:1.55}
 .wish-pool-page .pax-unknown{display:flex;align-items:center;gap:9px;margin:0;color:#345a49;font-size:13px}
 .wish-pool-page .pax-unknown input{accent-color:#105446}
@@ -258,13 +261,14 @@ useLvyvSeo({ title: 'The Wish Pool - LVYV Travel', description: 'Tell us what yo
 .wish-pool-page .countcopy p{margin:12px 0;color:#54685c;font-size:12px;line-height:1.55}
 .wish-pool-page .counter{display:flex;align-items:center;gap:12px}
 .wish-pool-page .counter button{width:35px;height:35px;padding:0;border:1px solid #b8cdbd;border-radius:50%;background:#fff;color:#105446;font-size:20px;line-height:1}
+@media(max-width:650px){.wish-pool-page .counter button{border-color:#c3d2c8}}
 .wish-pool-page .counter button:disabled{opacity:.4;cursor:not-allowed}
 .wish-pool-page .counter output{min-width:24px;text-align:center;color:#1d1d1d;font-size:15px;font-weight:400}
 .wish-pool-page .budget-intro{margin-bottom:4px!important}
 .wish-pool-page .modalfoot .btn{font-size:15px;line-height:normal}
 .wish-pool-page .radios{display:grid;gap:8px}
 .wish-pool-page .budget-option{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #cddacf;border-radius:10px;color:#16332a;font-size:13px;font-weight:500;line-height:1.55;cursor:pointer}
-.wish-pool-page .budget-option:has(input:checked){border-color:#83ad62;background:#e4f4cf;color:#154d36;font-weight:650}
+.wish-pool-page .budget-option:has(input:checked){border-color:var(--line);background:#fff;color:var(--ink);font-weight:500}
 .wish-pool-page .budget-option input{margin:0;accent-color:#105446}
 @media(max-width:650px){.wish-pool-page .main{padding-bottom:105px}.wish-pool-page .submitarea{position:fixed;bottom:0;left:0;right:0;z-index:8;margin:0;padding:10px 15px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;box-shadow:0 -5px 18px #2343310a}.wish-pool-page .submitarea .send{padding:12px}.wish-pool-page .submitarea .footnote{font-size:10px;margin:4px 0 0}}
 </style>
