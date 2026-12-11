@@ -94,7 +94,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { CatalogProduct } from '~/composables/useCommerce'
-import { encounterProducts } from '~~/shared/utils/encounterProducts'
+import { encounterCardPath, encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
 
 type CategoryId = 'health' | 'local' | 'travel'
@@ -133,11 +133,11 @@ const cards: EncounterCard[] = [
   { id: '15', category: 'local', city: 'xian', title: 'Terracotta Warrior Clay Craft', chineseTitle: '兵马俑陶塑手作', description: 'The same clay and the same moulds the pits were built with. You shape one of your own, paint it, and carry it out in a box.', meta: ['2 hours', 'Real clay & moulds'], image: 'terracotta', alt: 'Travellers in orange aprons shaping clay figurines at a long workshop table, shelves of finished pieces behind', slug: 'xian-terracotta-clay-craft', priceUnit: 'per person' },
   { id: '16', category: 'local', city: 'xian', title: 'Hanfu & City Wall at Sunset', chineseTitle: '汉服妆造与城墙漫步', description: 'Full dress and styling, then the Ming wall as the light drops. A photographer walks with you; five retouched frames come back the next day.', meta: ['2 hours', 'Styling & photos'], image: 'hanfu', alt: "Three women in Tang-dynasty hanfu inside a painted hall in Xi'an", slug: 'xian-hanfu-city-wall-walk', priceUnit: 'per person' },
   { id: '17', category: 'travel', city: 'all', title: 'China SIM Card', chineseTitle: 'SIM 卡订购与安装', description: 'A physical SIM, installed and activated with your passport when you arrive. Your maps, messages and everyday apps are ready before you leave the airport.', meta: ['In person', '3-minute setup'], image: 'sim', alt: "A traveller's hand holding a phone with Chinese apps installed, on a city street in China", productCode: 'CHINA-SIM', priceUnit: 'per plan, from' },
-  { id: '18', category: 'travel', city: 'all', title: 'Flights & Hotels', chineseTitle: '机票与酒店代订', description: 'Flights that fit the trip and hotels chosen around where you need to be. If plans move, a person makes the call for you — not a support queue.', meta: ['Human changes', '3 hotel tiers'], image: 'hotel', alt: 'The lobby of a contemporary hotel, with reception desks and low lounge seating', priceUnit: 'per trip', quoted: true },
-  { id: '19', category: 'travel', city: 'all', title: 'Airport Pickup & Drop-off', chineseTitle: '接送机服务', description: 'A driver at the exit with your name, help with the bags, and a schedule built around your flight — including the one that lands late.', meta: ['Name board', '60 min waiting'], image: 'pickup', alt: 'A driver holding a welcome sign in an airport arrivals hall, a black sedan waiting behind him', priceUnit: 'per transfer', quoted: true },
-  { id: '20', category: 'travel', city: 'all', title: 'Private Charter', chineseTitle: '包车服务', description: 'A car and driver by the day — cross-city, several stops, stop when you like. The driver knows the roads, you keep the timetable.', meta: ['Daily rate', '5–7 seats'], image: 'charter', alt: 'A black Toyota Alphard chartered for the day, parked at the entrance of a luxury hotel', priceUnit: 'per day', quoted: true },
-  { id: '21', category: 'travel', city: 'all', title: 'Local Guide Booking', chineseTitle: '当地导游代订', description: 'A guide matched to your city, language and interests. A full day together, built around the places you actually want to see.', meta: ['8-hour day', 'Chinese & English'], image: 'guide', alt: "A lakeside walk under willows in Beijing's Shichahai quarter", priceUnit: 'per day', quoted: true },
-  { id: '22', category: 'travel', city: 'all', title: '24-Hour Support', chineseTitle: '微信 / WhatsApp 24 小时咨询', description: 'One person to message when something changes — late arrivals, a missed connection, or a question you need answered now.', meta: ['One person', '24/7 chat'], image: 'support', alt: 'Hands replying to a message on a phone at a desk at night, a cup of tea beside them', priceUnit: 'per trip', quoted: true },
+  { id: '18', category: 'travel', city: 'all', title: 'Flights & Hotels', chineseTitle: '机票与酒店代订', description: 'Flights that fit the trip and hotels chosen around where you need to be. If plans move, a person makes the call for you — not a support queue.', meta: ['Human changes', '3 hotel tiers'], image: 'hotel', alt: 'The lobby of a contemporary hotel, with reception desks and low lounge seating', slug: 'flights-hotels', productCode: 'TRAVEL-FLIGHTS-HOTELS', priceUnit: 'per trip', quoted: true },
+  { id: '19', category: 'travel', city: 'all', title: 'Airport Pickup & Drop-off', chineseTitle: '接送机服务', description: 'A driver at the exit with your name, help with the bags, and a schedule built around your flight — including the one that lands late.', meta: ['Name board', '60 min waiting'], image: 'pickup', alt: 'A driver holding a welcome sign in an airport arrivals hall, a black sedan waiting behind him', slug: 'airport-pickup', productCode: 'TRAVEL-AIRPORT-PICKUP', priceUnit: 'per transfer', quoted: true },
+  { id: '20', category: 'travel', city: 'all', title: 'Private Charter', chineseTitle: '包车服务', description: 'A car and driver by the day — cross-city, several stops, stop when you like. The driver knows the roads, you keep the timetable.', meta: ['Daily rate', '5–7 seats'], image: 'charter', alt: 'A black Toyota Alphard chartered for the day, parked at the entrance of a luxury hotel', slug: 'private-charter', productCode: 'TRAVEL-PRIVATE-CHARTER', priceUnit: 'per day', quoted: true },
+  { id: '21', category: 'travel', city: 'all', title: 'Local Guide Booking', chineseTitle: '当地导游代订', description: 'A guide matched to your city, language and interests. A full day together, built around the places you actually want to see.', meta: ['8-hour day', 'Chinese & English'], image: 'guide', alt: "A lakeside walk under willows in Beijing's Shichahai quarter", slug: 'local-guide', productCode: 'TRAVEL-LOCAL-GUIDE', priceUnit: 'per day', quoted: true },
+  { id: '22', category: 'travel', city: 'all', title: '24-Hour Support', chineseTitle: '微信 / WhatsApp 24 小时咨询', description: 'One person to message when something changes — late arrivals, a missed connection, or a question you need answered now.', meta: ['One person', '24/7 chat'], image: 'support', alt: 'Hands replying to a message on a phone at a desk at night, a cup of tea beside them', slug: '24-hour-support', productCode: 'TRAVEL-24H-SUPPORT', priceUnit: 'per trip', quoted: true },
 ]
 
 const categories: { id: CategoryId; label: string }[] = [
@@ -315,9 +315,7 @@ function onTabKeydown(event: KeyboardEvent, category: CategoryId) {
 }
 
 function cardPath(card: EncounterCard) {
-  if (card.slug) return '/product/' + card.slug
-  if (card.productCode === 'CHINA-SIM') return '/product/china-sim'
-  return '/wish/create'
+  return encounterCardPath(card)
 }
 
 function priceViewFor(card: EncounterCard) {

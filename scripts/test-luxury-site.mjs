@@ -334,7 +334,16 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         assert.match(response.headers.get('cache-control'), /no-store/)
         const html = await response.text()
         assert.ok(html.includes(`rel="canonical" href="https://www.lvyv.com${path}"`), path)
-        if (pilots.has(product.code)) {
+        if (!product.ready) {
+          assert.match(html, new RegExp(`Service #${product.serviceNumber}`))
+          assert.match(html, /Coming soon/)
+          assert.match(html, /Landing page in development/)
+          assert.match(html, /currently arranged by custom quote/)
+          assert.match(html, /href="\/wish\/create"[^>]*>Write your wish/)
+          assert.match(html, /href="\/encounters"[^>]*>Back to Encounters/)
+          assert.match(html, /name="robots" content="noindex, nofollow"/)
+          assert.doesNotMatch(html, /Continue to checkout|This encounter is currently unavailable/)
+        } else if (pilots.has(product.code)) {
           assert.match(html, /<input[^>]*type="date"/)
           assert.match(html, /Continue to checkout/)
           assert.doesNotMatch(html, /name="robots" content="noindex/)
