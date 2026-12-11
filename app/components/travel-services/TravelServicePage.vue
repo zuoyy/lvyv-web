@@ -20,6 +20,11 @@ const props = defineProps<{ slug: keyof typeof pageLoaders }>()
 const page = await pageLoaders[props.slug]()
 const pageRoot = ref<HTMLElement | null>(null)
 let cleanup: (() => void) | undefined
+const layoutCalibration = `
+.travel-service-page .hero-eyebrow{display:table}
+.travel-service-page .tl-time{display:block;width:max-content}
+.travel-service-page .tl-phase{vertical-align:top}
+`
 
 useLvyvSeo({
   title: `${page.title} · LVYV Travel Services`,
@@ -30,7 +35,7 @@ useLvyvSeo({
   jsonLd: webPageJsonLd(page.title, page.description, `/product/${page.slug}`),
 })
 useHead({
-  style: [{ key: `travel-service-${page.slug}`, innerHTML: page.css }],
+  style: [{ key: `travel-service-${page.slug}`, innerHTML: `${page.css}${layoutCalibration}` }],
 })
 
 onMounted(() => {

@@ -40,6 +40,9 @@ test('prototype shell is removed and shared page handles site footer and request
   assert.match(component, /querySelectorAll<HTMLElement>\('\.faq-q'\)/)
   assert.match(component, /mailto:lin@lvyv\.com/)
   assert.match(component, /navigator\.clipboard\.writeText/)
+  assert.match(component, /\.travel-service-page \.hero-eyebrow\{display:table\}/)
+  assert.match(component, /\.travel-service-page \.tl-time\{display:block;width:max-content\}/)
+  assert.match(component, /\.travel-service-page \.tl-phase\{vertical-align:top\}/)
   for (const slug of slugs) {
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
     assert.doesNotMatch(page.markup, /<header|<footer|data-lang-toggle/i)
