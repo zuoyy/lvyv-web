@@ -19,7 +19,8 @@
     "test:encounter-reserved": "node --experimental-strip-types --test scripts/test-encounter-reserved-products.mjs",
     "test:wish": "node scripts/test-wish-pool.mjs",
     "postinstall": "nuxt prepare",
-    "test:share": "node --test scripts/test-activity-share.mjs"
+    "test:share": "node --test scripts/test-activity-share.mjs",
+    "test:christmas": "node --experimental-strip-types --test scripts/test-christmas.mjs"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",

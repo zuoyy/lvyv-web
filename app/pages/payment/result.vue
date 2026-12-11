@@ -32,13 +32,13 @@ const bookingPending = computed(() => paidOrder.value?.status === 'PAID'
 const terminalFailure = computed(() => ['FAILED','EXPIRED','REVIEW_REQUIRED'].includes(payment.value?.status || ''))
 const retryableFailure = computed(() => ['FAILED','EXPIRED'].includes(payment.value?.status || ''))
 const returnPath = computed(() => {
-  if (succeeded.value) return { path: '/orders' }
+  if (succeeded.value) return route.query.returnTo === '/campaigns/christmas' ? { path: '/campaigns/christmas', query: { orderNo: payment.value?.orderNo || paidOrder.value?.orderNo } } : { path: '/orders' }
   const order = payment.value?.orderNo
   if (retryableFailure.value && order) return { path: `/orders/${encodeURIComponent(order)}/pay` }
   return { path: '/orders', query: order ? { order } : {} }
 })
 const actionLabel = computed(() => {
-  if (succeeded.value) return 'View my orders'
+  if (succeeded.value) return route.query.returnTo === '/campaigns/christmas' ? 'Return to the bundle' : 'View my orders'
   return retryableFailure.value ? 'Try another payment method' : 'View order status'
 })
 const title = computed(() => {

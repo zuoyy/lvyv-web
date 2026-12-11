@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import ts from 'typescript'
 
 const source = readFileSync(new URL('../app/pages/login.vue', import.meta.url), 'utf8')
@@ -15,7 +15,7 @@ const compiled = ts.transpileModule(source.replaceAll('import.meta.client', 'fal
 function setup(login = async () => {}) {
   const exported = {}, requests = [], redirects = [], mounted = []
   runInNewContext(compiled, {
-    exports: exported, ref, watch, Error,
+    exports: exported, computed, ref, watch, Error,
     definePageMeta: () => {}, useNoIndex: () => {}, onMounted: callback => mounted.push(callback),
     useRoute: () => ({ query: { redirect: '/checkout?product=trip-1' } }),
     useMemberAuth: () => ({ login: async (...args) => { requests.push(args); await login() } }),

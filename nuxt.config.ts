@@ -55,6 +55,9 @@ export default defineNuxtConfig({
       '/encounters/**': { prerender: false },
       '/cities': { prerender: true, headers: { 'cache-control': 'no-store, max-age=0' } },
       '/cities/_payload.json': { prerender: true },
+      '/campaigns/**': { prerender: false },
+      '/campaigns/christmas': { prerender: true },
+      '/campaigns/christmas/_payload.json': { prerender: true },
       '/product/**': { prerender: false, headers: { 'cache-control': 'no-store, max-age=0' } },
       '/product/china-sim': { prerender: true },
       '/product/china-sim/_payload.json': { prerender: true },
@@ -85,7 +88,7 @@ export default defineNuxtConfig({
       failOnError: true,
       concurrency: 4,
       routes: [
-        '/encounters', '/cities', '/product/china-sim', '/chengdu-pandas-and-tea', '/xian-terracotta-and-tang',
+        '/encounters', '/cities', '/campaigns/christmas', '/product/china-sim', '/chengdu-pandas-and-tea', '/xian-terracotta-and-tang',
         '/terms',
         '/intellectual-property-rights'
       ],

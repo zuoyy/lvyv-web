@@ -228,6 +228,8 @@ const commerce = useTourCommerce()
 const store = useCommerce()
 const auth = useMemberAuth()
 const route = useRoute()
+const paymentReturnQuery = () => (typeof route !== 'undefined' && route.query?.returnTo === '/campaigns/christmas') || (typeof window !== 'undefined' && window.sessionStorage?.getItem('payment-return-to') === '/campaigns/christmas') ? { returnTo: '/campaigns/christmas' } : {}
+const paymentResultUrl = (no: string) => `/payment/result?paymentNo=${encodeURIComponent(no)}${paymentReturnQuery().returnTo ? '&returnTo=%2Fcampaigns%2Fchristmas' : ''}`
 const order = ref<StoreOrder>()
 const channels = ref<PaymentChannelView[]>([])
 const channelOptions = ref<PaymentOptionsView['channels']>([])
@@ -455,7 +457,7 @@ async function callback(channel: EmbeddedChannel, data: unknown) {
       walletArmed.value = false
       session.value = undefined
       // 同步返回已完成校验，结果页继续等待异步通知；不把钱包授权当作支付成功。
-      await navigateTo(`/payment/result?paymentNo=${encodeURIComponent(paymentNo.value)}`)
+      await navigateTo(paymentResultUrl(paymentNo.value))
       return
     }
   } catch {
@@ -479,7 +481,7 @@ function startPolling() {
       if (['SUCCEEDED', 'FAILED', 'EXPIRED', 'REVIEW_REQUIRED'].includes(payment.status)) {
         clearInterval(pollTimer)
         pollTimer = undefined
-        await navigateTo(`/payment/result?paymentNo=${encodeURIComponent(current)}`)
+        await navigateTo(paymentResultUrl(current))
       }
     } catch {
       // 仅重试状态查询，失败时不重复创建
@@ -872,7 +874,7 @@ async function load() {
       const query = existing?.status === 'SUCCEEDED'
         ? { paymentNo: existing.paymentNo }
         : { orderNo: loadedOrder.orderNo }
-      await navigateTo({ path: '/payment/result', query }, { replace: true })
+      await navigateTo({ path: '/payment/result', query: { ...query, ...paymentReturnQuery() } }, { replace: true })
       return
     }
     if (loadedOrder.status !== 'PENDING_PAYMENT') return
@@ -889,7 +891,7 @@ async function load() {
       locked.value = true
       loading.value = false
       if (['SUCCEEDED', 'EXPIRED', 'REVIEW_REQUIRED'].includes(existing.status)) {
-        await navigateTo(`/payment/result?paymentNo=${encodeURIComponent(existing.paymentNo)}`)
+        await navigateTo(paymentResultUrl(existing.paymentNo))
         return
       }
       sdkMessage.value = 'Confirming your existing payment status...'
@@ -918,6 +920,7 @@ async function load() {
 }
 
 onMounted(() => {
+  if (typeof route !== 'undefined' && route.query?.returnTo === '/campaigns/christmas') sessionStorage.setItem('payment-return-to', '/campaigns/christmas')
   window.history.replaceState(window.history.state, '', `/orders/${encodeURIComponent(String(route.params.orderNo))}/pay`)
   stopCardFormReady = observeCardFormReady(window,
     () => selected.value === 'CREDIT_CARD' ? session.value?.sandbox : undefined,
