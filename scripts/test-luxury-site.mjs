@@ -6,7 +6,8 @@ import { createServer, request as httpRequest } from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 import { luxuryPageError } from '../shared/utils/luxurySite.ts'
-import { encounterProductPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
+import { encounterImage, encounterProductPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
+import { citySignatureExperiences } from '../app/utils/citySignatureExperiences.ts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView } from '../app/utils/encounterPrice.ts'
 
 test('Encounters 目录价格兼容预渲染刷新、失败状态与 China SIM 套餐单位', () => {
@@ -329,6 +330,13 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         }
         if (product.kind === 'route') {
           if (cityRoutes.has(path)) {
+            const cityRoute = Object.values(citySignatureExperiences).find(route => route.productCode === product.code)
+            assert.ok(cityRoute, path)
+            const expectedImage = `https://www.lvyv.com${cityRoute.image}`
+            assert.ok(html.includes(`property="og:image" content="${expectedImage}"`), path)
+            assert.ok(html.includes(`name="twitter:image" content="${expectedImage}"`), path)
+            assert.doesNotMatch(expectedImage, /\/\/\/|\.webp\.webp/)
+            assert.equal(encounterImage(cityRoute.image), cityRoute.image)
             assert.match(html, /<main\b[^>]*class="experience-page"/, path)
             assert.match(html, /<header\b[^>]*class="navbar"/, path)
             assert.match(html, /<footer\b[^>]*class="home-foot"/, path)

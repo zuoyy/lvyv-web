@@ -32,7 +32,8 @@
           <span class="k">{{ experience.kicker }}</span>
           <p class="xp-price">{{ priceText }}<small v-if="sku">{{ experience.priceUnit }}</small></p>
           <ul class="xp-facts"><li v-for="fact in experience.facts" :key="fact[0]"><span>{{ fact[0] }}</span><b>{{ fact[1] }}</b></li></ul>
-          <button v-if="isBookable" class="btn xp-cta" type="button" @click="booking?.open()">{{ action.label }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M12.5 6.5L18 12l-5.5 5.5"/></svg></button>
+          <button v-if="priceStatus === 'pending'" class="btn xp-cta" type="button" disabled>{{ action.label }}</button>
+          <button v-else-if="isBookable" class="btn xp-cta" type="button" @click="booking?.open()">{{ action.label }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M12.5 6.5L18 12l-5.5 5.5"/></svg></button>
           <NuxtLink v-else class="btn xp-cta" to="/wish">{{ action.label }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M12.5 6.5L18 12l-5.5 5.5"/></svg></NuxtLink>
           <NuxtLink class="xp-alt" :to="questionPath">Ask a question first</NuxtLink>
           <p class="xp-fine">{{ isBookable ? 'Your preferred date is confirmed with our team once payment is received.' : 'Tell us what you have in mind and our team will help plan it.' }}</p>
@@ -64,6 +65,7 @@ import { computed, onMounted } from 'vue'
 import { cityBookingAction, cityPriceLabel, citySignatureExperiences, resolveCityPriceStatus, type CitySignatureExperienceId } from '~/utils/citySignatureExperiences'
 import { encounterProducts } from '~~/shared/utils/encounterProducts'
 import { webPageJsonLd } from '~/composables/useSeo'
+import { serializeJsonLd } from '~~/shared/utils/seoJson'
 
 const props = defineProps<{ routeId: CitySignatureExperienceId }>()
 const experience = computed(() => citySignatureExperiences[props.routeId])
@@ -79,25 +81,21 @@ const isBookable = computed(() => !!sku.value)
 const priceStatus = computed(() => resolveCityPriceStatus(status.value, !!sku.value))
 const priceText = computed(() => cityPriceLabel(priceStatus.value, sku.value?.price, 'USD'))
 const metaPrice = computed(() => priceStatus.value === 'available' ? `From ${priceText.value}` : priceText.value)
-const action = computed(() => cityBookingAction(isBookable.value))
+const action = computed(() => cityBookingAction(priceStatus.value))
 const otherExperiences = computed(() => experience.value.otherIds.map(id => citySignatureExperiences[id as CitySignatureExperienceId]))
-const questionPath = '/#contact'
+const questionPath = '/wish'
 const bookingName = computed(() => productName.value || experience.value.titleParts.join(''))
 onMounted(() => {
   if (status.value === 'error' && !sku.value) void refresh()
 })
 useHead(() => ({
-  script: [{ key: 'city-route-jsonld', type: 'application/ld+json', innerHTML: JSON.stringify(webPageJsonLd(
+  script: [{ key: 'city-route-jsonld', type: 'application/ld+json', innerHTML: serializeJsonLd(webPageJsonLd(
     `${bookingName.value} · ${experience.value.city} | LVYV`, experience.value.lead, `/product/${experience.value.slug}`,
   )) }],
 }))
 </script>
 
 <style scoped>
-@font-face{font-family:'Inter Tight';src:url('../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:'Inter Tight';src:url('../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-500-normal.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:'Inter Tight';src:url('../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-600-normal.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:'Inter Tight';src:url('../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-700-normal.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
 .experience-page{--white:#fff;--paper:#f8f8f8;--lime:#cff380;--lime-deep:#b9e45c;--forest:#105446;--forest-deep:#0b3a30;--forest-ink:#0d2c25;--ink:#16332a;--muted:#54685c;--line:#e2e9e0;--line-soft:#eef3ec;--font-heading:'Didot','Bodoni Moda','Playfair Display',Georgia,'Songti SC',serif;--font-body:'Inter','Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--font-ui:'Inter Tight','Inter','PingFang SC','Microsoft YaHei',sans-serif;--navh:78px;color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;background:var(--white);-webkit-font-smoothing:antialiased}
 .experience-page *{box-sizing:border-box}
 .experience-page section{padding:0}
@@ -161,6 +159,6 @@ useHead(() => ({
 .experience-page .xp-swap h3 em{color:var(--ink)}
 .experience-page .xp-swap span{display:block;margin-top:5px;font-family:var(--font-ui);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8b9d92}
 @media(max-width:1080px){.experience-page .xp-grid{grid-template-columns:1.4fr .9fr}.experience-page .xp-swap{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.experience-page .xp-hero{height:auto;min-height:340px;padding:var(--navh) 0 0}.experience-page .xp-hero-in{position:relative;left:auto;right:auto;bottom:auto;padding:34px 0 40px}.experience-page .xp-hero>img,.experience-page .xp-hero::after{inset:var(--navh) 0 0;height:auto}.experience-page .xp-body{padding:44px 0 56px}.experience-page .xp-grid{grid-template-columns:1fr;gap:34px}.experience-page .xp-book{position:static}.experience-page .xp-inc{grid-template-columns:1fr}.experience-page .xp-more{padding:48px 0 56px}}
+@media(max-width:900px){.experience-page .xp-hero{height:auto;min-height:340px;padding:var(--navh) 0 0}.experience-page .xp-hero-in{position:relative;left:auto;right:auto;bottom:auto;padding:34px 0 40px}.experience-page .xp-hero>img,.experience-page .xp-hero::after{inset:var(--navh) 0 0;height:calc(100% - var(--navh))}.experience-page .xp-body{padding:44px 0 56px}.experience-page .xp-grid{grid-template-columns:1fr;gap:34px}.experience-page .xp-book{position:static}.experience-page .xp-inc{grid-template-columns:1fr}.experience-page .xp-more{padding:48px 0 56px}}
 @media(max-width:680px){.experience-page .xp-hero h1{font-size:clamp(1.35rem,6vw,1.7rem)}.experience-page .xp-meta{gap:8px 18px}.experience-page .xp-swap{grid-template-columns:1fr}.experience-page .xp-swap img{height:190px}.experience-page .xp-lead,.experience-page .xp-quote{font-size:.92rem}}
 </style>

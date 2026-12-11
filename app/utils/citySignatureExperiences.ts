@@ -72,25 +72,25 @@ export const citySignatureExperiences: Record<CitySignatureExperienceId, CitySig
     otherIds: ['pharmacy', 'ritual', 'wrist'],
   },
   hospital: {
-    id: 'hospital', slug: 'beijing-wrist-tcm-day', productCode: 'ENC-BJ-WRIST-TCM-DAY', kicker: 'Signature · Xi’an',
+    id: 'hospital', slug: 'beijing-wrist-tcm-day', productCode: 'ENC-BJ-WRIST-TCM-DAY', kicker: 'Signature · Beijing',
     titleParts: ['The doctor who reads your wrist ', '· hospital'], image: '/images/cities/enc-real-checkup.webp', alt: 'A doctor and a patient talking through a check-up',
-    city: 'Xi’an', duration: '1 day', group: 'Private, 1–2', priceUnit: 'per person · one day',
+    city: 'Beijing', duration: '1 day', group: 'Private, 1–2', priceUnit: 'per person · one day',
     lead: 'The same fifty seconds, in a top-tier hospital’s TCM wing instead of a shop: senior physician, hospital records, English report, and someone with you so the queue never becomes the story.',
     quote: '“Fifty seconds of pulse reading told a doctor more about me than ten years with my GP.”',
     includes: [['Senior physician', 'TCM department, hospital appointment'], ['Hospital file', 'Records you can take with you'], ['English report', 'Signed, with the physician’s notes'], ['Coordinator', 'Registration, queue, pharmacy, all of it'], ['Follow-up', 'One video call, two weeks later']],
-    facts: [['Duration', 'Half a day'], ['City', 'Xi’an'], ['Group', 'Private, 1–2'], ['Setting', 'Top-tier hospital']],
+    facts: [['Duration', 'Half a day'], ['City', 'Beijing'], ['Group', 'Private, 1–2'], ['Setting', 'Top-tier hospital']],
     days: [['Register', 'With the coordinator', 'No queue for you: paperwork done before you arrive.'], ['Consult', 'Physician, 40 minutes', 'Pulse, tongue, history, and a written plan.'], ['Collect', 'Pharmacy and report', 'Herbs or patent medicine dispensed; report in your hand before you leave.']],
     notes: ['Bring previous test results if you have them, in any language.', 'Hospital appointments are weekday mornings only.', 'This is a consultation, not a second opinion on a serious diagnosis.'],
     otherIds: ['pharmacy', 'ritual', 'wrist'],
   },
   face: {
-    id: 'face', slug: 'beijing-new-face-same-day', productCode: 'ENC-BJ-NEW-FACE-SAME-DAY', kicker: 'Signature · Xi’an',
+    id: 'face', slug: 'beijing-new-face-same-day', productCode: 'ENC-BJ-NEW-FACE-SAME-DAY', kicker: 'Signature · Beijing',
     titleParts: ['New face, ', 'same day'], image: '/images/cities/enc-real-eye.webp', alt: 'A patient at an eye test in an optometry clinic',
-    city: 'Xi’an', duration: '1 day', group: 'Private, 1–2', priceUnit: 'per person · one day',
+    city: 'Beijing', duration: '1 day', group: 'Private, 1–2', priceUnit: 'per person · one day',
     lead: 'One afternoon, three things done: teeth cleaned, eyes tested, glasses chosen and cut while you wait. The kind of errand that takes three weeks at home.',
     quote: '“One afternoon: a cleaning, an eye test, three pairs of glasses. Forty-seven dollars.”',
     includes: [['Dental cleaning', 'Ultrasonic scale and polish'], ['Eye test', 'Full refraction, pressure check'], ['Three pairs', 'Frames and lenses, cut on site'], ['Interpreter', 'At both counters'], ['Delivery', 'To your hotel, or the airport on your way out']],
-    facts: [['Duration', 'One afternoon'], ['City', 'Xi’an'], ['Group', 'Private, 1–2'], ['Glasses', 'Ready in 2–4 hours']],
+    facts: [['Duration', 'One afternoon'], ['City', 'Beijing'], ['Group', 'Private, 1–2'], ['Glasses', 'Ready in 2–4 hours']],
     days: [['14:00', 'Dental', 'Scale, polish, and a look at anything that worries you.'], ['15:30', 'Eye test', 'Refraction, pressure, and a conversation about what you actually use glasses for.'], ['16:30', 'Frames', 'Chosen, measured, cut. Collect before dinner or have them sent to the hotel.']],
     notes: ['Bring your current prescription if you have one — it shortens the exam.', 'Bring the glasses you wear now, even if the lenses are scratched.', 'Crowns and implants need a second visit; this route is cleaning only.'],
     otherIds: ['pharmacy', 'ritual', 'wrist'],
@@ -108,8 +108,10 @@ export function cityPriceLabel(status: CityPriceStatus, price?: number, currency
   if (status === 'pending') return 'Checking price…'
   if (status === 'error') return 'Price unavailable'
   if (status === 'unavailable' || typeof price !== 'number' || !Number.isFinite(price)) return 'Currently unavailable'
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(price)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 2 }).format(price)
 }
-export function cityBookingAction(available: boolean) {
-  return available ? { label: 'Book this route', wish: false } : { label: 'Write your wish', wish: true }
+export function cityBookingAction(status: CityPriceStatus) {
+  if (status === 'pending') return { label: 'Checking price…', wish: false, disabled: true }
+  if (status === 'available') return { label: 'Book this route', wish: false, disabled: false }
+  return { label: 'Write your wish', wish: true, disabled: false }
 }

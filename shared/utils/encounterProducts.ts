@@ -37,4 +37,6 @@ export const encounterProducts: EncounterProduct[] = [
 ]
 
 export const encounterProductPath = (product: EncounterProduct) => '/product/' + product.slug
-export const encounterImage = (name: string) => '/images/encounters/wellness/' + name + '.webp'
+export const encounterImage = (name: string) => /^(?:\/|https?:\/\/)/i.test(name)
+  ? name
+  : '/images/encounters/wellness/' + name + '.webp'
