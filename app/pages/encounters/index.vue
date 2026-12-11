@@ -37,7 +37,7 @@
           </div>
           <div class="enc-citybar">
             <div v-if="activeCategory !== 'travel'" class="enc-cities" role="group" aria-label="Filter by city">
-              <button v-for="city in cities" :key="city.id" class="enc-city" :class="{ 'is-on': activeCity === city.id }" type="button" :aria-pressed="activeCity === city.id" @click="activeCity = city.id">{{ city.label }} <i>{{ cityCount(city.id) }}</i></button>
+              <button v-for="city in cities" :key="city.id" class="enc-city" :class="{ 'is-on': activeCity === city.id }" type="button" :aria-pressed="activeCity === city.id" @click="selectCity(city.id)">{{ city.label }} <i>{{ cityCount(city.id) }}</i></button>
             </div>
             <span v-else class="enc-scope">Nationwide · online and on arrival</span>
           </div>
@@ -93,6 +93,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterCardPath, encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
@@ -150,6 +151,63 @@ const cities: { id: CityId; label: string }[] = [
   { id: 'beijing', label: 'Beijing' },
   { id: 'xian', label: 'Xi’an' },
 ]
+const encounterScrollStorageKey = 'lvyv:encounters:scroll-v1'
+const route = useRoute()
+const router = useRouter()
+
+definePageMeta({ scrollToTop: false })
+
+function queryValue(value: unknown) {
+  return Array.isArray(value) ? value[0] : value
+}
+
+function initialCategory(): CategoryId {
+  const value = queryValue(route.query.category)
+  return value === 'local' || value === 'travel' ? value : 'health'
+}
+
+function initialCity(): CityId {
+  const value = queryValue(route.query.city)
+  return value === 'beijing' || value === 'xian' ? value : 'all'
+}
+
+function encounterScrollKey() {
+  return route.fullPath || '/encounters'
+}
+
+function saveEncounterScroll() {
+  if (!import.meta.client) return
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(encounterScrollStorageKey) || '{}') as Record<string, number>
+    saved[encounterScrollKey()] = window.scrollY
+    sessionStorage.setItem(encounterScrollStorageKey, JSON.stringify(saved))
+  } catch {
+    // 浏览器禁用存储时不影响页面导航。
+  }
+}
+
+function restoreEncounterScroll() {
+  if (!import.meta.client) return
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(encounterScrollStorageKey) || '{}') as Record<string, number>
+    const scrollY = saved[encounterScrollKey()]
+    if (!Number.isFinite(scrollY)) return
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: 'instant' })))
+  } catch {
+    // 浏览器禁用存储时不影响页面导航。
+  }
+}
+
+function updateEncounterQuery(category: CategoryId, city: CityId) {
+  void router.replace({
+    query: {
+      ...route.query,
+      category: category === 'health' ? undefined : category,
+      city: city === 'all' || category === 'travel' ? undefined : city,
+    },
+  })
+}
+
 const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: string; title: string; intro: string; noteTitle: string; note: string; city: Partial<Record<Exclude<CityId, 'all'>, string>> }> = {
   health: {
     letter: 'A', label: 'Health & care', unit: 'services', title: 'Clinics we send our own family to.',
@@ -176,8 +234,8 @@ const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: st
   },
 }
 
-const activeCategory = ref<CategoryId>('health')
-const activeCity = ref<CityId>('all')
+const activeCategory = ref<CategoryId>(initialCategory())
+const activeCity = ref<CityId>(initialCategory() === 'travel' ? 'all' : initialCity())
 const encBar = ref<HTMLElement | null>(null)
 const isBarStuck = ref(false)
 let navResizeObserver: ResizeObserver | undefined
@@ -243,6 +301,7 @@ onMounted(() => {
 })
 onMounted(() => {
   syncEncounterNav()
+  restoreEncounterScroll()
   pendingAnchorCorrection = location.hash === '#list'
   const cancelEvents: (keyof WindowEventMap)[] = ['wheel', 'touchstart', 'keydown']
   cancelEvents.forEach(event => window.addEventListener(event, cancelEncounterAnchorCorrection, { once: true, passive: true }))
@@ -256,6 +315,9 @@ onMounted(() => {
   }
   window.addEventListener('scroll', syncEncounterNav, { passive: true })
   window.addEventListener('resize', syncEncounterNav, { passive: true })
+})
+onBeforeRouteLeave(() => {
+  saveEncounterScroll()
 })
 onBeforeUnmount(() => {
   navResizeObserver?.disconnect()
@@ -287,6 +349,12 @@ function cityName(city: CityId) {
 function selectCategory(category: CategoryId) {
   activeCategory.value = category
   activeCity.value = 'all'
+  updateEncounterQuery(category, 'all')
+}
+
+function selectCity(city: CityId) {
+  activeCity.value = city
+  updateEncounterQuery(activeCategory.value, city)
 }
 
 async function refreshClientCatalog() {
