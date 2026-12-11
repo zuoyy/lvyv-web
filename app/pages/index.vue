@@ -205,7 +205,7 @@
             </div>
             <div class="rt-wrap">
               <div ref="rtTrackRef" class="rt-track" @scroll.passive="updateRoutesNav">
-                <article v-for="routeCard in routeCards" :key="routeCard.city" class="rt-card">
+                <article v-for="routeCard in routeCards" :key="routeCard.activityCode" class="rt-card">
                   <img
                     :src="routeCard.image"
                     :alt="routeCard.alt"
@@ -218,7 +218,7 @@
                   <div class="rt-body">
                     <h4>{{ routeCard.city }}</h4>
                     <span>{{ routeCard.price }}</span>
-                    <a class="rt-btn" href="#wish">Explore trip</a>
+                    <a class="rt-btn" :href="routeCard.href">Explore trip</a>
                   </div>
                 </article>
               </div>
@@ -579,6 +579,47 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { activityLink } from '~~/shared/utils/luxurySite'
+
+interface PublicActivity {
+  activityCode: string
+  title: string
+  shareImageUrl?: string
+  archiveImageUrl?: string
+  city?: string
+  priceDescription?: string
+  durationDescription?: string
+}
+
+interface PublicActivityPage {
+  list: PublicActivity[]
+  total: number
+}
+
+interface ApiResult<T> {
+  code: number
+  data: T
+}
+
+const runtimeConfig = useRuntimeConfig()
+const activityApiBase = String(import.meta.server ? runtimeConfig.contentApiBase : runtimeConfig.public.apiBase || '/web-api').replace(/\/$/, '')
+const { data: homepageActivities } = await useFetch<ApiResult<PublicActivityPage>>(
+  `${activityApiBase}/luxury/activity/published?homeVisible=true&language=en-US&page=1&size=5`,
+  { key: 'homepage-english-featured-activities', timeout: 10_000, retry: 0 }
+)
+const routeCards = computed(() => {
+  const result = homepageActivities.value
+  if (!result || (result.code !== 0 && result.code !== 200)) return []
+  return (result.data?.list ?? []).map(activity => ({
+    activityCode: activity.activityCode,
+    city: activity.city?.trim() || activity.title,
+    duration: activity.durationDescription?.trim() || '',
+    price: activity.priceDescription?.trim() || '',
+    image: activity.shareImageUrl || activity.archiveImageUrl || '/images/encounters/hero-design.webp',
+    alt: activity.title,
+    href: activityLink(activity.activityCode)
+  }))
+})
 
 type SvgShape =
   | { tag: 'path'; d: string; dash?: string }
@@ -927,44 +968,6 @@ const servicePanels: ServicePanel[] = [
     meta: '7 services · nationwide · 24 h'
   }
 ]
-
-const routeCards = [
-  {
-    city: 'Xi’an',
-    duration: '3 days · 2 nights',
-    price: 'From ¥5,800 per person',
-    image: '/images/home/route-xian.webp',
-    alt: "Xi'an city wall and its corner tower under a clear sky"
-  },
-  {
-    city: 'Chengdu',
-    duration: '4 days · 3 nights',
-    price: 'From ¥6,800 per person',
-    image: '/images/home/route-chengdu.webp',
-    alt: 'A panda eating bamboo in Chengdu'
-  },
-  {
-    city: 'Beijing',
-    duration: '5 days · 4 nights',
-    price: 'From ¥8,900 per person',
-    image: '/images/home/route-beijing.webp',
-    alt: 'The Hall of Supreme Harmony in the Forbidden City, Beijing'
-  },
-  {
-    city: 'Chongqing',
-    duration: '3 days · 2 nights',
-    price: 'From ¥4,900 per person',
-    image: '/images/home/route-chongqing.webp',
-    alt: "Hongyadong's lit stilt houses under a bridge, Chongqing"
-  },
-  {
-    city: 'Shanghai',
-    duration: '4 days · 3 nights',
-    price: 'From ¥7,600 per person',
-    image: '/images/home/route-shanghai.webp',
-    alt: 'The Shanghai skyline at dusk seen from across the Huangpu River'
-  }
-] as const
 
 const flowSteps = [
   {

@@ -1,5 +1,5 @@
 <template>
-  <main class="christmas-page" :style="{ '--navh': `${navHeight}px` }">
+  <main class="christmas-page" :style="{ '--navh': `${navHeight}px`, '--hero-navh': `${heroNavHeight}px` }">
     <section class="xm-hero" id="top">
       <svg class="xm-hero-bg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#d8b04c" stroke-width="1.4"><line x1="180" y1="0" x2="180" y2="120"/><line x1="620" y1="0" x2="620" y2="78"/><line x1="980" y1="0" x2="980" y2="130"/><line x1="1300" y1="0" x2="1300" y2="64"/></g><g><circle cx="180" cy="132" r="15" fill="#c9a34a"/><circle cx="620" cy="90" r="12" fill="#e8c15c"/><circle cx="980" cy="142" r="16" fill="#c9a34a"/><circle cx="1300" cy="76" r="11" fill="#b9e45c"/><path d="M180 117l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1z" fill="#e8c15c"/><path d="M980 126l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#f4d98a"/></g><path d="M0 620Q240 560 520 620T1000 600T1440 620V760H0Z" fill="#0b3a30"/><path d="M0 672Q360 632 720 676T1440 660V760H0Z" fill="#082a23"/><g fill="#fff" opacity=".5"><circle cx="120" cy="240" r="1.6"/><circle cx="340" cy="180" r="1.2"/><circle cx="560" cy="270" r="1.5"/><circle cx="760" cy="150" r="1.3"/><circle cx="930" cy="230" r="1.7"/><circle cx="1120" cy="190" r="1.2"/><circle cx="1330" cy="250" r="1.5"/><circle cx="250" cy="360" r="1.2"/><circle cx="700" cy="340" r="1.4"/><circle cx="1040" cy="320" r="1.2"/><circle cx="1380" cy="350" r="1.6"/></g><g transform="translate(30 692)"><rect y="10" width="58" height="58" fill="#b3402f"/><rect x="24" y="4" width="12" height="72" fill="#f4d98a"/><rect y="33" width="58" height="12" fill="#f4d98a"/><rect x="70" y="34" width="42" height="42" fill="#125d4d"/><rect x="85" y="28" width="10" height="56" fill="#c9a34a"/><rect x="64" y="50" width="54" height="10" fill="#c9a34a"/></g></svg>
       <div class="xm-snow" aria-hidden="true"><i v-for="i in 10" :key="i" /></div>
@@ -8,7 +8,7 @@
         <h1>This Christmas,<br><em>book your</em> <span class="xm-title-accent"><em class="yr">2027</em><em>China</em><svg class="xm-title-tree" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3L28 15 20 11 12 15z" fill="#cff380"/><path d="M20 13L30 27 20 22 10 27z" fill="#b9e45c"/><path d="M20 24L32 40 20 34 8 40z" fill="#9fcf4b"/><rect x="18" y="40" width="4" height="4" fill="#8a5a2b"/><circle cx="20" cy="4" r="2.2" fill="#f4d98a"/></svg><em>trip.</em></span></h1>
         <p class="xm-hand">One Christmas, one trip in 2027.</p>
         <p class="xm-lead">For <b>$69</b>, lock in a China trip bundle worth <b>$171</b> — a SIM card that works on landing, one airport transfer, a route planned by a person, and a travel concierge.</p>
-        <div class="xm-acts"><a class="btn btn-fill" href="#claim">Get the bundle · $69 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="#gift">What's inside</a></div>
+        <div class="xm-acts"><a class="btn btn-fill" href="#claim" @click.prevent="scrollTo('claim')">Get the bundle · $69 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="#gift" @click.prevent="scrollTo('gift')">What's inside</a></div>
         <ul class="xm-facts"><li><b>One order</b><span>4 usable benefits</span></li><li><b>$171</b><span>of value</span></li><li><b>$69</b><span>one-time payment</span></li></ul>
       </div></div>
       <aside class="xm-gift"><div class="xm-gb-top"><span>Gift box · 4 benefits</span><span>Christmas only</span></div><div class="xm-gb-body"><div class="xm-gb-price"><b>$69</b><s>$171</s><em>save $102</em></div><ul class="xm-gb-list"><li><span>China travel SIM card</span><b>$21</b></li><li><span>Airport transfer</span><b>$70</b></li><li><span>Route plan by a person</span><b>$20</b></li><li><span>Travel concierge</span><b>$60</b></li></ul><div class="xm-gb-foot">Each one usable on its own</div></div></aside>
@@ -79,6 +79,7 @@ const verifiedOrder = ref<StoreOrder>()
 const quotedAmount = ref<number>()
 const activeSection = ref('gift')
 const navHeight = ref(78)
+const heroNavHeight = ref(78)
 const jump = ref<HTMLElement>()
 const sections = [{ id: 'gift', label: "What's inside" }, { id: 'who', label: 'Who we are' }, { id: 'steps', label: 'How it works' }, { id: 'claim', label: 'Claim the bundle' }]
 const benefits = [
@@ -161,13 +162,19 @@ async function placeOrder() {
   } catch (error) { message.value = error instanceof Error ? error.message : 'Unable to start checkout. Please try again.' }
   finally { busy.value = false }
 }
-function scrollTo(id: string) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }) }
+function scrollTo(id: string) {
+  const section = document.getElementById(id)
+  if (!section) return
+  if (window.location.hash !== `#${id}`) history.pushState(null, '', `#${id}`)
+  window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' })
+}
 function syncNav() { navHeight.value = document.querySelector('.navbar')?.getBoundingClientRect().height || 78 }
 let observer: IntersectionObserver | undefined
 let resizeObserver: ResizeObserver | undefined
 let codeTimer: ReturnType<typeof setInterval> | undefined
 onMounted(async () => {
   syncNav()
+  heroNavHeight.value = navHeight.value
   const navbar = document.querySelector('.navbar')
   if (navbar && 'ResizeObserver' in window) { resizeObserver = new ResizeObserver(syncNav); resizeObserver.observe(navbar) }
   observer = new IntersectionObserver(entries => { for (const entry of entries) if (entry.isIntersecting) activeSection.value = entry.target.id }, { rootMargin: '-25% 0px -65% 0px' })
