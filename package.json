@@ -17,6 +17,7 @@
     "test:cities": "node --experimental-strip-types --test scripts/test-cities-page.mjs",
     "test:city-routes": "node --experimental-strip-types --test scripts/test-city-signature-experiences.mjs",
     "test:encounter-reserved": "node --experimental-strip-types --test scripts/test-encounter-reserved-products.mjs",
+    "test:travel-services": "node --experimental-strip-types --test scripts/test-travel-service-pages.mjs",
     "test:wish": "node scripts/test-wish-pool.mjs",
     "postinstall": "nuxt prepare",
     "test:share": "node --test scripts/test-activity-share.mjs",

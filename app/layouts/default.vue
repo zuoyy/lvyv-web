@@ -157,7 +157,7 @@ const homePromotions = useHomePromotions()
 const reservedEncounterSlugs = new Set(encounterProducts.filter(product => product.kind === 'service').map(product => product.slug))
 const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value) || reservedEncounterSlugs.has(currentPath.value.slice('/product/'.length)))
 const isCitySignatureRoute = computed(() => /^\/product\/(?:xian-ancient-pharmacy|beijing-china-ritual|xian-wrist-pharmacy-day|xian-silk-road-fix|beijing-wrist-tcm-day|beijing-new-face-same-day)$/.test(currentPath.value))
-const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || currentPath.value === '/wish' || isActivityPage.value)
+const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || currentPath.value === '/wish' || isActivityPage.value || ['airport-pickup', 'private-charter', 'local-guide', '24-hour-support'].includes(currentPath.value.slice('/product/'.length)))
 const activeSection = ref('hero')
 // Keep the first client render identical to SSR; sync scroll state after mount.
 const isScrolled = ref(false)

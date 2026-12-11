@@ -19,12 +19,12 @@ test('Travel services map to reserved landing pages and preserve quoted encounte
     assert.ok(product)
     assert.equal(product.serviceNumber, expected.number)
     assert.equal(product.slug, expected.slug)
-    assert.equal(product.ready, false)
+    assert.equal(product.ready, expected.number !== 18)
     assert.equal(product.kind, 'service')
     assert.equal(product.city, 'Nationwide')
     assert.equal(product.image, expected.image)
     assert.equal(encounterProductPath(product), `/product/${expected.slug}`)
-    assert.equal(encounterCardPath({ productCode: expected.code, slug: expected.slug }), '/wish')
+    assert.equal(encounterCardPath({ productCode: expected.code, slug: expected.slug }), expected.number === 18 ? '/wish' : `/product/${expected.slug}`)
     assert.equal(encounterCardAction(encounterPriceView(true, 'success')), 'Book this one')
     assert.deepEqual(encounterPriceView(true, 'success'), { value: 'Quoted', showUnit: true })
   }
@@ -39,19 +39,25 @@ test('Ready encounter card paths switch to the mapped landing page and reserved 
     ...reserved.map(item => ({ landingPath: `/product/${item.slug}` })),
     { landingPath: '/product/beijing-china-ritual' },
   ])
-  assert.deepEqual(paths, ['/product/beijing-china-ritual'])
+  assert.deepEqual(paths, ['/product/airport-pickup', '/product/private-charter', '/product/local-guide', '/product/24-hour-support', '/product/beijing-china-ritual'])
 })
 
-test('Nginx routes every reserved service URL with optional trailing slash to encounter SSR', () => {
-  const rule = nginxConfig.match(/location ~ \^\/product\/\((flights-hotels\|airport-pickup\|private-charter\|local-guide\|24-hour-support)\)\/\?\$ \{([\s\S]*?)\n    \}/)
-  assert.ok(rule, 'reserved services have a dedicated Nginx location rule')
-  assert.match(rule[2], /try_files\s+""\s+@encounter_ssr;/)
-  assert.match(rule[2], /add_header\s+X-Robots-Tag\s+"noindex, nofollow"\s+always;/)
+test('Nginx sends launched travel services to indexable SSR and keeps flights-hotels reserved', () => {
+  const liveRule = nginxConfig.match(/location ~ \^\/product\/\((airport-pickup\|private-charter\|local-guide\|24-hour-support)\)\/\?\$ \{([\s\S]*?)\n    \}/)
+  assert.ok(liveRule, 'launched service routes have a dedicated Nginx location rule')
+  assert.match(liveRule[2], /try_files\s+""\s+@encounter_ssr;/)
+  assert.doesNotMatch(liveRule[2], /X-Robots-Tag/)
+  const reservedStart = nginxConfig.indexOf('location ~ ^/product/flights-hotels/?$ {')
+  assert.notEqual(reservedStart, -1, 'flights-hotels remains reserved')
+  const reservedRule = nginxConfig.slice(reservedStart, nginxConfig.indexOf('\n    }', reservedStart))
+  assert.match(reservedRule, /try_files\s+""\s+@encounter_ssr;/)
+  assert.match(reservedRule, /add_header\s+X-Robots-Tag\s+"noindex, nofollow"\s+always;/)
 
-  const [, alternatives] = rule
-  const routePattern = new RegExp(`^/product/(?:${alternatives.split('|').join('|')})/?$`)
+  const routePattern = new RegExp(`^/product/(?:${liveRule[1].split('|').join('|')})/?$`)
   for (const { slug } of reserved) {
+    if (slug === 'flights-hotels') continue
     assert.equal(routePattern.test(`/product/${slug}`), true, `${slug} without trailing slash`)
     assert.equal(routePattern.test(`/product/${slug}/`), true, `${slug} with trailing slash`)
   }
+  assert.equal(routePattern.test('/product/flights-hotels'), false)
 })

@@ -106,6 +106,9 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
     productCode: product.code, name: product.title, landingPath: encounterProductPath(product),
     lowestPrice: pilots.get(product.code), currency: 'USD',
   }))
+  activeEntries.push(...encounterProducts.filter(product => product.kind === 'service' && product.ready).map(product => ({
+    productCode: product.code, name: product.title, landingPath: encounterProductPath(product), currency: 'USD',
+  })))
   const catalogPath = '/web-api/commerce/catalog/products'
   let catalogOffline = false
   const api = createServer((req, res) => {
@@ -344,7 +347,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       }
     })
 
-    await t.test('22 个商品直达，只有已上架且有原稿的页面允许预订及索引', async () => {
+    await t.test('22 个商品直达，服务页可索引、flights-hotels 保持预留', async () => {
       const homepage = await (await request('/encounters', 'www.lvyv.com')).text()
       const checkedImages = new Set()
       const cityRoutes = new Set([
@@ -373,6 +376,14 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
           assert.match(html, /Continue to checkout/)
           assert.doesNotMatch(html, /name="robots" content="noindex/)
           assert.ok(html.includes(product.kind === 'route' ? 'Preferred departure date' : 'Preferred experience date'))
+        } else if (product.kind === 'service') {
+          assert.doesNotMatch(html, /name="robots" content="noindex/)
+          assert.match(html, /<main\b[^>]*class="encounter-experience-detail"/, path)
+          assert.match(html, /<header\b[^>]*class="navbar"/, path)
+          assert.match(html, /<footer\b[^>]*class="home-foot"/, path)
+          assert.match(html, /id="reqForm"/, path)
+          assert.match(html, /id="reqModal"/, path)
+          assert.doesNotMatch(html, /Continue to checkout/)
         } else {
           assert.match(html, /name="robots" content="noindex/)
           assert.match(html, /This encounter is currently unavailable/)
@@ -397,11 +408,11 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
           }
         }
         const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || ''
-        const routeImages = cityRoutes.has(path) ? /(?:src="|url\(['"]?)(\/images\/(?:encounters|cities)\/[^'")\s]+)/g : /(?:src="|url\(['"]?)(\/images\/encounters\/[^'")\s]+)/g
+        const routeImages = cityRoutes.has(path) ? /(?:src="|url\(['"]?)(\/images\/(?:encounters|cities)\/[^'")\s]+)/g : product.kind === 'service' ? /(?:src="|url\(['"]?)(\/images\/travel-services\/[^'")\s]+)/g : /(?:src="|url\(['"]?)(\/images\/encounters\/[^'")\s]+)/g
         const photos = [...new Set(
           Array.from(main.replaceAll('&#39;', "'").replaceAll('&quot;', '"').matchAll(routeImages), match => match[1]),
         )]
-        assert.ok(photos.length > 0, path)
+        if (product.code !== 'TRAVEL-FLIGHTS-HOTELS') assert.ok(photos.length > 0, path)
         for (const photo of photos) {
           assert.ok(photo.endsWith('.webp'), photo)
           if (checkedImages.has(photo)) continue
@@ -413,7 +424,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       }
       const sitemap = await (await request('/sitemaps/products.xml', 'www.lvyv.com')).text()
       for (const product of encounterProducts) {
-        assert.equal(sitemap.includes(`<loc>https://www.lvyv.com${encounterProductPath(product)}</loc>`), pilots.has(product.code))
+        assert.equal(sitemap.includes(`<loc>https://www.lvyv.com${encounterProductPath(product)}</loc>`), pilots.has(product.code) || (product.kind === 'service' && product.ready))
       }
       assert.equal((await request('/product/beijing-unknown', 'www.lvyv.com')).status, 404)
     })
