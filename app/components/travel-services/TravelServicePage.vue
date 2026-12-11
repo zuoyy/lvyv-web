@@ -8,7 +8,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useLvyvSeo, webPageJsonLd } from '~/composables/useSeo'
-import { serializeJsonLd } from '~~/shared/utils/seoJson'
 
 const pageLoaders = {
   'airport-pickup': () => import('~/data/travel-services/airport-pickup.json').then(module => module.default),
@@ -24,6 +23,10 @@ const layoutCalibration = `
 .travel-service-page .hero-eyebrow{display:table}
 .travel-service-page .tl-time{display:block;width:max-content}
 .travel-service-page .tl-phase{vertical-align:top}
+.travel-service-page .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:1100}
+.travel-service-page .req-modal-copy-act{display:none;margin-top:18px}
+.travel-service-page .req-modal-box[data-state="success"] .req-modal-copy-act{display:flex}
+.travel-service-page .req-modal-copy-act button{width:100%}
 `
 
 useLvyvSeo({
@@ -48,6 +51,9 @@ onMounted(() => {
   const errorBox = root.querySelector<HTMLElement>('#reqErr')
   let summary = ''
   let previousOverflow = ''
+  let overflowLocked = false
+  let focusTimer: number | undefined
+  let bookObserver: IntersectionObserver | undefined
   const previousScrollBehavior = document.documentElement.style.scrollBehavior
   const previousScrollPadding = document.documentElement.style.scrollPaddingTop
   document.documentElement.style.scrollBehavior = 'smooth'
@@ -59,15 +65,33 @@ onMounted(() => {
     modalBox.dataset.state = state
     modal.dataset.open = 'true'
     modal.setAttribute('aria-hidden', 'false')
-    if (!wasOpen) previousOverflow = document.documentElement.style.overflow
+    if (!wasOpen) {
+      previousOverflow = document.documentElement.style.overflow
+      overflowLocked = true
+    }
     document.documentElement.style.overflow = 'hidden'
-    if (state === 'confirm') root.querySelector<HTMLElement>('#reqConfirm')?.focus()
+    const copyActions = root.querySelector<HTMLElement>('#reqModalCopyAct')
+    if (state === 'success') {
+      modal.setAttribute('aria-labelledby', 'reqOk')
+      modalBox.scrollTop = 0
+      copyActions?.removeAttribute('hidden')
+      const copyButton = root.querySelector<HTMLButtonElement>('#reqCopy')
+      if (copyButton) copyButton.textContent = 'Copy request summary'
+      root.querySelector<HTMLButtonElement>('.req-modal-x')?.focus()
+    } else {
+      modal.setAttribute('aria-labelledby', 'reqModalHead')
+      copyActions?.setAttribute('hidden', '')
+      root.querySelector<HTMLElement>('#reqConfirm')?.focus()
+    }
   }
   const closeModal = () => {
     if (!modal) return
     modal.dataset.open = 'false'
     modal.setAttribute('aria-hidden', 'true')
-    document.documentElement.style.overflow = previousOverflow
+    if (overflowLocked) {
+      document.documentElement.style.overflow = previousOverflow
+      overflowLocked = false
+    }
   }
   const closeOnEscape = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && modal?.dataset.open === 'true') closeModal()
@@ -106,7 +130,11 @@ onMounted(() => {
       invalid[0]?.focus()
       return
     }
-    summary = [`[LVYV ${page.title} Request]`, ...[...new FormData(form).entries()].map(([key, value]) => `${key}: ${value || 'TBD'}`), '', '(No payment on this page — formal quote and contract apply.)'].join('\n')
+    const fieldLabels = new Map([...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')].map((field) => {
+      const label = form.querySelector<HTMLLabelElement>(`label[for="${field.id}"]`)?.textContent?.replace(/\*/g, '').trim()
+      return [field.name, label || field.name]
+    }))
+    summary = [`[LVYV ${page.title} Request]`, ...[...new FormData(form).entries()].map(([key, value]) => `${fieldLabels.get(key) || key}: ${value || 'TBD'}`), '', '(No payment on this page — formal quote and contract apply.)'].join('\n')
     if (modalSummary) modalSummary.textContent = summary
     openModal('confirm')
   }
@@ -114,18 +142,10 @@ onMounted(() => {
     const mailto = `mailto:lin@lvyv.com?subject=${encodeURIComponent(`${page.title} request`)}&body=${encodeURIComponent(summary)}`
     openModal('success')
     window.location.href = mailto
-    const actions = root.querySelector<HTMLElement>('#reqModalAct')
-    if (actions) {
-      actions.style.display = 'flex'
-      actions.replaceChildren()
-      const copy = document.createElement('button')
-      copy.type = 'button'
-      copy.className = 'req-submit'
-      copy.textContent = 'Copy request summary'
-      copy.addEventListener('click', () => void setCopiedText(copy))
-      actions.append(copy)
-    }
   }
+  const copyButton = root.querySelector<HTMLButtonElement>('#reqCopy')
+  const copyListener = () => { if (copyButton) void setCopiedText(copyButton) }
+  copyButton?.addEventListener('click', copyListener)
   const onInput = (event: Event) => {
     if (event.target instanceof HTMLElement) event.target.classList.remove('is-bad')
   }
@@ -150,7 +170,8 @@ onMounted(() => {
   const requestListeners = requestButtons.map(button => {
     const listener = () => {
       root.querySelector('#request')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      window.setTimeout(() => root.querySelector<HTMLInputElement>('#fName')?.focus({ preventScroll: true }), 460)
+      if (focusTimer !== undefined) window.clearTimeout(focusTimer)
+      focusTimer = window.setTimeout(() => root.querySelector<HTMLInputElement>('#fName')?.focus({ preventScroll: true }), 460)
     }
     button.addEventListener('click', listener)
     return () => button.removeEventListener('click', listener)
@@ -158,6 +179,18 @@ onMounted(() => {
   const closeButtons = [...root.querySelectorAll<HTMLElement>('[data-modal-close]')]
   closeButtons.forEach(button => button.addEventListener('click', closeModal))
   const confirmButton = root.querySelector('#reqConfirm')
+  const hero = root.querySelector<HTMLElement>('#hero')
+  const requestSection = root.querySelector<HTMLElement>('#request')
+  const bookBar = root.querySelector<HTMLElement>('.book-bar')
+  if (hero && requestSection && bookBar && 'IntersectionObserver' in window) {
+    const intersections = new Map<Element, boolean>()
+    bookObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => intersections.set(entry.target, entry.isIntersecting))
+      bookBar.classList.toggle('is-off', intersections.get(hero) === true || intersections.get(requestSection) === true)
+    }, { threshold: 0.01 })
+    bookObserver.observe(hero)
+    bookObserver.observe(requestSection)
+  }
   form?.addEventListener('submit', submit)
   form?.addEventListener('input', onInput)
   form?.addEventListener('change', onInput)
@@ -172,8 +205,11 @@ onMounted(() => {
     form?.removeEventListener('input', onInput)
     form?.removeEventListener('change', onInput)
     confirmButton?.removeEventListener('click', confirm)
+    copyButton?.removeEventListener('click', copyListener)
     document.removeEventListener('keydown', closeOnEscape)
-    document.documentElement.style.overflow = previousOverflow
+    bookObserver?.disconnect()
+    if (focusTimer !== undefined) window.clearTimeout(focusTimer)
+    if (overflowLocked) document.documentElement.style.overflow = previousOverflow
     document.documentElement.style.scrollBehavior = previousScrollBehavior
     document.documentElement.style.scrollPaddingTop = previousScrollPadding
   }

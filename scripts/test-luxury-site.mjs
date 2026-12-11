@@ -378,7 +378,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
           assert.ok(html.includes(product.kind === 'route' ? 'Preferred departure date' : 'Preferred experience date'))
         } else if (product.kind === 'service') {
           assert.doesNotMatch(html, /name="robots" content="noindex/)
-          assert.match(html, /<main\b[^>]*class="encounter-experience-detail"/, path)
+          assert.match(html, /<main\b[^>]*class="travel-service-detail"/, path)
           assert.match(html, /<header\b[^>]*class="navbar"/, path)
           assert.match(html, /<footer\b[^>]*class="home-foot"/, path)
           assert.match(html, /id="reqForm"/, path)

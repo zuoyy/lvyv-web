@@ -154,10 +154,11 @@ const sitePath = (path) => !import.meta.dev && isActivityPage.value ? MAIN_SITE_
 // 阅读文档时不预取导航和页脚指向的整站资源，避免与正文首屏竞争带宽。
 const isFaqPage = computed(() => /^\/(?:en\/|zh\/)?faq(?:\/|$)/.test(currentPath.value))
 const homePromotions = useHomePromotions()
-const reservedEncounterSlugs = new Set(encounterProducts.filter(product => product.kind === 'service').map(product => product.slug))
-const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value) || reservedEncounterSlugs.has(currentPath.value.slice('/product/'.length)))
+const liveServicePaths = new Set(encounterProducts.filter(product => product.kind === 'service' && product.ready).map(product => `/product/${product.slug}`))
+const isLiveServicePath = computed(() => currentPath.value.startsWith('/product/') && liveServicePaths.has(currentPath.value))
+const isEncountersExperience = computed(() => currentPath.value === '/encounters' || currentPath.value.startsWith('/encounters/') || /^\/product\/(beijing|xian)-/.test(currentPath.value) || isLiveServicePath.value)
 const isCitySignatureRoute = computed(() => /^\/product\/(?:xian-ancient-pharmacy|beijing-china-ritual|xian-wrist-pharmacy-day|xian-silk-road-fix|beijing-wrist-tcm-day|beijing-new-face-same-day)$/.test(currentPath.value))
-const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || currentPath.value === '/wish' || isActivityPage.value || ['airport-pickup', 'private-charter', 'local-guide', '24-hour-support'].includes(currentPath.value.slice('/product/'.length)))
+const hidesFooter = computed(() => isHomePage.value || isCitiesPage.value || isCitySignatureRoute.value || currentPath.value === '/encounters' || currentPath.value === '/wish' || isActivityPage.value || isLiveServicePath.value)
 const activeSection = ref('hero')
 // Keep the first client render identical to SSR; sync scroll state after mount.
 const isScrolled = ref(false)
