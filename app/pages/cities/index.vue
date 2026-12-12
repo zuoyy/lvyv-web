@@ -168,7 +168,7 @@ async function fetchActivities() {
   const allActivities: CitiesActivity[] = []
   let total = 0
   for (let page = 1; page <= maxPages; page++) {
-    const response = await $fetch<ApiResult<ActivityPage>>(`/luxury/activity/published?language=en-US&featured=false&page=${page}&size=${pageSize}`, {
+    const response = await $fetch<ApiResult<ActivityPage>>(`/luxury/activity/published?language=en-US&productVisible=true&page=${page}&size=${pageSize}`, {
       baseURL: apiBase.value,
       timeout: 10_000,
       retry: 0,
