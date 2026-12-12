@@ -20,11 +20,8 @@
               <label>Last name<input v-model.trim="contact.lastName" required autocomplete="family-name" maxlength="100"></label>
               <label>Email<input v-model.trim="contact.email" type="email" required autocomplete="email" maxlength="254"></label>
               <label>Phone<input v-model.trim="contact.phone" type="tel" required autocomplete="tel" maxlength="40"></label>
-              <label>Country<select v-model="contact.country" required autocomplete="country"><option value="">Select country</option><option v-for="country in allCountries" :key="country[1]" :value="country[1]">{{ country[0] }}</option></select></label>
-              <label>State or province<select v-if="regions.length" v-model="contact.state" required autocomplete="address-level1"><option value="">Select region</option><option v-for="region in regions" :key="region[1]" :value="region[1]">{{ region[0] }}</option></select><input v-else v-model.trim="contact.state" required pattern="[A-Za-z0-9]{1,6}" placeholder="Region code" autocomplete="address-level1"></label>
-              <label>City<input v-model.trim="contact.city" autocomplete="address-level2" maxlength="100"></label>
-              <label>Address<input v-model.trim="contact.address" autocomplete="street-address" maxlength="300"></label>
-              <label>Postal code<input v-model.trim="contact.zip" autocomplete="postal-code" maxlength="30"></label>
+              <label>Country<SearchCodeSelect v-model="contact.country" input-id="quotation-country" placeholder="Search country" :options="countryOptions" required /></label>
+              <label>State or province<SearchCodeSelect v-if="stateOptions.length || !contact.country" v-model="contact.state" input-id="quotation-state" placeholder="Search state or province" :options="stateOptions" :disabled="!contact.country" required /><input v-else v-model.trim="contact.state" required pattern="[A-Za-z0-9]{1,6}" placeholder="Enter state or province code" autocomplete="address-level1" maxlength="6"></label>
             </fieldset>
             <button class="primary" :disabled="saving" type="submit">{{ saving ? 'Please wait…' : 'Continue to secure payment' }}</button>
           </form>
@@ -38,13 +35,14 @@
 <script setup lang="ts">
 import { allCountries } from 'country-region-data'
 import AccountPageShell from '~/components/profile/AccountPageShell.vue'
+import SearchCodeSelect from '~/components/payment/SearchCodeSelect.vue'
 import type { StoreOrder } from '~/composables/useCommerce'
 import '~/assets/css/faq-markdown.css'
 definePageMeta({ middleware: 'member-auth' })
 useSeoMeta({ title: 'Private quotation | Lvyv', robots: 'noindex, nofollow, noarchive' })
 const route = useRoute()
 const orderNo = computed(() => String(route.params.orderNo))
-const { ready, initializeAccount } = useAccountPage(`/orders/${encodeURIComponent(orderNo.value)}`)
+const { auth, ready, initializeAccount } = useAccountPage(`/orders/${encodeURIComponent(orderNo.value)}`)
 const commerce = useCommerce()
 const order = ref<StoreOrder>()
 const loading = ref(true)
@@ -55,9 +53,20 @@ const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 let polling = false
 let ticks = 0
-const contact = reactive({ firstName: '', lastName: '', email: '', phone: '', country: '', state: '', city: '', address: '', zip: '' })
+const contact = reactive({ firstName: '', lastName: '', email: '', phone: '', country: '', state: '' })
+const countryOptions = allCountries.map(([name, code]) => ({ name, code }))
 const regions = computed(() => allCountries.find(country => country[1] === contact.country)?.[2] || [])
-watch(() => contact.country, () => { contact.state = '' })
+const shortRegionCode = (code: string, country: string) => {
+  const normalized = code.toUpperCase()
+  return normalized.startsWith(`${country}-`) ? normalized.slice(country.length + 1) : normalized
+}
+const stateOptions = computed(() => regions.value
+  .map(([name, code]) => ({ name, code: shortRegionCode(code, contact.country) }))
+  .filter(({ code }) => /^[A-Za-z0-9]{1,6}$/.test(code))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en')))
+watch(() => contact.country, () => {
+  if (!stateOptions.value.some(({ code }) => code === contact.state)) contact.state = ''
+}, { flush: 'sync' })
 const reviewing = computed(() => ['PAYMENT_REVIEW', 'PAYMENT_PROCESSING'].includes(order.value?.displayStatus || ''))
 const payable = computed(() => Boolean(order.value?.canPay && Date.parse(order.value.expireTime) > now.value && !reviewing.value))
 const statusLabel = computed(() => {
@@ -81,7 +90,9 @@ async function pay() {
   if (!order.value || !payable.value || saving.value) return
   saving.value = true; actionError.value = ''
   try {
-    if (order.value.billingRequired) order.value = await commerce.saveBilling(orderNo.value, contact)
+    if (order.value.billingRequired) {
+      order.value = await commerce.saveBilling(orderNo.value, { ...contact, city: '', address: '', zip: '' })
+    }
     else order.value = await commerce.order(orderNo.value)
     if (!order.value.canPay) return
     await navigateTo(`/orders/${encodeURIComponent(orderNo.value)}/pay`)
@@ -102,7 +113,20 @@ async function cancelOrder() {
   finally { saving.value = false }
 }
 onMounted(async () => {
-  if (await initializeAccount()) await load()
+  if (await initializeAccount()) {
+    const member = auth.member.value
+    if (member) {
+      Object.assign(contact, {
+        firstName: member.firstName || '',
+        lastName: member.lastName || '',
+        email: member.email,
+        phone: member.mobile || '',
+        country: member.country || '',
+        state: member.stateProvince ? shortRegionCode(member.stateProvince, member.country || '') : ''
+      })
+    }
+    await load()
+  }
   timer = setInterval(async () => {
     now.value = Date.now()
     if (++ticks % 10 === 0 && reviewing.value && !polling && !saving.value) { polling = true; try { await refreshStatus() } finally { polling = false } }

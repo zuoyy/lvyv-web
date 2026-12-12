@@ -148,7 +148,10 @@
             </label>
           </div>
         </template>
-        <template v-else-if="modal === 'sample'"><p class="hint">Replace your current text with this editable example?</p></template>
+        <template v-else-if="modal === 'sample'">
+          <p class="hint">Replace your current text with this editable example?</p>
+          <p class="sample-preview">{{ samplePending }}</p>
+        </template>
       </div>
       <div class="modalfoot"><button type="button" class="btn" @click="closeDialog">{{ modal === 'legal' ? 'Close' : 'Cancel' }}</button><button v-if="modal !== 'legal'" type="button" class="btn primary" @click="confirmDialog">{{ modal === 'sample' ? 'Replace' : 'Done' }}</button></div>
     </dialog>
@@ -892,6 +895,16 @@ textarea.field {
 
 .modalbody p.hint {
   margin: 12px 0;
+}
+
+.sample-preview {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  white-space: pre-wrap;
 }
 
 .modalbody label:not(.checkline) {

@@ -955,7 +955,7 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Talk to a real person',
+        label: 'Dedicated Concierge Consulting & Assistance',
         shapes: [
           { tag: 'path', d: 'M4.6 14.4v-2.4a7.4 7.4 0 0 1 14.8 0v2.4' },
           { tag: 'rect', x: '3.2', y: '13.8', width: '3.6', height: '5.2', rx: '1.5' },
