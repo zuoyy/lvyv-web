@@ -103,13 +103,40 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import type { TourProduct, CitiesActivity } from '~/utils/citiesPage'
 import { citiesCatalogResultState, citiesCatalogStartState, mapClassicActivity, signatureCardDetails, signatureLandingPath, signatureRoutes } from '~/utils/citiesPage'
 import { activityLink } from '~~/shared/utils/luxurySite'
 
 interface ApiResult<T> { code: number; data: T; msg?: string }
 interface ActivityPage { list: CitiesActivity[]; total: number }
+
+definePageMeta({ scrollToTop: false })
+
+const citiesScrollStorageKey = 'lvyv:cities:scroll-v1'
+
+function saveCitiesScroll() {
+  try {
+    sessionStorage.setItem(citiesScrollStorageKey, String(window.scrollY))
+  } catch {
+    // 浏览器禁用存储时不影响页面导航。
+  }
+}
+
+async function restoreCitiesScroll() {
+  try {
+    const savedScrollY = sessionStorage.getItem(citiesScrollStorageKey)
+    if (savedScrollY === null) return
+    const scrollY = Number(savedScrollY)
+    if (!Number.isFinite(scrollY)) return
+    await nextTick()
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: 'instant' })))
+  } catch {
+    // 浏览器禁用存储时不影响页面导航。
+  }
+}
+
 const activeSection = ref<'signature' | 'classic'>('signature')
 const navHeight = ref(78)
 const config = useRuntimeConfig()
@@ -227,6 +254,7 @@ async function refreshActivities() {
 onMounted(() => {
   void refreshCatalog()
   void refreshActivities()
+  void restoreCitiesScroll()
   const navbar = document.querySelector<HTMLElement>('.navbar')
   const syncNav = () => {
     navHeight.value = navbar?.getBoundingClientRect().height || 78
@@ -250,6 +278,10 @@ onMounted(() => {
   window.addEventListener('resize', markSection, { passive: true })
   removeScrollListener = () => window.removeEventListener('scroll', markSection)
   removeResizeListener = () => window.removeEventListener('resize', markSection)
+})
+
+onBeforeRouteLeave(() => {
+  saveCitiesScroll()
 })
 
 onBeforeUnmount(() => {
