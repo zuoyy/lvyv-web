@@ -49,11 +49,10 @@
             <span class="sg-tag" :class="route.tagTone">{{ route.tag }}</span>
             <span class="sg-days">{{ route.days }}</span>
             <div class="sg-body">
-              <h3 v-if="route.titleEmphasis">{{ route.titlePrefix }}<em>{{ route.titleEmphasis }}</em></h3>
-              <h3 v-else>{{ route.name }}</h3>
-              <span v-if="route.subtitle" class="sg-sub">{{ route.subtitle }}</span>
-              <p class="sg-quote">{{ route.quote }}</p>
-              <div v-if="route.chips?.length" class="sg-chips"><span v-for="chip in route.chips" :key="chip">{{ chip }}</span></div>
+              <h3>{{ signatureContent(route).title }}</h3>
+              <span v-if="signatureContent(route).subtitle" class="sg-sub">{{ signatureContent(route).subtitle }}</span>
+              <p class="sg-quote">{{ signatureContent(route).summary }}</p>
+              <div v-if="signatureContent(route).tags.length" class="sg-chips"><span v-for="tag in signatureContent(route).tags" :key="tag">{{ tag }}</span></div>
               <div class="sg-foot">
                 <span class="sg-price"><b>{{ signatureCard(route).value }}</b><i v-if="signatureCard(route).priceNote">{{ signatureCard(route).priceNote }}</i></span>
                 <span class="sg-go">{{ signatureCard(route).action }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -106,7 +105,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import type { TourProduct, CitiesActivity } from '~/utils/citiesPage'
-import { citiesCatalogResultState, citiesCatalogStartState, mapClassicActivity, signatureCardDetails, signatureLandingPath, signatureRoutes } from '~/utils/citiesPage'
+import { citiesCatalogResultState, citiesCatalogStartState, mapClassicActivity, signatureCardDetails, signatureContent as resolveSignatureContent, signatureLandingPath, signatureRoutes } from '~/utils/citiesPage'
 import { activityLink } from '~~/shared/utils/luxurySite'
 
 interface ApiResult<T> { code: number; data: T; msg?: string }
@@ -139,7 +138,9 @@ async function restoreCitiesScroll() {
 
 const activeSection = ref<'signature' | 'classic'>('signature')
 const navHeight = ref(78)
+const commerce = useCommerce()
 const config = useRuntimeConfig()
+const apiBase = computed(() => String(import.meta.server ? config.contentApiBase : config.public.apiBase || '/web-api').replace(/\/$/, ''))
 const catalogStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
 const classicStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
 const catalog = ref<TourProduct[]>([])
@@ -149,18 +150,6 @@ let resizeObserver: ResizeObserver | undefined
 let scrollFrame = 0
 let removeScrollListener: (() => void) | undefined
 let removeResizeListener: (() => void) | undefined
-
-const apiBase = computed(() => String(import.meta.server ? config.contentApiBase : config.public.apiBase || '/web-api').replace(/\/$/, ''))
-
-async function fetchCatalog() {
-  const response = await $fetch<ApiResult<TourProduct[]> | TourProduct[]>('/commerce/catalog/products?category=tour', {
-    baseURL: apiBase.value,
-    timeout: 8000,
-  })
-  const result = Array.isArray(response) ? response : response.data
-  if (!Array.isArray(result)) throw new Error('Invalid product catalog response')
-  return result
-}
 
 async function fetchActivities() {
   const pageSize = 50
@@ -187,10 +176,10 @@ async function fetchActivities() {
   }
 }
 
-const { data: catalogData } = await useAsyncData('cities-catalog', async () => {
+const { data: catalogData } = await useAsyncData('cities-catalog-v2', async () => {
   catalogStatus.value = 'pending'
   try {
-    const products = await fetchCatalog()
+    const products = await commerce.products()
     catalogStatus.value = 'success'
     return { products, status: 'success' as const }
   } catch {
@@ -220,6 +209,10 @@ function productFor(route: typeof signatureRoutes[number]) {
   return catalog.value.find(product => product.productCode === route.code)
 }
 
+function signatureContent(route: typeof signatureRoutes[number]) {
+  return resolveSignatureContent(route, productFor(route))
+}
+
 function signatureCard(route: typeof signatureRoutes[number]) {
   return signatureCardDetails(route, catalogStatus.value, productFor(route))
 }
@@ -231,7 +224,7 @@ function signatureHref(route: typeof signatureRoutes[number]) {
 async function refreshCatalog() {
   catalogStatus.value = citiesCatalogStartState(catalog.value.length > 0)
   try {
-    catalog.value = await fetchCatalog()
+    catalog.value = await commerce.products()
     catalogStatus.value = citiesCatalogResultState(true, true)
   } catch {
     catalogStatus.value = citiesCatalogResultState(catalog.value.length > 0, false)

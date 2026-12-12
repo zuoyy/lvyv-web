@@ -6,6 +6,7 @@ import {
   citiesPriceView,
   mapClassicActivity,
   signatureCardDetails,
+  signatureContent,
   signatureLandingPath,
   signatureRoutes,
 } from '../app/utils/citiesPage.ts'
@@ -56,6 +57,22 @@ test('Signature catalog price status covers loading, available, unavailable, ref
   })
   assert.deepEqual(signatureCardDetails(signatureRoutes[1], 'success', product), {
     value: 'From $532', available: true, priceNote: 'per person · two nights included', action: 'View details',
+  })
+})
+
+test('Signature route cards use backend title, subtitle, summary and pipe-delimited tags', () => {
+  const route = signatureRoutes[0]
+  assert.deepEqual(signatureContent(route, {
+    productCode: route.code,
+    name: '后台标题',
+    subtitle: '后台副标题',
+    summary: '后台简介',
+    tags: '标签一| 标签二 ||',
+  }), {
+    title: '后台标题', subtitle: '后台副标题', summary: '后台简介', tags: ['标签一', '标签二'],
+  })
+  assert.deepEqual(signatureContent(route, { productCode: route.code, name: '后台标题', tags: [] }), {
+    title: '后台标题', subtitle: '', summary: '', tags: [],
   })
 })
 

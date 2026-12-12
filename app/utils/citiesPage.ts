@@ -21,6 +21,9 @@ export interface SignatureRoute {
 export interface TourProduct {
   productCode: string
   name?: string
+  subtitle?: string
+  summary?: string
+  tags?: string | string[]
   category?: string
   landingPath?: string
   lowestPrice?: number
@@ -77,6 +80,21 @@ export const signatureRoutes: SignatureRoute[] = [
     priceNote: 'per person · one day', layout: 'mini',
   },
 ]
+
+export function signatureContent(route: SignatureRoute, product?: TourProduct) {
+  if (!product) {
+    return { title: route.name, subtitle: route.subtitle || '', summary: route.quote, tags: route.chips || [] }
+  }
+  const tags = Array.isArray(product.tags)
+    ? product.tags
+    : typeof product.tags === 'string' ? product.tags.split('|') : []
+  return {
+    title: product.name?.trim() || route.name,
+    subtitle: product.subtitle?.trim() || '',
+    summary: product.summary?.trim() || '',
+    tags: tags.map(tag => tag.trim()).filter(Boolean),
+  }
+}
 
 export function citiesCatalogStartState(hasCatalog: boolean): CitiesCatalogStatus {
   return hasCatalog ? 'success' : 'pending'

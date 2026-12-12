@@ -1,6 +1,6 @@
 export interface Specification { key: string; label: string; value: string }
 export interface CatalogProduct {
-  productCode: string; name: string; summary: string; coverUrl: string
+  productCode: string; name: string; subtitle: string; tags: string; summary: string; coverUrl: string
   category: string
   landingPath: string; lowestPrice: number; currency: string
 }

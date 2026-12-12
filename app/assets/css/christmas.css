@@ -182,6 +182,27 @@ html:has(.christmas-page){scroll-padding-top:0}
   padding:7px 14px;border-radius:99px;line-height:1}
 .christmas-page .xm-band-note{margin-top:10px;font-size:.85rem;line-height:1.7;color:var(--muted);max-width:70ch}
 
+/* ---------- extra perks : two things on the house ---------- */
+.christmas-page .xm-perks{max-width:820px}
+.christmas-page .xm-perks-tags{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.christmas-page .xm-perks-pill{font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--forest-deep);background:var(--lime);padding:6px 14px;border-radius:99px;line-height:1}
+.christmas-page .xm-perks-sub{font-family:var(--font-ui);font-size:12px;color:var(--muted);line-height:1.6}
+.christmas-page .xm-perks-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:44px}
+.christmas-page .xm-perk-card{position:relative;min-width:0;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--lime-deep);
+  border-radius:6px;padding:30px 28px 26px}
+.christmas-page .xm-perk-card .gift-tag{font-family:var(--font-cursive);font-size:1.3rem;line-height:1;color:var(--forest-deep);
+  background:var(--lime);padding:5px 14px 6px;border-radius:99px;display:inline-block;font-weight:700}
+.christmas-page .xm-perk-card h3{font-family:var(--font-body);font-size:1.18rem;font-weight:700;line-height:1.3;margin-top:10px}
+.christmas-page .xm-perk-card .desc{font-size:.92rem;line-height:1.8;color:var(--muted);margin-top:12px}
+.christmas-page .xm-perk-card .desc b{color:var(--forest);font-weight:700}
+.christmas-page .xm-perk-card .foot{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);background:transparent;
+  font-size:.9rem;line-height:1.75;color:var(--forest);font-weight:500}
+.christmas-page .xm-perk-card .foot b{color:var(--forest-deep);font-weight:700}
+.christmas-page .xm-perks-band{margin-top:32px;background:var(--forest-ink);color:#fff;border-radius:8px;
+  padding:20px 26px;font-family:var(--font-body);font-size:1.05rem;font-weight:600;line-height:1.5}
+.christmas-page .xm-perks-band b{color:var(--lime);font-weight:700}
+
 /* ---------- who we are : two-column map ---------- */
 .christmas-page .xm-mrow{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:48px}
 .christmas-page .xm-mitem{display:block;padding:26px 26px 24px;border:1px solid var(--line);border-radius:4px;background:var(--white)}
@@ -316,6 +337,7 @@ html:has(.christmas-page){scroll-padding-top:0}
 @media (max-width:900px){
   .christmas-page .xm-sec{padding:72px 0}
   .christmas-page .xm-gift-grid{grid-template-columns:1fr}
+  .christmas-page .xm-perks-grid{grid-template-columns:1fr}
   .christmas-page .xm-gcard{border-right:0;border-bottom:1px solid var(--line)}
   .christmas-page .xm-gcard:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
   .christmas-page .xm-gcard:last-child{border-bottom:0}

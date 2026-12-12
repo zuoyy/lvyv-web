@@ -59,9 +59,9 @@
               <span class="enc-no">{{ card.id }}</span>
             </div>
             <div class="enc-card-body">
-              <h3>{{ card.title }}<em>{{ card.chineseTitle }}</em></h3>
+              <h3>{{ card.title }}<em v-if="card.subtitle">{{ card.subtitle }}</em></h3>
               <p>{{ card.description }}</p>
-              <p class="enc-metas"><span>{{ card.meta[0] }}</span><span>{{ card.meta[1] }}</span></p>
+              <p v-if="card.tags?.length" class="enc-metas"><span v-for="tag in card.tags" :key="tag">{{ tag }}</span></p>
               <div class="enc-foot">
                 <span class="enc-price"><b>{{ priceViewFor(card).value }}</b><i v-if="priceViewFor(card).showUnit">{{ card.priceUnit }}</i></span>
                 <NuxtLink class="link-arrow enc-go" :to="cardPath(card)">{{ encounterCardAction(priceViewFor(card)) }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
@@ -106,8 +106,10 @@ interface EncounterCard {
   city: CityId
   title: string
   chineseTitle: string
+  subtitle?: string
   description: string
   meta: [string, string]
+  tags?: string[]
   image: string
   alt: string
   slug?: string
@@ -302,12 +304,18 @@ onBeforeUnmount(() => {
 })
 const catalogByCode = computed(() => new Map((catalog.value ?? []).map(product => [product.productCode, product])))
 const activeInfo = computed(() => categoryInfo[activeCategory.value])
-const visibleCards = computed(() => cards.filter(card => card.category === activeCategory.value && (activeCategory.value === 'travel' || activeCity.value === 'all' || card.city === activeCity.value)))
-const categoryCount = computed(() => cards.filter(card => card.category === activeCategory.value).length)
+const catalogCards = computed(() => cards.flatMap(card => {
+  const productCode = card.productCode ?? encounterProducts.find(product => product.slug === card.slug)?.code
+  const product = productCode ? catalogByCode.value.get(productCode) : undefined
+  if (!product) return []
+  return [{ ...card, productCode, title: product.name, subtitle: product.subtitle ?? '', description: product.summary ?? '', tags: product.tags?.split('|').map(tag => tag.trim()).filter(Boolean) ?? [] }]
+}))
+const visibleCards = computed(() => catalogCards.value.filter(card => card.category === activeCategory.value && (activeCategory.value === 'travel' || activeCity.value === 'all' || card.city === activeCity.value)))
+const categoryCount = computed(() => catalogCards.value.filter(card => card.category === activeCategory.value).length)
 const cityIntro = computed(() => activeCity.value === 'all' || activeCategory.value === 'travel' ? '' : activeInfo.value.city[activeCity.value])
 
 function cityCount(city: CityId) {
-  return cards.filter(card => card.category === activeCategory.value && (city === 'all' || card.city === city)).length
+  return catalogCards.value.filter(card => card.category === activeCategory.value && (city === 'all' || card.city === city)).length
 }
 
 function cityName(city: CityId) {
@@ -358,7 +366,7 @@ function priceViewFor(card: EncounterCard) {
   const mappedProduct = card.productCode ? undefined : encounterProducts.find(product => product.slug === card.slug)
   const productCode = card.productCode ?? mappedProduct?.code
   const product = productCode ? catalogByCode.value.get(productCode) : undefined
-  return encounterPriceView(Boolean(card.quoted), catalogState.value, product)
+  return encounterPriceView(Boolean(product && product.lowestPrice == null), catalogState.value, product)
 }
 
 const title = 'Encounters · LVYV — health, craft and travel services across China'

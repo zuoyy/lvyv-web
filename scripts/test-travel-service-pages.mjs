@@ -129,9 +129,20 @@ test('flights and hotels retains English sections, brand logos and reusable conf
   assert.doesNotMatch(page.markup, /<script|\son\w+=|data-zh|workbuddy|https?:\/\//i)
   assert.match(page.css, /hero-courtyard-sm\.webp/)
   assert.doesNotMatch(page.css, /width:\s*(?:93\.484375|58\.453125)px|\.travel-service-detail\+\.encounter-home-footer|\.travel-service-page html\.lang-zh/)
-  assert.match(page.markup, /<select id="fHotel"[\s\S]*?<option value="recommend">Concierge's recommendation<\/option>/)
+  const cabinOptions = page.markup.match(/<select id="fCabin"[^>]*>([\s\S]*?)<\/select>/)[1]
+  assert.deepEqual([...cabinOptions.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(([, value, label]) => [value, label]), [
+    ['recommend', "Concierge's recommendation"],
+    ['business', 'Business class'],
+    ['first', 'First class'],
+    ['tbd', 'TBD'],
+  ])
+  const hotelOptions = page.markup.match(/<select id="fHotel"[^>]*>([\s\S]*?)<\/select>/)[1]
+  assert.deepEqual([...hotelOptions.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(([, value, label]) => [value, label]), [
+    ['recommend', "Concierge's recommendation"],
+    ['luxury', 'Luxury 4- or 5-star hotel'],
+    ['tbd', 'TBD'],
+  ])
   assert.match(page.markup, /<select id="fBundle"[\s\S]*?<option value="both">Flights \+ hotel \(recommended\)<\/option>/)
-  assert.match(page.markup, /<option value="aironly">Flights only, no hotel<\/option>/)
 })
 
 test('SEO JSON-LD serializer escapes script-breaking characters', () => {
