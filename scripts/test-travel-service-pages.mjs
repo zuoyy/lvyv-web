@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { encounterCardPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
 import { serializeJsonLd } from '../shared/utils/seoJson.ts'
+import { readServiceRequestDraft, serviceRequestDraftKey, serviceRequestPayload } from '../app/utils/serviceRequestOptions.ts'
 
 const slugs = ['airport-pickup', 'private-charter', 'local-guide', '24-hour-support', 'flights-hotels']
 const root = new URL('../', import.meta.url)
@@ -42,7 +43,12 @@ test('prototype shell is removed and shared page handles site footer and request
   const component = readFileSync(new URL('app/components/travel-services/TravelServicePage.vue', root), 'utf8')
   assert.match(component, /<EncounterHomeFooter \/>/)
   assert.match(component, /querySelectorAll<HTMLElement>\('\.faq-q'\)/)
-  assert.match(component, /mailto:lin@lvyv\.com/)
+  assert.match(component, /\/tour\/service-requests/)
+  assert.match(component, /serviceRequestPayload\(props\.slug, formValues\)/)
+  assert.match(component, /route\.query\.resume === '1'/)
+  assert.match(component, /readServiceRequestDraft\(/)
+  assert.match(component, /serviceRequestDraftKey\(page\.slug\)/)
+  assert.match(component, /router\.push\(\{ path: '\/login\//)
   assert.match(component, /navigator\.clipboard\.writeText/)
   assert.doesNotMatch(component, /replaceChildren\(/)
   assert.match(component, /new IntersectionObserver/)
@@ -56,8 +62,57 @@ test('prototype shell is removed and shared page handles site footer and request
   assert.match(component, /\.travel-service-page \.tl-phase\{vertical-align:top\}/)
   for (const slug of slugs) {
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
+    assert.match(page.markup, /id="reqResume"/)
+    assert.match(page.markup, /id="reqModalError"/)
+    assert.match(page.markup, /id="reqProfileLink"/)
     assert.doesNotMatch(page.markup, /<header|<footer|data-lang-toggle/i)
   }
+})
+
+test('service request payloads match backend whitelist and omit empty values', () => {
+  const common = { name: 'Lin', email: 'lin@example.com', chat: '', city: 'Beijing', dates: '', pax: '2', notes: 'Window seat' }
+  const cases = [
+    ['flights-hotels', { route: 'PVG-LHR', cabin: 'business', hotel: 'design', bundle: 'both' }, 'TRAVEL-FLIGHTS-HOTELS', { route: 'PVG-LHR', cabin: 'business', hotel: 'design', bundle: 'both' }],
+    ['airport-pickup', { flight: 'CA123', type: 'Airport pickup', luggage: '3–4 pieces', vehicle: '7-seat business MPV (4–6 pax)' }, 'TRAVEL-AIRPORT-PICKUP', { flight: 'CA123', transferType: 'Airport pickup', luggage: '3–4 pieces', vehicle: '7-seat business MPV (4–6 pax)' }],
+    ['private-charter', { days: '2 days', lang: 'Executive 7-Seater MPV (4–6)' }, 'TRAVEL-PRIVATE-CHARTER', { days: '2 days', vehicle: 'Executive 7-Seater MPV (4–6)' }],
+    ['local-guide', { days: '3 days', lang: 'Japanese' }, 'TRAVEL-LOCAL-GUIDE', { days: '3 days', language: 'Japanese' }],
+    ['24-hour-support', { days: '14 days', lang: 'French Français' }, 'TRAVEL-24H-SUPPORT', { days: '14 days', language: 'French Français' }],
+  ]
+  for (const [slug, service, serviceCode, serviceDetails] of cases) {
+    const result = serviceRequestPayload(slug, { ...common, ...service })
+    assert.equal(result.serviceCode, serviceCode)
+    assert.deepEqual(result.serviceDetails, serviceDetails)
+    assert.equal(result.contactName, 'Lin')
+    assert.equal(result.contactEmail, 'lin@example.com')
+    assert.equal(result.contactChat, undefined)
+    assert.equal(result.dates, undefined)
+  }
+  assert.equal(serviceRequestDraftKey('private-charter'), 'lvyv_service_request_draft_v1:private-charter')
+  assert.deepEqual(readServiceRequestDraft(JSON.stringify({ savedAt: 500, values: { lang: 'vehicle' } }), 600), { lang: 'vehicle' })
+  assert.equal(readServiceRequestDraft(JSON.stringify({ savedAt: 0, values: { lang: 'vehicle' } }), 86_400_000), undefined)
+  assert.equal(readServiceRequestDraft('{bad'), undefined)
+})
+
+test('auth, profile and orders keep service request return paths and cross-links', () => {
+  const login = readFileSync(new URL('app/pages/login.vue', root), 'utf8')
+  const register = readFileSync(new URL('app/pages/register.vue', root), 'utf8')
+  const profile = readFileSync(new URL('app/pages/profile.vue', root), 'utf8')
+  const sidebar = readFileSync(new URL('app/components/profile/ProfileSidebar.vue', root), 'utf8')
+  const panel = readFileSync(new URL('app/components/profile/ProfileMyServiceRequestsPanel.vue', root), 'utf8')
+  const accountShell = readFileSync(new URL('app/components/profile/AccountPageShell.vue', root), 'utf8')
+  const orderList = readFileSync(new URL('app/pages/orders/index.vue', root), 'utf8')
+  const orderDetail = readFileSync(new URL('app/pages/orders/[orderNo]/index.vue', root), 'utf8')
+  assert.match(login, /returnTo: returnTo\.value/)
+  assert.match(register, /returnQuery\.value\.redirect \?\? '\/wish'/)
+  assert.match(profile, /ProfileMyServiceRequestsPanel/)
+  assert.match(sidebar, /icon-service-requests/)
+  assert.match(accountShell, /section === 'my-service-requests'/)
+  assert.match(panel, /const \{ serviceRequest, quotations: history \} = result/)
+  assert.match(panel, /quotation\.validUntil/)
+  assert.match(panel, /openedRequestIds\.add\(id\)/)
+  assert.match(panel, /if \(!id \|\| submitted\.value \|\| openedRequestIds\.has\(id\)\) return/)
+  assert.match(orderList, /Service Request \{\{ row\.serviceRequestNo \}\}/)
+  assert.match(orderDetail, /Related Service Request · \{\{ order\.serviceRequestNo \}\}/)
 })
 
 test('flights and hotels retains English sections, brand logos and reusable confirmation controls', () => {

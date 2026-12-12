@@ -69,8 +69,8 @@ const displayName = computed(() => auth.member.value?.nickname?.trim()
 
 const openProfileSection = (section: string) => {
   if (section === props.activePage) return
-  if (section === 'my-wishes') {
-    void navigateTo('/profile?tab=my-wishes')
+  if (section === 'my-wishes' || section === 'my-service-requests') {
+    void navigateTo(`/profile?tab=${section}`)
     return
   }
   if (['personal-info', 'account-security', 'settings'].includes(section)) {

@@ -77,7 +77,7 @@
         </form>
 
         <p class="modern-auth-footer-link">
-          Already have an account? <NuxtLink to="/login/">Log in</NuxtLink>
+          Already have an account? <NuxtLink :to="{ path: '/login/', query: returnQuery }">Log in</NuxtLink>
         </p>
 
         <div class="modern-auth-divider"><span>OR</span></div>
@@ -94,12 +94,15 @@
 </template>
 
 <script setup lang="ts">
+import { authReturnPath } from '~/utils/authReturnPath'
+
 definePageMeta({
   layout: 'auth'
 })
 useNoIndex()
 
 const route = useRoute()
+const returnQuery = computed(() => ({ redirect: authReturnPath(route.query.redirect), returnTo: authReturnPath(route.query.returnTo) }))
 const auth = useMemberAuth()
 const referralApi = useReferrals()
 const inviteCode = ref('')
@@ -287,7 +290,7 @@ const submit = async () => {
       verificationCode: verificationCode.value,
       inviteCode: inviteCode.value || undefined,
     })
-    await navigateTo(`/login/?account=${encodeURIComponent(form.email)}`)
+    await navigateTo({ path: '/login/', query: { ...returnQuery.value, account: form.email } })
   } catch (caught) {
     error.value = true
     message.value = caught instanceof Error ? caught.message : 'Unable to create account.'
@@ -299,7 +302,7 @@ const submit = async () => {
 const handleGoogleLogin = async () => {
   loading.value = true
   if (!(await validateInvitation())) { loading.value = false; return }
-  auth.googleLogin('/wish', inviteCode.value)
+  auth.googleLogin(returnQuery.value.redirect ?? '/wish', inviteCode.value)
 }
 
 onBeforeUnmount(() => { if (cooldownTimer) clearInterval(cooldownTimer) })

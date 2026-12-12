@@ -32,6 +32,12 @@
             <span>My Wishes</span>
           </button>
         </li>
+        <li :class="{ active: activeTab === 'my-service-requests' }">
+          <button class="nav-link" type="button" @click="handleTabChange('my-service-requests')">
+            <span class="nav-icon icon-service-requests" aria-hidden="true" />
+            <span>My Service Requests</span>
+          </button>
+        </li>
         <li :class="{ active: activeTab === 'orders' }">
           <NuxtLink to="/orders" class="nav-link" @click="emit('close')">
             <span class="nav-icon icon-orders" aria-hidden="true" />
@@ -250,6 +256,10 @@ const handleTabChange = (tab: string) => {
 .icon-wishes {
   mask-image: url('/images/profile/icon-wishes.svg');
   -webkit-mask-image: url('/images/profile/icon-wishes.svg');
+}
+.icon-service-requests {
+  mask-image: url('/images/profile/icon-service-requests.svg');
+  -webkit-mask-image: url('/images/profile/icon-service-requests.svg');
 }
 
 .icon-orders {

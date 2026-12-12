@@ -26,7 +26,7 @@
           <div class="order-info">
             <p class="order-number">Order #{{ row.orderNo }}</p>
             <h2>{{ row.productName }}</h2>
-            <p v-if="row.orderType === 'QUOTATION'" class="order-package">Private quotation · {{ row.quotationNo }}<span v-if="row.wishNo"> · Wish {{ row.wishNo }}</span></p>
+            <p v-if="row.orderType === 'QUOTATION'" class="order-package">Private quotation · {{ row.quotationNo }}<span v-if="row.serviceRequestNo"> · Service Request {{ row.serviceRequestNo }}</span><span v-else-if="row.wishNo"> · Wish {{ row.wishNo }}</span></p>
             <p v-else class="order-package">{{ row.skuName }} × {{ row.quantity }}</p>
             <p v-if="row.orderType === 'QUOTATION'" class="order-package">Pay by {{ localTime(row.expireTime) }}</p>
           </div>

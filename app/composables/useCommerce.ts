@@ -33,6 +33,9 @@ export interface StoreOrder {
   quotationNo?: string
   wishId?: number
   wishNo?: string
+  serviceRequestId?: number
+  serviceRequestNo?: string
+  serviceCode?: string
   displayStatus?: string
   canPay?: boolean
   canCancel?: boolean

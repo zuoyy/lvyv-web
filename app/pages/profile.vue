@@ -36,6 +36,7 @@
 
           <div class="profile-card">
             <ProfileMyWishesPanel v-if="activeTab === 'my-wishes'" />
+            <ProfileMyServiceRequestsPanel v-if="activeTab === 'my-service-requests'" />
             <MemberBadgeStrip v-if="activeTab === 'personal-info'" />
             <PersonalInfo
               v-if="activeTab === 'personal-info'"
@@ -71,7 +72,7 @@ import { assetKeyToPublicUrl } from '~/utils/avatars'
 
 useNoIndex()
 
-type ProfileSection = 'personal-info' | 'account-security' | 'settings' | 'my-wishes'
+type ProfileSection = 'personal-info' | 'account-security' | 'settings' | 'my-wishes' | 'my-service-requests'
 
 interface ProfileDraft {
   nickname: string
@@ -89,9 +90,9 @@ interface ProfileDraft {
 const auth = useMemberAuth()
 const route = useRoute()
 const router = useRouter()
-const validSections: ProfileSection[] = ['personal-info', 'account-security', 'settings']
+const validSections: ProfileSection[] = ['personal-info', 'account-security', 'settings', 'my-wishes', 'my-service-requests']
 const requestedSection = typeof route.query.tab === 'string' ? route.query.tab : typeof route.query.section === 'string' ? route.query.section : ''
-const activeTab = ref<ProfileSection>([...validSections, 'my-wishes'].includes(requestedSection as ProfileSection)
+const activeTab = ref<ProfileSection>(validSections.includes(requestedSection as ProfileSection)
   ? requestedSection as ProfileSection
   : 'personal-info')
 const avatar = ref('')
@@ -120,21 +121,23 @@ const activeSectionLabel = computed(() => ({
   'account-security': 'Account security',
   settings: 'Settings',
   'my-wishes': 'My Wishes',
+  'my-service-requests': 'My Service Requests',
 })[activeTab.value])
 
 const handleSidebarTab = (tab: string) => {
-  if ([...validSections, 'my-wishes'].includes(tab as ProfileSection)) {
+  if (validSections.includes(tab as ProfileSection)) {
     activeTab.value = tab as ProfileSection
   }
 }
 
 watch(activeTab, (section) => {
-  router.replace({ query: { ...route.query, section: section === 'my-wishes' ? undefined : section, tab: section === 'my-wishes' ? section : undefined, complete: undefined } })
+  const isTab = section === 'my-wishes' || section === 'my-service-requests'
+  router.replace({ query: { ...route.query, section: isTab ? undefined : section, tab: isTab ? section : undefined, complete: undefined } })
 })
 
 watch(() => [route.query.tab, route.query.section], ([tab, section]) => {
   const requested = typeof tab === 'string' ? tab : typeof section === 'string' ? section : 'personal-info'
-  if ([...validSections, 'my-wishes'].includes(requested as ProfileSection) && activeTab.value !== requested) {
+  if (validSections.includes(requested as ProfileSection) && activeTab.value !== requested) {
     activeTab.value = requested as ProfileSection
   }
 })

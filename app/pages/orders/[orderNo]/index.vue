@@ -4,7 +4,7 @@
     <p v-if="loading" role="status">Loading your quotation…</p>
     <div v-else-if="error" role="alert"><p>{{ error }}</p><button type="button" @click="load">Try again</button></div>
     <template v-else-if="order">
-      <header class="quote-header"><div><p class="muted">{{ order.quotationNo || order.orderNo }}</p><NuxtLink v-if="order.wishNo && order.wishId" class="wish-link" :to="`/profile?tab=my-wishes&wishId=${order.wishId}`">Related Wish · {{ order.wishNo }}</NuxtLink><h2>{{ order.productName }}</h2></div><strong>{{ money(order.totalAmount) }}</strong></header>
+      <header class="quote-header"><div><p class="muted">{{ order.quotationNo || order.orderNo }}</p><NuxtLink v-if="order.serviceRequestNo && order.serviceRequestId" class="wish-link" :to="`/profile?tab=my-service-requests&requestId=${order.serviceRequestId}`">Related Service Request · {{ order.serviceRequestNo }}</NuxtLink><NuxtLink v-else-if="order.wishNo && order.wishId" class="wish-link" :to="`/profile?tab=my-wishes&wishId=${order.wishId}`">Related Wish · {{ order.wishNo }}</NuxtLink><h2>{{ order.productName }}</h2></div><strong>{{ money(order.totalAmount) }}</strong></header>
       <div class="quote-layout">
         <article class="quote-content faq-markdown" v-html="order.quotationHtml" />
         <aside class="quote-summary">

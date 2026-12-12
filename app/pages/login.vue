@@ -63,7 +63,7 @@
         </form>
 
         <p class="modern-auth-footer-link">
-          Don't have an account? <NuxtLink to="/register/">Sign up</NuxtLink>
+          Don't have an account? <NuxtLink :to="{ path: '/register/', query: returnQuery }">Sign up</NuxtLink>
         </p>
       </div>
     </section>
@@ -73,16 +73,17 @@
 </template>
 
 <script setup lang="ts">
+import { authReturnPath } from '~/utils/authReturnPath'
+
 definePageMeta({
   layout: 'auth'
 })
 useNoIndex()
 
 const route = useRoute()
-const localPath = (value: unknown) => typeof value === 'string'
-  && value.startsWith('/') && !value.startsWith('//') && !/[\\\u0000-\u001f\u007f]/.test(value) ? value : undefined
-const returnTo = computed(() => localPath(route.query.returnTo))
-const redirect = computed(() => localPath(route.query.redirect) ?? '/')
+const returnTo = computed(() => authReturnPath(route.query.returnTo))
+const returnQuery = computed(() => ({ redirect: authReturnPath(route.query.redirect), returnTo: returnTo.value }))
+const redirect = computed(() => returnQuery.value.redirect ?? '/')
 const email = ref(typeof route.query.account === 'string'
   ? route.query.account
   : typeof route.query.email === 'string' ? route.query.email : '')
@@ -192,7 +193,7 @@ const submit = async () => {
     await navigateTo(redirect.value, { replace: true })
   } catch (caught) {
     if (caught instanceof ApiRequestError && caught.code === 1_003_000_006) {
-      await navigateTo(`/register/?verify=${encodeURIComponent(email.value)}`)
+      await navigateTo({ path: '/register/', query: { ...returnQuery.value, verify: email.value } })
       return
     }
     error.value = true
