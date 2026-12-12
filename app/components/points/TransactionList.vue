@@ -19,27 +19,12 @@
 
 <script setup lang="ts">
 import type { Transaction, FilterType } from './types'
+import { transactionDescription as describeTransaction } from './transactionDescription'
 const props = defineProps<{ transactions: Transaction[]; loading: boolean; currentPage: number; size: number; total: number; activeFilter: FilterType; locale: string }>()
 defineEmits<{ 'filter-change': [value: FilterType]; 'prev-page': []; 'next-page': [] }>()
 const filterTabs = [{ label: 'All', value: 0 as FilterType }, { label: 'Earned', value: 1 as FilterType }, { label: 'Used', value: 2 as FilterType }]
 const totalPages = computed(() => Math.max(1, Math.ceil(props.total / props.size)))
-const transactionTitle = (transaction: Transaction) => transaction.changeType === 1 ? 'Points earned' : transaction.changeType === 2 ? 'Points used' : 'Points adjustment'
-const rewardDescriptions: Record<string, { 'en-US': string; 'zh-CN': string }> = {
-  DAILY_LOGIN: { 'en-US': 'Points reward: Daily login', 'zh-CN': '积分奖励：每日登录' },
-  REGISTER_SUCCESS: { 'en-US': 'Points reward: Registration completed', 'zh-CN': '积分奖励：完成注册' },
-  WISH_SUBMITTED: { 'en-US': 'Points reward: Wish submitted', 'zh-CN': '积分奖励：提交愿望' },
-  PAYMENT_SUCCESS: { 'en-US': 'Points reward: Payment completed', 'zh-CN': '积分奖励：完成支付' },
-  CHRISTMAS_BUNDLE_FIRST_PURCHASE: {
-    'en-US': 'Points reward: Christmas bundle first purchase',
-    'zh-CN': '积分奖励：首次购买圣诞套餐',
-  },
-  ITINERARY_COMPLETED: { 'en-US': 'Points reward: Trip completed', 'zh-CN': '积分奖励：完成行程' },
-}
-const transactionDescription = (transaction: Transaction) => {
-  const localizedReward = rewardDescriptions[transaction.ruleCode]
-  if (localizedReward) return props.locale === 'zh-CN' ? localizedReward['zh-CN'] : localizedReward['en-US']
-  return transaction.remark || transactionTitle(transaction)
-}
+const transactionDescription = (transaction: Transaction) => describeTransaction(transaction, props.locale)
 </script>
 
 <style scoped>

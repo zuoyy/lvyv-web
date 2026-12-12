@@ -14,7 +14,7 @@ export interface PointsAccount {
 export interface Transaction {
   transactionNo: string
   memberId: number
-  ruleCode: string
+  ruleCode: string | null
   changeType: number
   availableDelta: number
   availableBefore: number
