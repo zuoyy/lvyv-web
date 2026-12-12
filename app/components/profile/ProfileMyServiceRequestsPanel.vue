@@ -32,7 +32,7 @@
         </dl>
         <div v-if="item.latestOrderNo" class="quotation-summary">
           <span>{{ item.latestQuotationNo || 'Quotation' }}</span><strong>{{ money(item.latestQuotationAmount) }}</strong>
-          <small>{{ quotationStatus(item.latestQuotationStatus) }}<template v-if="item.latestOrderExpireTime"> · Pay by {{ formatDateTime(item.latestOrderExpireTime) }}</template></small>
+          <small>{{ quotationStatus(item.latestQuotationStatus) }}<template v-if="item.latestQuotationStatus === 'PENDING_PAYMENT' && item.latestOrderExpireTime"> · Pay by {{ formatDateTime(item.latestOrderExpireTime) }}</template></small>
         </div>
         <footer>
           <button type="button" @click="showDetails(item.id, item)">View Details</button>
@@ -67,7 +67,7 @@
             <div>
               <strong>{{ quotation.quotationNo }}</strong>
               <span>{{ money(quotation.amount, quotation.currency) }} · {{ quotationStatus(quotation.displayStatus) }}</span>
-              <small v-if="quotation.validUntil">Pay by {{ formatDateTime(quotation.validUntil) }}</small>
+              <small v-if="quotation.displayStatus === 'PENDING_PAYMENT' && quotation.validUntil">Pay by {{ formatDateTime(quotation.validUntil) }}</small>
             </div>
             <NuxtLink v-if="quotation.orderNo" class="quotation-link" :to="orderPath(quotation.orderNo)">{{ quotationAction(quotation.displayStatus) }}</NuxtLink>
           </article>

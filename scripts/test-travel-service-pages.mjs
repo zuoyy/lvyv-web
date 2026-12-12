@@ -109,6 +109,8 @@ test('auth, profile and orders keep service request return paths and cross-links
   assert.match(accountShell, /section === 'my-service-requests'/)
   assert.match(panel, /const \{ serviceRequest, quotations: history \} = result/)
   assert.match(panel, /quotation\.validUntil/)
+  assert.match(panel, /item\.latestQuotationStatus === 'PENDING_PAYMENT' && item\.latestOrderExpireTime/)
+  assert.match(panel, /quotation\.displayStatus === 'PENDING_PAYMENT' && quotation\.validUntil/)
   assert.match(panel, /openedRequestIds\.add\(id\)/)
   assert.match(panel, /if \(!id \|\| submitted\.value \|\| openedRequestIds\.has\(id\)\) return/)
   assert.match(orderList, /Service Request \{\{ row\.serviceRequestNo \}\}/)
