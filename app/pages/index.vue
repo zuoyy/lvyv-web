@@ -3336,6 +3336,30 @@ h2.sec-title--wide {
     --navh: 64px;
   }
 
+  .jx-controls {
+    width: 100%;
+  }
+
+  .jx-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+    overflow: visible;
+  }
+
+  .jx-tab,
+  .jx-all {
+    justify-content: center;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .jx-all {
+    display: inline-flex;
+  }
+
   .hero {
     height: auto;
     min-height: 0;

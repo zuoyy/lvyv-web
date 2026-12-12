@@ -77,16 +77,16 @@
           No English itineraries are available yet. <NuxtLink to="/wish">Write your wish</NuxtLink>
         </div>
         <div v-else class="ct-grid">
-          <article v-for="activity in activities" :key="activity.code" class="rt-card">
+          <NuxtLink v-for="activity in activities" :key="activity.code" class="rt-card" :to="activity.href">
             <img :src="activity.image" :alt="activity.title || activity.city || 'China route'" loading="lazy" @error="useClassicFallback">
             <span v-if="activity.days" class="rt-badge">{{ activity.days }}</span>
             <div class="rt-body" :class="{ 'rt-body--no-price': !activity.price }">
               <h4>{{ activity.city }}</h4>
               <b class="rt-route">{{ activity.title }}</b>
               <span v-if="activity.price" class="rt-price">{{ activity.price }}</span>
-              <NuxtLink class="rt-btn" :to="activity.href">View itinerary</NuxtLink>
+              <span class="rt-btn">View itinerary</span>
             </div>
-          </article>
+          </NuxtLink>
         </div>
         <p class="cl-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Every classic route can be shortened, extended or merged with a signature one — just tell us how many days you have.</p>
       </div>
@@ -389,9 +389,10 @@ useLvyvSeo({
 .cities-page .classic .sec-title{max-width:19ch;margin-top:22px;font-size:clamp(2rem,3.3vw,2.95rem);line-height:1.16}
 .cities-page .classic .sec-lead{font-size:1rem;line-height:1.8}
 .cities-page .ct-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:16px;margin-top:44px}
-.cities-page .rt-card{position:relative;min-width:0;height:430px;overflow:hidden;border-radius:8px;background:var(--forest-deep);isolation:isolate}
+.cities-page .rt-card{position:relative;display:block;min-width:0;height:430px;overflow:hidden;border-radius:8px;background:var(--forest-deep);color:#fff;text-decoration:none;isolation:isolate}
 .cities-page .rt-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s var(--ease)}
 .cities-page .rt-card:hover>img{transform:scale(1.04)}
+.cities-page .rt-card:focus-visible{outline:3px solid var(--lime-deep);outline-offset:3px}
 .cities-page .rt-badge{position:absolute;top:13px;left:13px;z-index:2;padding:4px 8px;border:1px solid rgba(255,255,255,.18);border-radius:2px;background:rgba(8,22,18,.52);color:#fff;font:600 9px/1.6 var(--font-ui);letter-spacing:.18em;text-transform:uppercase}
 .cities-page .rt-body{position:absolute;right:0;bottom:0;left:0;z-index:2;padding:15px 19px 17px;background:rgba(7,24,19,.66);color:#fff}
 .cities-page .rt-body--no-price{display:flex;min-height:149.22px;flex-direction:column;align-items:flex-start}
@@ -413,6 +414,46 @@ useLvyvSeo({
 .cities-page .closing .btn svg{width:15px;height:15px}
 @media(max-width:1080px){.cities-page .sig-head{grid-template-columns:1fr;gap:26px}.cities-page .sig-facts{max-width:520px}.cities-page .ct-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cities-page .rt-card{height:400px}.cities-page .cl-head{grid-template-columns:1fr;gap:20px}}
 @media(max-width:900px){.cities-page .cities-hero{height:auto;min-height:300px;padding:var(--navh) 0 0}.cities-page .cities-hero-media img{object-position:62% 46%}.cities-page .ch-in{padding:22px 0}.cities-page .ch-lede{max-width:52ch}.cities-page .sig{padding:56px 0 64px}.cities-page .classic{padding:72px 0 68px}.cities-page .sig-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}.cities-page .sg-card,.cities-page .sg-card--mini{min-height:286px}.cities-page .sg-card--hero,.cities-page .sg-card--tall{grid-column:1/-1;min-height:360px}.cities-page .ct-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cities-page .rt-card{height:340px}.cities-page .jump-in{justify-content:flex-start;gap:26px;overflow-x:auto;scrollbar-width:none}.cities-page .jump-in::-webkit-scrollbar{display:none}}
-@media(max-width:680px){.cities-page{--hero-navh:64px}.cities-page .ch-title{font-size:clamp(1.3rem,5.6vw,1.6rem)}.cities-page .ch-lede{font-size:.78rem;line-height:1.7}.cities-page .ch-note{align-items:flex-start;font-size:.7rem}.cities-page .sg-body{padding:15px 16px 13px}.cities-page .sg-quote{font-size:.79rem}.cities-page .rt-card{height:310px}.cities-page .rt-body{padding:11px 12px 12px}.cities-page .closing{padding:64px 0 68px}.cities-page .closing-in{gap:26px}}
+@media(max-width:680px){
+  .cities-page{--hero-navh:64px}
+  .cities-page .cities-hero{min-height:340px}
+  .cities-page .cities-hero-media img{object-position:66% 46%}
+  .cities-page .ch-in{padding:24px 0}
+  .cities-page .ch-title{font-size:clamp(1.5rem,7vw,2rem)}
+  .cities-page .ch-lede{font-size:.84rem;line-height:1.7}
+  .cities-page .ch-note{align-items:flex-start;font-size:.72rem;line-height:1.6}
+  .cities-page .jump-in{justify-content:center;gap:48px;padding:12px 0 10px}
+  .cities-page .sig{padding:42px 0 48px}
+  .cities-page .sig-head{gap:22px}
+  .cities-page .sig .sec-title,.cities-page .classic .sec-title{font-size:1.8rem}
+  .cities-page .sig .sec-lead,.cities-page .classic .sec-lead{font-size:.88rem}
+  .cities-page .sig-facts{max-width:none}
+  .cities-page .sig-facts li{gap:10px;font-size:.72rem}
+  .cities-page .sig-facts b{font-size:8px}
+  .cities-page .sig-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:22px}
+  .cities-page .sg-card,.cities-page .sg-card--mini,.cities-page .sg-card--hero,.cities-page .sg-card--tall{grid-column:auto;min-height:340px}
+  .cities-page .sg-card--hero .sg-body,.cities-page .sg-card--tall .sg-body,.cities-page .sg-card--mini .sg-body{padding:16px 18px 15px}
+  .cities-page .sg-card--hero{display:flex;min-height:0;flex-direction:column;align-items:stretch}
+  .cities-page .sg-card--hero>img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+  .cities-page .sg-card--hero .sg-body{flex:1}
+  .cities-page .sg-card--tall{display:flex;min-height:0;flex-direction:column;align-items:stretch}
+  .cities-page .sg-card--tall>img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+  .cities-page .sg-card--tall .sg-body{flex:1}
+  .cities-page .sg-body h3,.cities-page .sg-card--mini h3{font-size:1.12rem}
+  .cities-page .sg-quote,.cities-page .sg-card--mini .sg-quote{font-size:.82rem;line-height:1.56;-webkit-line-clamp:3}
+  .cities-page .sg-card--hero .sg-quote,.cities-page .sg-card--tall .sg-quote{min-height:0}
+  .cities-page .sg-foot{gap:12px;align-items:center}
+  .cities-page .sg-go{font-size:9px}
+  .cities-page .classic{padding:52px 0 48px}
+  .cities-page .cl-head{gap:14px}
+  .cities-page .ct-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:26px}
+  .cities-page .rt-card{height:340px}
+  .cities-page .rt-body{padding:14px 16px 15px}
+  .cities-page .rt-body h4{font-size:1.3rem}
+  .cities-page .rt-route{font-size:.65rem}
+  .cities-page .closing{padding:54px 0 58px}
+  .cities-page .closing-in{gap:24px}
+  .cities-page .closing .btn{width:100%;min-width:0}
+}
 @media(prefers-reduced-motion:reduce){.cities-page *{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto}}
 </style>

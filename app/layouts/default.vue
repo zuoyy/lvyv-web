@@ -10,9 +10,9 @@
 
         <nav class="nav-links">
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/#hero')" :class="{ active: currentPath === '/' && activeSection === 'hero' }">Home</NuxtLink>
-          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/wish')" :class="{ active: currentPath.startsWith('/wish') }">Wish</NuxtLink>
-          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') || isCitySignatureRoute }">Cities</NuxtLink>
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/encounters')" :class="{ active: isEncountersExperience && !isCitySignatureRoute }">Encounters</NuxtLink>
+          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') || isCitySignatureRoute }">Cities</NuxtLink>
+          <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/wish')" :class="{ active: currentPath.startsWith('/wish') }">Wish</NuxtLink>
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/about')" :class="{ active: currentPath === '/about' }">About</NuxtLink>
           <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/en/faq/')" :class="{ active: currentPath.includes('/faq') }">FAQ</NuxtLink>
         </nav>
@@ -87,9 +87,9 @@
         <div class="mobile-drawer-body">
           <nav class="mobile-nav-links">
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/#hero')" class="mobile-nav-item" :class="{ active: currentPath === '/' && activeSection === 'hero' }" @click="handleNavClick('/#hero')">Home</NuxtLink>
-            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/wish')" class="mobile-nav-item" :class="{ active: currentPath === '/wish' }" @click="handleNavClick('/wish')">Wish</NuxtLink>
-            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" class="mobile-nav-item" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') || isCitySignatureRoute }" @click="handleNavClick('/cities')">Cities</NuxtLink>
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/encounters')" class="mobile-nav-item" :class="{ active: isEncountersExperience && !isCitySignatureRoute }" @click="handleNavClick('/encounters')">Encounters</NuxtLink>
+            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/cities')" class="mobile-nav-item" :class="{ active: currentPath === '/cities' || currentPath.startsWith('/cities/') || isCitySignatureRoute }" @click="handleNavClick('/cities')">Cities</NuxtLink>
+            <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/wish')" class="mobile-nav-item" :class="{ active: currentPath === '/wish' }" @click="handleNavClick('/wish')">Wish</NuxtLink>
 
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/about')" class="mobile-nav-item" :class="{ active: currentPath === '/about' }" @click="handleNavClick('/about')">About</NuxtLink>
             <NuxtLink :prefetch="!isFaqPage" :to="sitePath('/en/faq/')" class="mobile-nav-item" :class="{ active: currentPath.includes('/faq') }" @click="handleNavClick('/en/faq/')">FAQ</NuxtLink>

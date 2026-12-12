@@ -275,4 +275,15 @@ onBeforeUnmount(() => { listRun++; invalidateDetails() })
   .detail-dialog { inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 90dvh; border: 0; border-radius: 20px 20px 0 0; }
   .dialog-head, .detail-content { padding: 17px 18px; }
 }
+@media (max-width: 560px) {
+  .requests-panel { padding: 18px; }
+  .toolbar h2 { font-size: 24px; overflow-wrap: anywhere; }
+  .request-card { padding: 14px; }
+  .request-card footer { align-items: stretch; flex-direction: column; gap: 12px; }
+  .request-card footer button, .request-card .quotation-link { text-align: left; }
+  .detail-dialog { max-height: calc(100dvh - env(safe-area-inset-top)); padding-bottom: env(safe-area-inset-bottom); }
+  .dialog-head > div { min-width: 0; }
+  .dialog-head h3 { font-size: 20px; overflow-wrap: anywhere; }
+  .detail-facts div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+}
 </style>

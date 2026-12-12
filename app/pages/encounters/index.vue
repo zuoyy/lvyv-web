@@ -52,7 +52,7 @@
         </header>
 
         <div class="enc-grid">
-          <article v-for="card in visibleCards" :key="card.id" class="enc-card">
+          <NuxtLink v-for="card in visibleCards" :key="card.id" class="enc-card" :to="cardPath(card)" :aria-label="`View details for ${card.title}`">
             <div class="enc-card-media">
               <img :src="`/images/encounters/catalog/${card.image}.webp`" :alt="card.alt" width="1400" height="1050" loading="lazy" decoding="async">
               <span class="enc-badge">{{ card.city === 'all' ? 'Nationwide' : cityName(card.city) }}</span>
@@ -64,10 +64,10 @@
               <p v-if="card.tags?.length" class="enc-metas"><span v-for="tag in card.tags" :key="tag">{{ tag }}</span></p>
               <div class="enc-foot">
                 <span class="enc-price"><b>{{ priceViewFor(card).value }}</b><i v-if="priceViewFor(card).showUnit">{{ card.priceUnit }}</i></span>
-                <NuxtLink class="link-arrow enc-go" :to="cardPath(card)">{{ encounterCardAction(priceViewFor(card)) }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></NuxtLink>
+                <span class="link-arrow enc-go">{{ encounterCardAction(priceViewFor(card)) }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
               </div>
             </div>
-          </article>
+          </NuxtLink>
         </div>
 
         <aside class="enc-note">

@@ -224,4 +224,5 @@ const deleteAccount = () => { closeDeleteDialog(); showNotice('Account deletion 
 .delete-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto 16px; border-radius: 50%; background: #fff1ef; color: #a33e35; }
 .delete-panel .modal-actions { margin-top: 22px; }
 @media (max-width: 620px) { .contact-summary { grid-template-columns: 1fr; } .security-notice { right: 14px; bottom: 14px; left: 14px; } .modal-panel { padding: 22px; } .modal-actions { flex-direction: column-reverse; } .modal-actions .button { width: 100%; } }
+@media (max-width: 480px) { .modal-backdrop { align-items: end; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); } .modal-panel { width: 100%; max-height: calc(100dvh - 24px - env(safe-area-inset-bottom)); box-sizing: border-box; padding: 20px 18px; } .modal-heading { gap: 12px; margin-bottom: 18px; } .modal-heading h3, .delete-panel h3 { font-size: 22px; } }
 </style>

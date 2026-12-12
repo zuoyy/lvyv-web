@@ -19,7 +19,7 @@
 import { chinaSimCampaignUrl, chinaSimPath, type HomeAnnouncement } from '~/composables/useHomePromotions'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 const props = defineProps<{ announcement?: HomeAnnouncement }>()
-const { go, sendEvent, announcementDismissed } = useHomePromotions()
+const { isSafeUrl, sendEvent, announcementDismissed } = useHomePromotions()
 const isChinaSim = computed(() => props.announcement?.actionUrl === chinaSimPath || props.announcement?.actionUrl === chinaSimCampaignUrl)
 const announcementVisible = ref(true)
 const barRef = ref<HTMLElement | null>(null)
@@ -50,7 +50,13 @@ const close = () => {
   announcementDismissed.value = true
   syncAnnouncementHeight()
 }
-const open = async () => { if (props.announcement) { await sendEvent('ANNOUNCEMENT', props.announcement, 'CLICK'); await go(props.announcement.actionUrl) } }
+const open = async () => {
+  const url = props.announcement?.actionUrl
+  if (!props.announcement || !url || !isSafeUrl(url)) return
+  await sendEvent('ANNOUNCEMENT', props.announcement, 'CLICK')
+  if (url.startsWith('/')) await navigateTo(url)
+  else window.location.assign(url)
+}
 watch(() => props.announcement, syncVisibility, { immediate: true })
 watch(barRef, (el) => {
   if (!import.meta.client) return
