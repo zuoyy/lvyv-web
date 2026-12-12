@@ -51,8 +51,8 @@
           <div class="xm-field"><label for="billing-last-name">Last name</label><input id="billing-last-name" v-model.trim="billing.lastName" required autocomplete="family-name"></div>
           <div class="xm-field"><label for="billing-email">Email</label><input id="billing-email" v-model.trim="billing.email" type="email" required autocomplete="email"></div>
           <div class="xm-field"><label for="billing-phone">Phone</label><input id="billing-phone" v-model.trim="billing.phone" type="tel" required autocomplete="tel"></div>
-          <div class="xm-field"><label for="billing-country">Country</label><select id="billing-country" v-model="billing.country" required autocomplete="country"><option value="">Select country</option><option v-for="country in countries" :key="country[1]" :value="country[1]">{{ country[0] }}</option></select></div>
-          <div class="xm-field"><label for="billing-state">State / province</label><select v-if="stateOptions.length" id="billing-state" v-model="billing.state" required autocomplete="address-level1"><option value="">Select region</option><option v-for="region in stateOptions" :key="region.code" :value="region.code">{{ region.name }}</option></select><input v-else id="billing-state" v-model.trim="billing.state" autocomplete="address-level1" required maxlength="6" pattern="[A-Za-z0-9]{1,6}" placeholder="Region code"></div>
+          <div class="xm-field"><label for="billing-country">Country</label><SearchCodeSelect v-model="billing.country" input-id="billing-country" placeholder="Search country" :options="countryOptions" required /></div>
+          <div class="xm-field"><label for="billing-state">State / province</label><SearchCodeSelect v-if="stateOptions.length" v-model="billing.state" input-id="billing-state" placeholder="Search state or province" :options="stateOptions" required /><input v-else id="billing-state" v-model.trim="billing.state" autocomplete="address-level1" required maxlength="6" pattern="[A-Za-z0-9]{1,6}" placeholder="Region code"></div>
         </div>
           <p v-if="!catalogReady" class="xm-error" role="alert">{{ catalogMessage }}</p><p v-if="message" class="xm-error" role="alert">{{ message }}</p><button class="btn xm-cta" type="submit" :disabled="busy || !catalogReady">{{ busy ? 'Preparing secure checkout…' : `Pay ${usd(price)} · checkout now` }}</button></form><button v-if="!auth.token.value" type="button" class="xm-back" @click="step = 1">← Back</button>
       </div>
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 import '~/assets/css/christmas.css'
 import { allCountries } from 'country-region-data'
+import SearchCodeSelect from '~/components/payment/SearchCodeSelect.vue'
 import { randomRegistrationAvatar } from '~/utils/avatars'
 import { CHRISTMAS_FALLBACK_PRICE, CHRISTMAS_PRODUCT_CODE, CHRISTMAS_SKU_CODE, christmasInitialStep, christmasOrderPayload, christmasStateOptions, normalizeChristmasMemberRegion, selectChristmasSku, submitChristmasCheckout, verifyChristmasReturn } from '~/utils/christmas'
 import type { CatalogDetail } from '~/composables/useCommerce'
@@ -102,6 +103,7 @@ const loginForm = reactive({ email: '', password: '' })
 const billing = reactive({ firstName: '', lastName: '', email: '', phone: '', country: '', state: '' })
 watch(() => billing.country, () => { if (stateOptions.value.length && !stateOptions.value.some(({ code }) => code === billing.state)) billing.state = '' })
 const countries = allCountries
+const countryOptions = countries.map(([name, code]) => ({ name, code }))
 const regions = computed(() => countries.find(country => country[1] === billing.country)?.[2] || [])
 const stateOptions = computed(() => christmasStateOptions(regions.value, billing.country))
 const selectedSku = computed(() => selectChristmasSku(catalog.value?.skus || []))

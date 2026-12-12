@@ -275,6 +275,9 @@ html:has(.christmas-page){scroll-padding-top:0}
   border:1px solid var(--line);background:var(--white);border-radius:3px;
   padding:12px 13px;font: .95rem/1.4 var(--font-body);color:var(--ink)}
 .christmas-page .xm-field :is(input,select):focus{outline:none;border-color:var(--forest)}
+.christmas-page .xm-field .code-input-wrap input{min-height:44px;padding:0 34px 0 12px;border-radius:3px;font: .95rem/1.4 var(--font-body)}
+.christmas-page .xm-field .code-input-wrap input:focus{outline:2px solid rgba(23,77,64,.16);border-color:var(--forest)}
+.christmas-page .xm-field .code-menu{z-index:100;border-color:var(--line);border-radius:3px;box-shadow:0 8px 22px rgba(29,51,42,.12)}
 .christmas-page .xm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .christmas-page .xm-form-grid .xm-field{margin:0;min-width:0}
 .christmas-page .xm-billing h3{margin:0 0 12px;font-family:var(--font-heading)}

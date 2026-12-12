@@ -217,7 +217,8 @@
                   <span class="rt-badge">{{ routeCard.duration }}</span>
                   <div class="rt-body">
                     <h4>{{ routeCard.city }}</h4>
-                    <span>{{ routeCard.price }}</span>
+                    <b class="rt-route">{{ routeCard.title }}</b>
+                    <span v-if="routeCard.price">{{ routeCard.price }}</span>
                     <a class="rt-btn" :href="routeCard.href">Explore trip</a>
                   </div>
                 </article>
@@ -584,6 +585,7 @@ import { activityLink } from '~~/shared/utils/luxurySite'
 interface PublicActivity {
   activityCode: string
   title: string
+  shareTitle?: string
   shareImageUrl?: string
   archiveImageUrl?: string
   city?: string
@@ -623,7 +625,8 @@ const routeCards = computed(() => {
   if (!result || (result.code !== 0 && result.code !== 200)) return []
   return (result.data?.list ?? []).map(activity => ({
     activityCode: activity.activityCode,
-    city: activity.city?.trim() || activity.title,
+    city: activity.city?.trim() || '',
+    title: activity.title?.trim() || activity.shareTitle?.trim() || '',
     duration: activity.durationDescription?.trim() || '',
     price: activity.priceDescription?.trim() || '',
     image: activity.shareImageUrl || activity.archiveImageUrl || '/images/encounters/hero-design.webp',
@@ -2187,6 +2190,14 @@ h2.sec-title--wide {
   line-height: 1.2;
   color: #fff;
   letter-spacing: -.01em;
+}
+
+.rt-route {
+  display: block;
+  margin-top: 5px;
+  color: rgba(255, 255, 255, .92);
+  font: 500 9.5px/1.55 var(--hp-ui);
+  text-shadow: 0 1px 3px rgba(6, 18, 14, .9);
 }
 
 .rt-body span {
