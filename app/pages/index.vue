@@ -607,6 +607,17 @@ const { data: homepageActivities } = await useFetch<ApiResult<PublicActivityPage
   `${activityApiBase}/luxury/activity/published?homeVisible=true&language=en-US&page=1&size=5`,
   { key: 'homepage-english-featured-activities', timeout: 10_000, retry: 0 }
 )
+onMounted(async () => {
+  try {
+    const response = await $fetch<ApiResult<PublicActivityPage>>(
+      `${runtimeConfig.public.apiBase || '/web-api'}/luxury/activity/published?homeVisible=true&language=en-US&page=1&size=5`,
+      { timeout: 10_000, retry: 0 }
+    )
+    homepageActivities.value = response
+  } catch {
+    // 保留 SSR 首屏数据；运行时接口暂时不可用时不清空活动卡片。
+  }
+})
 const routeCards = computed(() => {
   const result = homepageActivities.value
   if (!result || (result.code !== 0 && result.code !== 200)) return []
