@@ -63,6 +63,8 @@ export default defineNuxtConfig({
       '/product/china-sim/_payload.json': { prerender: true },
       '/china-sim': { redirect: { to: '/product/china-sim', statusCode: 301 }, prerender: false },
       '/china-sim/': { redirect: { to: '/product/china-sim', statusCode: 301 }, prerender: false },
+      '/product/24-hour-support': { redirect: { to: '/product/dedicated-concierge-consulting-assistance', statusCode: 301 }, prerender: false },
+      '/product/24-hour-support/': { redirect: { to: '/product/dedicated-concierge-consulting-assistance', statusCode: 301 }, prerender: false },
       '/sitemaps/products.xml': { prerender: false, cache: false },
       '/checkout': { prerender: false, headers: { 'cache-control': 'no-store, max-age=0', 'x-robots-tag': 'noindex, nofollow, noarchive' } },
       '/payment/**': { prerender: false, headers: { 'cache-control': 'no-store, max-age=0', 'x-robots-tag': 'noindex, nofollow, noarchive' } },

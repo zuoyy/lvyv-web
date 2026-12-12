@@ -3,7 +3,7 @@ export const serviceRequestCodes = {
   'airport-pickup': 'TRAVEL-AIRPORT-PICKUP',
   'private-charter': 'TRAVEL-PRIVATE-CHARTER',
   'local-guide': 'TRAVEL-LOCAL-GUIDE',
-  '24-hour-support': 'TRAVEL-24H-SUPPORT',
+  'dedicated-concierge-consulting-assistance': 'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE',
 } as const
 
 type ServiceSlug = keyof typeof serviceRequestCodes
@@ -27,7 +27,7 @@ const services: Record<string, { name: string; fields: Field[] }> = {
   ] },
   'TRAVEL-PRIVATE-CHARTER': { name: 'Private Charter', fields: [['days', 'days', 'Charter duration', fieldOptions(['Half day (4h)', 'Full day (8h)', '2 days', '3 days', '4–6 days', '7+ days', 'TBD'])], ['lang', 'vehicle', 'Preferred vehicle', fieldOptions(['Comfort Sedan (1–3)', 'Executive 7-Seater MPV (4–6)', 'Luxury Sprinter', 'Let the concierge choose', 'TBD'])]] },
   'TRAVEL-LOCAL-GUIDE': { name: 'Local Guide', fields: [['days', 'days', 'Days', fieldOptions(['1 day', '2 days', '3 days', '4 days', '5 days', '6+ days / TBD'])], ['lang', 'language', 'Service language', fieldOptions(['English', 'Japanese', 'Korean', 'French', 'Spanish', 'German', 'Chinese'])]] },
-  'TRAVEL-24H-SUPPORT': { name: '24-Hour Support', fields: [['days', 'days', 'Days', fieldOptions(['7 days', '10 days', '14 days', '21 days', '30 days', '30+ days / TBD'])], ['lang', 'language', 'Service language', fieldOptions(['English', 'Japanese 日本語', 'Korean 한국어', 'French Français', 'Spanish Español', 'German Deutsch', 'Chinese 中文'])]] },
+  'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE': { name: 'Dedicated Concierge Consulting & Assistance', fields: [['days', 'days', 'Days', fieldOptions(['7 days', '10 days', '14 days', '21 days', '30 days', '30+ days / TBD'])], ['lang', 'language', 'Service language', fieldOptions(['English', 'Japanese 日本語', 'Korean 한국어', 'French Français', 'Spanish Español', 'German Deutsch', 'Chinese 中文'])]] },
 }
 
 const commonFields: Field[] = [

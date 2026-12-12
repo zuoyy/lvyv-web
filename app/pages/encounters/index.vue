@@ -138,7 +138,7 @@ const cards: EncounterCard[] = [
   { id: '19', category: 'travel', city: 'all', title: 'Airport Pickup & Drop-off', chineseTitle: '接送机服务', description: 'A driver at the exit with your name, help with the bags, and a schedule built around your flight — including the one that lands late.', meta: ['Name board', '60 min waiting'], image: 'pickup', alt: 'A driver holding a welcome sign in an airport arrivals hall, a black sedan waiting behind him', slug: 'airport-pickup', productCode: 'TRAVEL-AIRPORT-PICKUP', priceUnit: 'per transfer', quoted: true },
   { id: '20', category: 'travel', city: 'all', title: 'Private Charter', chineseTitle: '包车服务', description: 'A car and driver by the day — cross-city, several stops, stop when you like. The driver knows the roads, you keep the timetable.', meta: ['Daily rate', '5–7 seats'], image: 'charter', alt: 'A black Toyota Alphard chartered for the day, parked at the entrance of a luxury hotel', slug: 'private-charter', productCode: 'TRAVEL-PRIVATE-CHARTER', priceUnit: 'per day', quoted: true },
   { id: '21', category: 'travel', city: 'all', title: 'Local Guide Booking', chineseTitle: '当地导游代订', description: 'A guide matched to your city, language and interests. A full day together, built around the places you actually want to see.', meta: ['8-hour day', 'Chinese & English'], image: 'guide', alt: "A lakeside walk under willows in Beijing's Shichahai quarter", slug: 'local-guide', productCode: 'TRAVEL-LOCAL-GUIDE', priceUnit: 'per day', quoted: true },
-  { id: '22', category: 'travel', city: 'all', title: '24-Hour Support', chineseTitle: '微信 / WhatsApp 24 小时咨询', description: 'One person to message when something changes — late arrivals, a missed connection, or a question you need answered now.', meta: ['One person', '24/7 chat'], image: 'support', alt: 'Hands replying to a message on a phone at a desk at night, a cup of tea beside them', slug: '24-hour-support', productCode: 'TRAVEL-24H-SUPPORT', priceUnit: 'per trip', quoted: true },
+  { id: '22', category: 'travel', city: 'all', title: 'Dedicated Concierge Consulting & Assistance', chineseTitle: 'WeChat / WhatsApp concierge', description: 'One person to message when something changes — late arrivals, a missed connection, or a question you need answered now.', meta: ['One person', '8:00–20:00'], image: 'support', alt: 'Hands replying to a message on a phone at a desk at night, a cup of tea beside them', slug: 'dedicated-concierge-consulting-assistance', productCode: 'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE', priceUnit: 'per trip', quoted: true },
 ]
 
 const categories: { id: CategoryId; label: string }[] = [
@@ -151,11 +151,10 @@ const cities: { id: CityId; label: string }[] = [
   { id: 'beijing', label: 'Beijing' },
   { id: 'xian', label: 'Xi’an' },
 ]
-const encounterScrollStorageKey = 'lvyv:encounters:scroll-v1'
 const route = useRoute()
 const router = useRouter()
 
-definePageMeta({ scrollToTop: false })
+definePageMeta({ scrollToTop: true })
 
 function queryValue(value: unknown) {
   return Array.isArray(value) ? value[0] : value
@@ -169,33 +168,6 @@ function initialCategory(): CategoryId {
 function initialCity(): CityId {
   const value = queryValue(route.query.city)
   return value === 'beijing' || value === 'xian' ? value : 'all'
-}
-
-function encounterScrollKey() {
-  return route.fullPath || '/encounters'
-}
-
-function saveEncounterScroll() {
-  if (!import.meta.client) return
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(encounterScrollStorageKey) || '{}') as Record<string, number>
-    saved[encounterScrollKey()] = window.scrollY
-    sessionStorage.setItem(encounterScrollStorageKey, JSON.stringify(saved))
-  } catch {
-    // 浏览器禁用存储时不影响页面导航。
-  }
-}
-
-function restoreEncounterScroll() {
-  if (!import.meta.client) return
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(encounterScrollStorageKey) || '{}') as Record<string, number>
-    const scrollY = saved[encounterScrollKey()]
-    if (!Number.isFinite(scrollY)) return
-    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: 'instant' })))
-  } catch {
-    // 浏览器禁用存储时不影响页面导航。
-  }
 }
 
 function updateEncounterQuery(category: CategoryId, city: CityId) {
@@ -301,7 +273,6 @@ onMounted(() => {
 })
 onMounted(() => {
   syncEncounterNav()
-  restoreEncounterScroll()
   pendingAnchorCorrection = location.hash === '#list'
   const cancelEvents: (keyof WindowEventMap)[] = ['wheel', 'touchstart', 'keydown']
   cancelEvents.forEach(event => window.addEventListener(event, cancelEncounterAnchorCorrection, { once: true, passive: true }))
@@ -315,9 +286,6 @@ onMounted(() => {
   }
   window.addEventListener('scroll', syncEncounterNav, { passive: true })
   window.addEventListener('resize', syncEncounterNav, { passive: true })
-})
-onBeforeRouteLeave(() => {
-  saveEncounterScroll()
 })
 onBeforeUnmount(() => {
   navResizeObserver?.disconnect()

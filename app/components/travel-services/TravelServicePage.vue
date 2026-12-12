@@ -14,7 +14,7 @@ const pageLoaders = {
   'airport-pickup': () => import('~/data/travel-services/airport-pickup.json').then(module => module.default),
   'private-charter': () => import('~/data/travel-services/private-charter.json').then(module => module.default),
   'local-guide': () => import('~/data/travel-services/local-guide.json').then(module => module.default),
-  '24-hour-support': () => import('~/data/travel-services/24-hour-support.json').then(module => module.default),
+  'dedicated-concierge-consulting-assistance': () => import('~/data/travel-services/dedicated-concierge-consulting-assistance.json').then(module => module.default),
   'flights-hotels': () => import('~/data/travel-services/flights-hotels.json').then(module => module.default),
 }
 const props = defineProps<{ slug: keyof typeof pageLoaders }>()
@@ -34,6 +34,12 @@ const layoutCalibration = `
 .travel-service-page .req-modal-copy-act button{width:100%}
 .travel-service-page .req-profile-link{text-align:center;text-decoration:none}
 .travel-service-page .req-modal-box[data-state="success"] #reqModalCopyAct{display:grid!important}
+.travel-service-page .req-modal-pre{display:grid;gap:0;padding:0;overflow:auto;border:1px solid #dfe5d9;border-radius:8px;background:#fff;color:inherit;font:inherit;white-space:normal}
+.travel-service-page .req-summary-row{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1.4fr);gap:16px;padding:12px 16px;border-bottom:1px solid #edf0e9}
+.travel-service-page .req-summary-row:last-child{border-bottom:0}
+.travel-service-page .req-summary-label{font-size:12px;font-weight:650;line-height:1.55;color:#617166}
+.travel-service-page .req-summary-value{min-width:0;font-size:13px;font-weight:550;line-height:1.6;color:#183d30;overflow-wrap:anywhere}
+@media(max-width:560px){.travel-service-page .req-summary-row{grid-template-columns:minmax(0,1fr);gap:3px;padding:11px 13px}}
 .travel-service-page .req-resume{margin:0 0 16px;padding:12px 15px;border:1px solid #c9ddbf;background:#f4faeb;color:#275840}
 .travel-service-page #reqConfirm:disabled{opacity:.65;cursor:wait}
 `
@@ -177,7 +183,23 @@ onMounted(() => {
         : String(value).trim()
       return `${fieldLabels.get(key) || key}: ${readableValue}`
     })].join('\n')
-    if (modalSummary) modalSummary.textContent = summary
+    if (modalSummary) {
+      modalSummary.replaceChildren()
+      for (const line of summary.split('\n').slice(1)) {
+        const separator = line.indexOf(':')
+        if (separator < 0) continue
+        const row = document.createElement('div')
+        row.className = 'req-summary-row'
+        const label = document.createElement('span')
+        label.className = 'req-summary-label'
+        label.textContent = line.slice(0, separator).trim()
+        const value = document.createElement('span')
+        value.className = 'req-summary-value'
+        value.textContent = line.slice(separator + 1).trim()
+        row.append(label, value)
+        modalSummary.append(row)
+      }
+    }
     if (modalError) modalError.hidden = true
     openModal('confirm')
   }

@@ -119,7 +119,7 @@
                 >
                   {{ panel.tabLabel }}
                 </button>
-                <NuxtLink class="jx-all" to="/wish">
+                <NuxtLink class="jx-all" to="/encounters">
                   View all
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
@@ -173,12 +173,12 @@
                     {{ item.label }}
                   </li>
                 </ul>
-                <a class="jx-btn" href="#wish">
+                <NuxtLink class="jx-btn" :to="`/encounters?category=${panel.category}`">
                   {{ panel.ctaLabel }}
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
-                </a>
+                </NuxtLink>
                 <span class="jx-meta">{{ panel.meta }}</span>
               </aside>
             </article>
@@ -651,6 +651,7 @@ interface ServiceItem {
 
 interface ServicePanel {
   id: string
+  category: 'health' | 'local' | 'travel'
   tabLabel: string
   title: string
   subtitle: string
@@ -759,6 +760,7 @@ const tickerCities = [
 const servicePanels: ServicePanel[] = [
   {
     id: 'jx-0',
+    category: 'local',
     tabLabel: 'Local experiences',
     title: 'Local experiences',
     subtitle: 'Hands-on hours with the people who keep the crafts alive.',
@@ -828,6 +830,7 @@ const servicePanels: ServicePanel[] = [
   },
   {
     id: 'jx-1',
+    category: 'health',
     tabLabel: 'Health & care',
     title: 'Health & care',
     subtitle: 'Clinics and hospitals we send our own family to.',
@@ -897,6 +900,7 @@ const servicePanels: ServicePanel[] = [
   },
   {
     id: 'jx-2',
+    category: 'travel',
     tabLabel: 'Travel services',
     title: 'Travel services',
     subtitle: 'Door to door, in English, from the moment you land.',

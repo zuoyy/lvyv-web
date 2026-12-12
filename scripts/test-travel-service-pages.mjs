@@ -5,7 +5,7 @@ import { encounterCardPath, encounterProducts } from '../shared/utils/encounterP
 import { serializeJsonLd } from '../shared/utils/seoJson.ts'
 import { readServiceRequestDraft, serviceRequestDraftKey, serviceRequestPayload } from '../app/utils/serviceRequestOptions.ts'
 
-const slugs = ['airport-pickup', 'private-charter', 'local-guide', '24-hour-support', 'flights-hotels']
+const slugs = ['airport-pickup', 'private-charter', 'local-guide', 'dedicated-concierge-consulting-assistance', 'flights-hotels']
 const root = new URL('../', import.meta.url)
 
 test('five launched services have thin route files and ready catalog mappings', () => {
@@ -50,7 +50,9 @@ test('prototype shell is removed and shared page handles site footer and request
   assert.match(component, /serviceRequestDraftKey\(page\.slug\)/)
   assert.match(component, /router\.push\(\{ path: '\/login\//)
   assert.match(component, /navigator\.clipboard\.writeText/)
-  assert.doesNotMatch(component, /replaceChildren\(/)
+  assert.match(component, /replaceChildren\(\)/)
+  assert.match(component, /req-summary-label/)
+  assert.match(component, /req-summary-value/)
   assert.match(component, /new IntersectionObserver/)
   assert.match(component, /bookObserver\?\.disconnect\(\)/)
   assert.match(component, /fieldLabels\.get\(key\)/)
@@ -76,7 +78,7 @@ test('service request payloads match backend whitelist and omit empty values', (
     ['airport-pickup', { flight: 'CA123', type: 'Airport pickup', luggage: '3–4 pieces', vehicle: '7-seat business MPV (4–6 pax)' }, 'TRAVEL-AIRPORT-PICKUP', { flight: 'CA123', transferType: 'Airport pickup', luggage: '3–4 pieces', vehicle: '7-seat business MPV (4–6 pax)' }],
     ['private-charter', { days: '2 days', lang: 'Executive 7-Seater MPV (4–6)' }, 'TRAVEL-PRIVATE-CHARTER', { days: '2 days', vehicle: 'Executive 7-Seater MPV (4–6)' }],
     ['local-guide', { days: '3 days', lang: 'Japanese' }, 'TRAVEL-LOCAL-GUIDE', { days: '3 days', language: 'Japanese' }],
-    ['24-hour-support', { days: '14 days', lang: 'French Français' }, 'TRAVEL-24H-SUPPORT', { days: '14 days', language: 'French Français' }],
+    ['dedicated-concierge-consulting-assistance', { days: '14 days', lang: 'French Français' }, 'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE', { days: '14 days', language: 'French Français' }],
   ]
   for (const [slug, service, serviceCode, serviceDetails] of cases) {
     const result = serviceRequestPayload(slug, { ...common, ...service })

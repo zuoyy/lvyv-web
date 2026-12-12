@@ -9,7 +9,7 @@ const services = [
   { number: 19, code: 'TRAVEL-AIRPORT-PICKUP', slug: 'airport-pickup', image: '/images/encounters/catalog/pickup.webp' },
   { number: 20, code: 'TRAVEL-PRIVATE-CHARTER', slug: 'private-charter', image: '/images/encounters/catalog/charter.webp' },
   { number: 21, code: 'TRAVEL-LOCAL-GUIDE', slug: 'local-guide', image: '/images/encounters/catalog/guide.webp' },
-  { number: 22, code: 'TRAVEL-24H-SUPPORT', slug: '24-hour-support', image: '/images/encounters/catalog/support.webp' },
+  { number: 22, code: 'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE', slug: 'dedicated-concierge-consulting-assistance', image: '/images/encounters/catalog/support.webp' },
 ]
 const nginxConfig = readFileSync(new URL('../web.conf', import.meta.url), 'utf8')
 const defaultLayout = readFileSync(new URL('../app/layouts/default.vue', import.meta.url), 'utf8')
@@ -73,4 +73,6 @@ test('Nginx sends all five launched travel services to indexable SSR', () => {
     assert.equal(routePattern.test(`/product/${slug}`), true, `${slug} without trailing slash`)
     assert.equal(routePattern.test(`/product/${slug}/`), true, `${slug} with trailing slash`)
   }
+  assert.match(nginxConfig, /location = \/product\/24-hour-support \{ return 301 \/product\/dedicated-concierge-consulting-assistance\$is_args\$args; \}/)
+  assert.match(nginxConfig, /location = \/product\/24-hour-support\/ \{ return 301 \/product\/dedicated-concierge-consulting-assistance\$is_args\$args; \}/)
 })
