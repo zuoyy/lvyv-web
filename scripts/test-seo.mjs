@@ -36,6 +36,17 @@ test('公开静态入口和私有路由壳相互隔离',()=>{
   assert.match(config,/location = \/faq\/ \{ return 302 \/en\/faq\/\$is_args\$args;/)
   assert.match(config,/if \(\$request_method = POST\) \{ return 303 \$uri;/)
 })
+test('404 的标题和正文使用随 HTML 提供的字体，不依赖额外的字体请求', () => {
+  const html = readFileSync('public/not-found.html', 'utf8')
+  const faces = [...html.matchAll(/@font-face\s*\{([^}]+)\}/g)]
+  assert.equal(faces.length, 2)
+  for (const [, face] of faces) {
+    const src = face.match(/src:\s*url\('data:font\/woff2;base64,([^']+)'\)/)
+    assert.ok(src)
+    assert.equal(Buffer.from(src[1], 'base64').toString('ascii', 0, 4), 'wOF2')
+    assert.match(face, /font-display:\s*block/)
+  }
+})
 const origin = process.env.SEO_ORIGIN
 test('预发布 HTTP 状态、参数、错误页和隐私策略', {skip: !origin}, async()=>{
   const request = path => fetch(origin+path,{redirect:'manual'})
