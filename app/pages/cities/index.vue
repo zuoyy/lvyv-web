@@ -89,6 +89,7 @@
           </NuxtLink>
         </div>
         <p class="cl-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Every classic route can be shortened, extended or merged with a signature one — just tell us how many days you have.</p>
+        <p class="cl-note"><NuxtLink to="/chengdu-pandas-and-tea">Chengdu pandas and tea</NuxtLink> · <NuxtLink to="/xian-terracotta-and-tang">Xi’an terracotta warriors and Tang culture</NuxtLink></p>
       </div>
     </section>
 
@@ -102,39 +103,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { TourProduct, CitiesActivity } from '~/utils/citiesPage'
 import { citiesCatalogResultState, citiesCatalogStartState, mapClassicActivity, signatureCardDetails, signatureContent as resolveSignatureContent, signatureLandingPath, signatureRoutes } from '~/utils/citiesPage'
 import { activityLink } from '~~/shared/utils/luxurySite'
 
 interface ApiResult<T> { code: number; data: T; msg?: string }
 interface ActivityPage { list: CitiesActivity[]; total: number }
-
-definePageMeta({ scrollToTop: false })
-
-const citiesScrollStorageKey = 'lvyv:cities:scroll-v1'
-
-function saveCitiesScroll() {
-  try {
-    sessionStorage.setItem(citiesScrollStorageKey, String(window.scrollY))
-  } catch {
-    // 浏览器禁用存储时不影响页面导航。
-  }
-}
-
-async function restoreCitiesScroll() {
-  try {
-    const savedScrollY = sessionStorage.getItem(citiesScrollStorageKey)
-    if (savedScrollY === null) return
-    const scrollY = Number(savedScrollY)
-    if (!Number.isFinite(scrollY)) return
-    await nextTick()
-    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: 'instant' })))
-  } catch {
-    // 浏览器禁用存储时不影响页面导航。
-  }
-}
 
 const activeSection = ref<'signature' | 'classic'>('signature')
 const navHeight = ref(78)
@@ -247,7 +222,6 @@ async function refreshActivities() {
 onMounted(() => {
   void refreshCatalog()
   void refreshActivities()
-  void restoreCitiesScroll()
   const navbar = document.querySelector<HTMLElement>('.navbar')
   const syncNav = () => {
     navHeight.value = navbar?.getBoundingClientRect().height || 78
@@ -273,10 +247,6 @@ onMounted(() => {
   removeResizeListener = () => window.removeEventListener('resize', markSection)
 })
 
-onBeforeRouteLeave(() => {
-  saveCitiesScroll()
-})
-
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   removeScrollListener?.()
@@ -299,8 +269,8 @@ function useClassicFallback(event: Event) {
   image.src = '/images/cities/route-xian.webp'
 }
 
-const seoTitle = 'Cities, two ways in | LVYV'
-const seoDescription = 'Two ways into every city: signature routes that fold light medical care into the trip, and classic itineraries.'
+const seoTitle = 'China City Tours & Private Itineraries | LVYV'
+const seoDescription = 'Explore classic China itineraries and private city tours in Beijing and Xi’an, from traditional medicine and craft workshops to historic landmarks.'
 useLvyvSeo({
   title: seoTitle,
   description: seoDescription,

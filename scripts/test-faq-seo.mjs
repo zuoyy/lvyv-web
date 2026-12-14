@@ -18,7 +18,7 @@ test('FAQ 初始 HTML 包含本地化语言、非空描述和固定时区日期�
     const data = key === 'manifest' ? manifest
       : key === 'landing-page' ? { title, introHtml: `<p>${body}</p>`, seoDescription: '  ', indexable: true, availableLocales: ['en-US', 'zh-CN'] }
       : req.url.includes('/navigation?') ? [{ id: 1, label: 'Travel', visible: true }]
-      : { contentKey: key, title, renderedHtml: key === 'title' ? '' : `<p>${body}</p>`,
+      : { contentKey: key, title, renderedHtml: key === 'title' ? '' : key === 'seo' ? '<h1 id="intro">Intro</h1>' : `<p>${body}</p>`,
           summary: key === 'summary' ? 'Article summary' : '  ',
           seo: { title, description: key === 'seo' ? 'Editorial SEO description' : '  ' },
           breadcrumbs: [], availableLocales: ['en-US', 'zh-CN'], toc: [],
@@ -55,12 +55,13 @@ test('FAQ 初始 HTML 包含本地化语言、非空描述和固定时区日期�
         const response = await fetch(`${origin}/${locale}/faq/travel/${key}`)
         assert.equal(response.status, 200)
         const html = await response.text()
+        assert.equal(html.match(/<h1\b/g)?.length, 1)
         // 验证最终 HTML 而非仅检查 Nuxt 配置，防止样式已内联却仍保留阻塞请求。
         assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"[^>]*>/)
         const styles = [...html.matchAll(/<style\b[^>]*>(.*?)<\/style>/gs)].map(match => match[1]).join('\n')
         assert.match(styles, /box-sizing:border-box/)
         assert.match(styles, /\.nav-links/)
-        assert.match(styles, /\.dropdown-menu/)
+        assert.match(styles, /\.mobile-menu-drawer/)
         assert.match(styles, /\.help-center/)
         assert.match(styles, /\.faq-markdown/)
         assert.doesNotMatch(styles, /\.hero-cta-group|\.wish-bubble|\.explore-card/)
@@ -76,6 +77,7 @@ test('FAQ 初始 HTML 包含本地化语言、非空描述和固定时区日期�
         assert.ok(JSON.parse(jsonLd).some(item => item['@type'] === 'Article' && item.description === expected))
       }
       const landing = await (await fetch(`${origin}/${locale}/faq/`)).text()
+      assert.ok(landing.includes('hreflang="x-default" href="https://www.lvyv.com/en/faq/"'))
       assert.match(landing, /<meta name="description" content="[^\s"][^"]+"/)
       assert.match(landing, new RegExp(`<html[^>]*lang="${locale === 'zh' ? 'zh-CN' : 'en-US'}"`))
     }

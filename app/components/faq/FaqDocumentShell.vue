@@ -104,13 +104,13 @@
 
           <section v-if="document.cta && document.cta.position === 'START'" class="article-cta-block">
             <h2 v-if="document.cta.title">{{ document.cta.title }}</h2><p v-if="document.cta.description">{{ document.cta.description }}</p>
-            <a class="article-cta" :href="document.cta.destination" :target="externalCta(document.cta.destination) ? '_blank' : undefined" :rel="externalCta(document.cta.destination) ? 'noopener noreferrer' : undefined" @click="trackCta">{{ document.cta.text }}</a>
+            <a class="article-cta" :href="ctaHref(document.cta.destination)" :target="externalCta(ctaHref(document.cta.destination)) ? '_blank' : undefined" :rel="externalCta(ctaHref(document.cta.destination)) ? 'noopener noreferrer' : undefined" @click="trackCta">{{ document.cta.text }}</a>
           </section>
           <img v-if="document.coverImageUrl" class="article-cover" :src="document.coverImageUrl" :alt="document.coverImageAlt || ''">
-          <div class="article-body faq-markdown" v-html="document.renderedHtml" />
+          <div class="article-body faq-markdown" v-html="articleHtml" />
           <section v-if="document.cta && document.cta.position !== 'START'" class="article-cta-block">
             <h2 v-if="document.cta.title">{{ document.cta.title }}</h2><p v-if="document.cta.description">{{ document.cta.description }}</p>
-            <a class="article-cta" :href="document.cta.destination" :target="externalCta(document.cta.destination) ? '_blank' : undefined" :rel="externalCta(document.cta.destination) ? 'noopener noreferrer' : undefined" @click="trackCta">{{ document.cta.text }}</a>
+            <a class="article-cta" :href="ctaHref(document.cta.destination)" :target="externalCta(ctaHref(document.cta.destination)) ? '_blank' : undefined" :rel="externalCta(ctaHref(document.cta.destination)) ? 'noopener noreferrer' : undefined" @click="trackCta">{{ document.cta.text }}</a>
           </section>
 
           <footer class="article-footer">
@@ -261,6 +261,10 @@ const currentCategoryLabel = computed(() => {
   return category?.name || props.document?.breadcrumbs?.at(-1) || copy.value.uncategorized
 })
 
+// CMS 正文可能自带一级标题。保留标题文字和已有锚点，页面主标题由文章头提供。
+const articleHtml = computed(() => (props.document?.renderedHtml || '')
+  .replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2'))
+
 const readTime = computed(() => {
   const text = `${props.document?.title || ''} ${props.document?.summary || ''} ${(props.document?.renderedHtml || '').replace(/<[^>]*>/g, ' ')}`
   const units = props.locale === 'zh-CN' ? text.replace(/\s/g, '').length / 400 : text.trim().split(/\s+/).length / 200
@@ -296,6 +300,11 @@ watch(currentCategoryId, (value) => {
   if (!searchQuery.value.trim()) expandedCategories.value = new Set(value === undefined ? [] : [value])
 }, { immediate: true })
 
+const ctaHref = (destination: string) => {
+  if (/^https?:\/\/(?:www\.)?lvyv\.com\/?$/i.test(destination)) return '/'
+  if (/^(?:https?:\/\/(?:www\.)?lvyv\.com)?\/cities\/(?:xian|chengdu|chongqing|chongqin)\/?(?:[?#].*)?$/i.test(destination)) return '/cities'
+  return destination
+}
 const externalCta = (destination: string) => /^https?:\/\//i.test(destination)
 const trackCta = () => {
   const eventName = props.document?.cta?.event || 'article_cta_click'

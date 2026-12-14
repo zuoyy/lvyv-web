@@ -98,6 +98,7 @@ test('活动入口策略覆盖生产域名、本地开发和停用入口', () =>
 })
 
 test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', { timeout: 60_000 }, async (t) => {
+  let sitemapMode = 'ready'
   const pilots = new Map([
     ['ENC-BJ-CHINA-RITUAL', 532],
     ['ENC-BJ-TCM-PULSE-ACUPUNCTURE', 90],
@@ -129,6 +130,11 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
     }
     if (req.url.startsWith('/web-api/tour/cities/options')) {
       res.end(JSON.stringify({ code: 200, data: [] }))
+      return
+    }
+    if (req.url.startsWith('/web-api/luxury/activity/sitemap/codes?')) {
+      const after = new URL(req.url, 'http://localhost').searchParams.get('after')
+      res.end(JSON.stringify({ code: sitemapMode === 'down' ? 503 : 200, data: after || sitemapMode === 'empty' ? [] : ['published'] }))
       return
     }
     if (req.url.startsWith('/web-api/luxury/activity/published?')) {
@@ -201,6 +207,21 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       await delay(100)
     }
     assert.ok(ready, `SSR did not start: ${output}`)
+
+    await t.test('活动站点地图按游标读取，旧城市页不被 Nuxt 接管', async () => {
+      const xml = await (await request('/sitemaps/activities.xml', 'www.lvyv.com')).text()
+      assert.match(xml, /<loc>https:\/\/www\.lvyv\.com\/activity\/published<\/loc>/)
+      assert.match(await (await request('/sitemap.xml', 'www.lvyv.com')).text(), /activities[.]xml/)
+      sitemapMode = 'empty'
+      assert.doesNotMatch(await (await request('/sitemap.xml?empty', 'www.lvyv.com')).text(), /activities[.]xml/)
+      assert.equal((await request('/sitemaps/activities.xml?empty', 'www.lvyv.com')).status, 404)
+      sitemapMode = 'down'
+      assert.equal((await request('/sitemap.xml?down', 'www.lvyv.com')).status, 503)
+      sitemapMode = 'ready'
+      for (const slug of ['xian','chengdu','chongqing','chongqin']) {
+        assert.equal((await request('/cities/' + slug, 'www.lvyv.com')).status, 404)
+      }
+    })
 
     await t.test('正文和分享元信息在初始 HTML 中，推荐链接使用新路径', async () => {
       const response = await request('/activity/published?utm_source=test')
@@ -303,7 +324,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.doesNotMatch(html, /class="foot-hero"|class="foot-divider"|Start your journey|Subscribe for travel inspiration|Chat with a designer/)
       assert.match(main, /Come for the trip\./)
       assert.match(main, /Browse all 22/)
-      assert.equal([...main.matchAll(/<article\b[^>]*class="enc-card"/g)].length, 6)
+      assert.equal([...main.matchAll(/<a\b[^>]*class="enc-card"/g)].length, 6)
       assert.match(main, /enc-tabs/)
       assert.match(main, /Fixed prices/)
       assert.match(main, /href="\/wish"/)
@@ -334,7 +355,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.match(homeHtml, /class="foot-divider"/)
       assert.equal((homeHtml.match(/class="foot-pay"/g) || []).length, 1)
 
-      for (const path of ['/about', '/product/china-sim', '/encounters', '/cities', '/cities/chengdu', '/wish', '/campaigns/christmas']) {
+      for (const path of ['/about', '/product/china-sim', '/encounters', '/cities', '/wish', '/campaigns/christmas']) {
         const response = await request(path, 'www.lvyv.com')
         assert.equal(response.status, 200, path)
         const html = await response.text()
@@ -357,7 +378,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       for (const product of encounterProducts) {
         const path = encounterProductPath(product)
         const response = await request(path, 'www.lvyv.com')
-        assert.equal(response.status, 200, path)
+        assert.equal(response.status, !product.ready || pilots.has(product.code) || product.kind === 'service' ? 200 : 404, path)
         assert.match(response.headers.get('cache-control'), /no-store/)
         const html = await response.text()
         assert.ok(html.includes(`rel="canonical" href="https://www.lvyv.com${path}"`), path)
@@ -433,7 +454,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       catalogOffline = true
       try {
         const response = await request('/product/beijing-china-ritual', 'www.lvyv.com')
-        assert.equal(response.status, 200)
+        assert.equal(response.status, 503)
         const html = await response.text()
         assert.match(html, /name="robots" content="noindex/)
         assert.match(html, /Price unavailable/)

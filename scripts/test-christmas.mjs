@@ -30,7 +30,7 @@ const css = await readFile(new URL('../app/assets/css/christmas.css', import.met
 
 test('Christmas route uses generated page with SSR fallback and is indexed', () => {
   assert.match(webConfig, /location = \/campaigns\/christmas \{[^}]*try_files \/campaigns\/christmas\/index\.html \/campaigns\/christmas\.html @encounter_ssr/s)
-  assert.match(webConfig, /location \^~ \/campaigns\/ \{[^}]*try_files \$uri \$uri\/ @encounter_ssr/s)
+  assert.match(webConfig, /location \^~ \/campaigns\/ \{[^}]*try_files \$uri @encounter_ssr/s)
   assert.match(webConfig, /location = \/campaigns\/christmas \{[^}]*add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always/s)
   assert.match(webConfig, /location \^~ \/campaigns\/ \{[^}]*add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always/s)
   assert.match(nuxtConfig, /'\/campaigns\/\*\*': \{ prerender: false \}/)

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 · Page not found | LVYV</title>
+  <style>
+    @font-face {
+      font-family: 'Bodoni Moda';
+      src: url('/fonts/bodoni-moda-latin-variable.woff2') format('woff2');
+      font-weight: 400 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('/fonts/dm-sans-regular.ttf') format('truetype');
+      font-display: swap;
+    }
+    body { margin: 0; }
+    .lost-page {
+      --forest: #105446;
+      --lime: #cff380;
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: #f9fbf5;
+      color: #16332a;
+      font: 400 16px/1.6 'DM Sans', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .lost-page *, .lost-page *::before, .lost-page *::after { box-sizing: border-box; }
+    .lost-page::before, .lost-page::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: clamp(100px, 16vw, 270px);
+      mask: url('/images/home/foot-hills.webp') center bottom / 100% 100% no-repeat;
+      background: #659d78;
+      opacity: .26;
+      pointer-events: none;
+    }
+    .lost-page::after { transform: scaleX(-1); height: clamp(64px, 10vw, 180px); opacity: .46; }
+    .lost-page a { color: inherit; font-family: inherit; text-decoration: none; }
+    .lost-page a:focus-visible { outline: 3px solid var(--forest); outline-offset: 5px; }
+    .lost-page header { background: white; border-bottom: 1px solid #e2e9e0; }
+    .lost-page nav {
+      width: min(90%, 1200px);
+      margin: auto;
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      gap: 38px;
+      font-size: 14px;
+    }
+    .lost-page .brand { margin-right: 20px; }
+    .lost-page .brand img { display: block; height: 36px; width: auto; }
+    .lost-page nav a:not(.brand, .wish):hover { text-decoration: underline; text-underline-offset: 6px; }
+    .lost-page .wish { margin-left: auto; border-radius: 30px; padding: 10px 24px; color: white; background: var(--forest); }
+    .lost-page main {
+      display: grid;
+      flex: 1;
+      justify-items: center;
+      align-content: center;
+      text-align: center;
+      padding: 56px 20px clamp(68px, 13vh, 160px);
+    }
+    .lost-page .scene {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: .045em;
+      color: var(--forest);
+      font: 600 clamp(132px, min(21vw, 31vh), 316px)/1 'Bodoni Moda', Georgia, serif;
+      font-variant-numeric: lining-nums;
+    }
+    .lost-page .window {
+      width: .58em;
+      height: .81em;
+      border-radius: 50% / 36%;
+      background: #dae7d6 url('/images/home/hero-wall.webp') center / cover;
+      box-shadow: inset 0 0 0 1px #16332a12;
+    }
+    .lost-page .flight { position: absolute; width: .98em; top: -.1em; left: 53%; overflow: visible; }
+    .lost-page h1 {
+      color: #16332a;
+      font: 600 clamp(32px, 3.6vw, 48px)/1.2 'Bodoni Moda', Georgia, serif;
+      letter-spacing: -.035em;
+      margin: 24px 0 12px;
+    }
+    .lost-page p { margin: 0; max-width: 42ch; color: #54685c; text-wrap: balance; }
+    .lost-page .actions { margin-top: 32px; display: flex; align-items: center; gap: 30px; }
+    .lost-page .actions a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 48px;
+      font-size: 15px;
+      color: var(--forest);
+    }
+    .lost-page .actions .home {
+      background: var(--forest);
+      color: var(--lime);
+      padding: 0 25px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font: 600 11.5px/1.5 Arial, sans-serif;
+    }
+    .lost-page .actions .home:hover, .lost-page .wish:hover { background: #0b3a30; }
+    .lost-page .cities:hover { text-decoration: underline; text-underline-offset: 4px; }
+    @media (max-width: 900px) {
+      .lost-page nav { gap: 24px; }
+      .lost-page .brand { margin-right: auto; }
+      .lost-page nav .extra { display: none; }
+      .lost-page .wish { margin-left: 0; }
+    }
+    @media (max-width: 600px) {
+      .lost-page nav { gap: 16px; min-height: 64px; }
+      .lost-page .brand img { height: 30px; }
+      .lost-page .wish { display: none; }
+      .lost-page .scene { font-size: clamp(104px, min(39vw, 24vh), 210px); }
+      .lost-page p { font-size: 15px; max-width: 32ch; }
+      .lost-page main { padding: 56px 16px 90px; }
+      .lost-page .actions { gap: 20px; flex-wrap: wrap; justify-content: center; }
+      .lost-page .actions .home { padding: 0 16px; }
+      .lost-page .actions a { gap: 8px; font-size: 14px; }
+    }
+    @media (max-width: 360px) {
+      .lost-page .actions { gap: 8px 14px; }
+      .lost-page .actions .home { padding: 0 12px; letter-spacing: .09em; }
+    }
+    @media (max-height: 700px) {
+      .lost-page main { padding-block: 42px 48px; }
+      .lost-page h1 { margin: 14px 0 8px; font-size: 32px; }
+      .lost-page .actions { margin-top: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lost-page">
+    <header>
+      <nav aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="LVYV home"><img src="/images/common/logo-header.svg" alt="LVYV" width="120" height="41"></a>
+        <a class="extra" href="/">Home</a>
+        <a class="extra" href="/encounters">Encounters</a>
+        <a href="/cities">Cities</a>
+        <a class="extra" href="/wish">Wish</a>
+        <a class="extra" href="/about">About</a>
+        <a href="/en/faq/">Help Center</a>
+        <a class="wish" href="/wish">Start Your Wish</a>
+      </nav>
+    </header>
+    <main>
+      <div class="scene" aria-hidden="true">
+        4<span class="window"></span>4
+        <svg class="flight" viewBox="0 0 280 108" fill="none">
+          <path d="M0 94C18 45 130 59 126 23C122 -11 68 30 114 46C148 58 203 30 235 12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 7" stroke-linecap="round"/>
+          <path d="M0 0L9 3L20 1L12 -14L17 -14L30 0L43 0Q53 3 43 6L30 6L17 20L12 20L20 5L9 4L0 8L-2 7L2 3L-2 0Z" fill="currentColor" transform="translate(245 5) rotate(-32) scale(.83)"/>
+        </svg>
+      </div>
+      <h1 aria-label="404 · Page not found">Page not found</h1>
+      <p>The page you’re looking for may have moved or is no longer available.</p>
+      <div class="actions">
+        <a class="home" href="/">Back to home
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14m-5.5-5.5L18 12l-5.5 5.5"/></svg>
+        </a>
+        <a class="cities" href="/cities">Explore cities
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -10,6 +10,7 @@
 </template>
 
 <script setup lang="ts">
+import { faqIndexable } from '~~/shared/utils/faqSeo'
 import { faqArticlePath } from '~/composables/useContent'
 
 const route = useRoute()
@@ -22,16 +23,22 @@ const category = String(route.params.category)
 const contentKey = String(route.params.contentKey)
 const localePaths: Record<string, string> = { 'en-US': 'en', 'zh-CN': 'zh' }
 const { getDocument, getManifest, getNavigation } = useContentApi()
-const [{ data: document }, { data: manifest }, { data: navigation }] = await Promise.all([
+const other = locale === 'en-US' ? 'zh-CN' : 'en-US'
+const [{ data: document, error: docError }, { data: manifest, error: manifestError }, { data: navigation }, { data: translations }] = await Promise.all([
   useAsyncData(`doc-${locale}-${contentKey}`, () => getDocument(locale, contentKey)),
   useAsyncData(`docs-manifest-${locale}`, () => getManifest(locale)),
-  useAsyncData(`docs-nav-${locale}`, () => getNavigation(locale))
+  useAsyncData(`docs-nav-${locale}`, () => getNavigation(locale)),
+  useAsyncData(`docs-manifest-${other}`, () => getManifest(other))
 ])
+if (manifestError.value || (docError.value && docError.value.statusCode !== 404 && manifest.value?.some(item => item.contentKey === contentKey))) {
+  throw createError({ statusCode: 503, statusMessage: 'FAQ unavailable' })
+}
 const entry = manifest.value?.find(item => item.contentKey === contentKey)
 if (!document.value || !entry || entry.categoryKey !== category) {
   throw createError({ statusCode: 404, statusMessage: 'Document not found' })
 }
 
+if (route.path.endsWith('/')) await navigateTo({ path: faqArticlePath(localePath, entry), query: route.query }, { redirectCode: 301, replace: true })
 const doc = document.value
 const path = faqArticlePath(localePath, entry)
 const title = doc.seo?.title?.trim() || doc.title || 'Lvyv'
@@ -75,9 +82,11 @@ useLvyvSeo({
   noindex: doc.indexable === false,
   noindexFollow: true,
   type: 'article',
-  alternates: (doc.availableLocales || [])
-    .filter(item => localePaths[item])
-    .map(item => ({ hreflang: item, path: faqArticlePath(localePaths[item]!, entry) })),
+  alternates: doc.indexable === false || !faqIndexable(localePath, entry) ? [] : [locale, other].flatMap(language => {
+    const target = language === locale ? entry : translations.value?.find(item => item.contentKey === contentKey)
+    const prefix = localePaths[language]!
+    return target && faqIndexable(prefix, target) ? [{ hreflang: language, path: faqArticlePath(prefix, target) }] : []
+  }),
   jsonLd: [
     webPageJsonLd(title, description, path),
     breadcrumbJsonLd(breadcrumbItems),

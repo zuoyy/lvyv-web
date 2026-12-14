@@ -4,6 +4,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { computed, ref, watch } from 'vue'
 import ts from 'typescript'
+import { authReturnPath } from '../app/utils/authReturnPath.ts'
 
 const source = readFileSync(new URL('../app/pages/login.vue', import.meta.url), 'utf8')
   .match(/<script setup lang="ts">([\s\S]*?)<\/script>/)[1]
@@ -16,6 +17,7 @@ function setup(login = async () => {}) {
   const exported = {}, requests = [], redirects = [], mounted = []
   runInNewContext(compiled, {
     exports: exported, computed, ref, watch, Error,
+    require: id => { assert.equal(id, '~/utils/authReturnPath'); return { authReturnPath } },
     definePageMeta: () => {}, useNoIndex: () => {}, onMounted: callback => mounted.push(callback),
     useRoute: () => ({ query: { redirect: '/checkout?product=trip-1' } }),
     useMemberAuth: () => ({ login: async (...args) => { requests.push(args); await login() } }),

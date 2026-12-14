@@ -18,11 +18,19 @@
       <details><summary>What is included?</summary><p>Private transfers, an English-speaking guide, listed admissions, tea and the hosted hotpot dinner. Accommodation and flights are booked separately.</p></details>
       <details><summary>When will I receive my meeting details?</summary><p>Our team will share pickup and meeting details in My orders.</p></details>
     </div>
+    <p><NuxtLink to="/cities">Explore more China tours</NuxtLink> · <NuxtLink to="/en/faq/">Plan your visit</NuxtLink></p>
   </main>
 </template>
 
 <script setup lang="ts">
-useSeoMeta({ title: 'Chengdu Pandas, Tea & Sichuan Nights | LVYV', description: 'A private two-day Chengdu trip with an early Panda Base visit, tea, hotpot and Sichuan opera.' })
+const { title, description } = { title: 'Chengdu Pandas, Tea & Sichuan Nights | LVYV', description: 'A private two-day Chengdu trip with an early Panda Base visit, tea, hotpot and Sichuan opera.' }
+const path = '/chengdu-pandas-and-tea'
+useLvyvSeo({
+  title, description, path, image: '/images/cities/chengdu/panda.webp',
+  jsonLd: [webPageJsonLd(title, description, path), breadcrumbJsonLd([
+    { name: 'Home', path: '/' }, { name: 'Cities', path: '/cities' }, { name: title, path }
+  ])]
+})
 </script>
 
 <style scoped src="~/assets/css/trip-landing.css"></style>

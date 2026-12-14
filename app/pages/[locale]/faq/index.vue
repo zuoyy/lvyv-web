@@ -17,11 +17,16 @@ if (!locale) throw createError({ statusCode: 404, statusMessage: 'Locale not fou
 
 const localePath = rawLocale
 const { getLanding, getManifest, getNavigation } = useContentApi()
-const [{ data: landing }, { data: manifest }, { data: navigation }] = await Promise.all([
+const other = locale === 'en-US' ? 'zh-CN' : 'en-US'
+const [{ data: landing, error: landingError }, { data: manifest, error: manifestError }, { data: navigation }, { data: alternate }] = await Promise.all([
   useAsyncData(`faq-landing-${locale}`, () => getLanding(locale)),
   useAsyncData(`docs-manifest-${locale}`, () => getManifest(locale)),
-  useAsyncData(`docs-nav-${locale}`, () => getNavigation(locale))
+  useAsyncData(`docs-nav-${locale}`, () => getNavigation(locale)),
+  useAsyncData(`faq-landing-${other}`, () => getLanding(other))
 ])
+if (manifestError.value || (landingError.value && landingError.value.statusCode !== 404)) {
+  throw createError({ statusCode: 503, statusMessage: 'FAQ unavailable' })
+}
 if (!landing.value) throw createError({ statusCode: 404, statusMessage: 'FAQ landing page not configured' })
 const title = landing.value.seoTitle?.trim() || landing.value.title
 const description = [landing.value.seoDescription, landing.value.introHtml, title,
@@ -30,7 +35,7 @@ const description = [landing.value.seoDescription, landing.value.introHtml, titl
   .find(Boolean)!.slice(0, 160)
 const path = `/${localePath}/faq/`
 const localePaths: Record<string, string> = { 'en-US': 'en', 'zh-CN': 'zh' }
-const availableLocales = landing.value.availableLocales || []
+const availableLocales = landing.value.indexable ? [locale, ...(alternate.value?.indexable ? [other] : [])] : []
 
 useLvyvSeo({
   lang: locale,
@@ -40,7 +45,7 @@ useLvyvSeo({
   noindex: !landing.value.indexable,
   noindexFollow: true,
   alternates: [
-    ...(availableLocales.length ? [{ hreflang: 'x-default', path: '/faq/' }] : []),
+    ...(availableLocales.includes('en-US') ? [{ hreflang: 'x-default', path: '/en/faq/' }] : []),
     ...availableLocales.filter(item => localePaths[item]).map(item => ({
       hreflang: item,
       path: `/${localePaths[item]}/faq/`

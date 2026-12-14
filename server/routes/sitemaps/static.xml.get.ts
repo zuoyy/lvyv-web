@@ -6,10 +6,10 @@ const STATIC_URLS = [
   { path: '/encounters', priority: '0.7' },
   { path: '/campaigns/christmas', priority: '0.8' },
   { path: '/cities', priority: '0.8' },
+  { path: '/chengdu-pandas-and-tea', priority: '0.7' },
+  { path: '/xian-terracotta-and-tang', priority: '0.7' },
   { path: '/luxury/featured-routes', priority: '0.8' },
-  { path: '/cities/xian', priority: '0.7' },
-  { path: '/cities/chengdu', priority: '0.7' },
-  { path: '/cities/chongqing', priority: '0.7' }
+  { path: '/wish', priority: '0.7' }
 ]
 
 export default defineEventHandler((event) => {

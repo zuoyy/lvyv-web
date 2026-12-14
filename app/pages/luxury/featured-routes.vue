@@ -58,7 +58,7 @@
       <nav v-if="pageData && !requestError && !responseError && totalPages > 1" class="pagination" aria-label="Route pages">
         <button type="button" :disabled="page <= 1 || pending" @click="changePage(page - 1)">Previous</button>
         <div class="pagination__pages">
-          <button v-for="pageNumber in pageNumbers" :key="pageNumber" type="button" :class="{ 'is-current': pageNumber === page }" :aria-current="pageNumber === page ? 'page' : undefined" :aria-label="`Page ${pageNumber}`" :disabled="pending" @click="changePage(pageNumber)">{{ pageNumber }}</button>
+          <a v-for="pageNumber in pageNumbers" :key="pageNumber" :href="pageNumber === 1 ? FEATURED_ROUTES_PATH : FEATURED_ROUTES_PATH + '?page=' + pageNumber" :class="{ 'is-current': pageNumber === page }" :aria-current="pageNumber === page ? 'page' : undefined" :aria-label="`Page ${pageNumber}`" :aria-disabled="pending" @click.prevent="changePage(pageNumber)">{{ pageNumber }}</a>
         </div>
         <span class="pagination__summary">Page {{ page }} of {{ totalPages }}</span>
         <button type="button" :disabled="page >= totalPages || pending" @click="changePage(page + 1)">Next</button>
@@ -128,7 +128,11 @@ const pageNumbers = computed(() => {
 })
 const retry = () => { void refresh() }
 
-const seoTitle = 'Featured Routes | Lvyv'
+if (import.meta.server && (!pageData.value || page.value > totalPages.value)) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, pageData.value ? 404 : 503)
+}
+const seoTitle = computed(() => page.value > 1 ? `Featured Routes · Page ${page.value} | Lvyv` : 'Featured Routes | Lvyv')
 const seoDescription = 'Discover published private journeys curated by Lvyv travel specialists.'
 const canonicalUrl = computed(() => `${MAIN_SITE_ORIGIN}${FEATURED_ROUTES_PATH}${page.value > 1 ? `?page=${page.value}` : ''}`)
 useSeoMeta({
@@ -139,7 +143,7 @@ useSeoMeta({
   ogUrl: () => canonicalUrl.value,
   ogImage: `${MAIN_SITE_ORIGIN}${fallbackImage}`,
   twitterCard: 'summary_large_image',
-  robots: 'index, follow'
+  robots: () => pageData.value && page.value <= totalPages.value ? 'index, follow' : 'noindex, follow'
 })
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl.value }],
@@ -150,7 +154,7 @@ useHead(() => ({
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       '@id': `${canonicalUrl.value}#webpage`,
-      name: seoTitle,
+      name: seoTitle.value,
       description: seoDescription,
       url: canonicalUrl.value
     })
@@ -217,11 +221,11 @@ const useFallbackImage = (event: Event) => {
 .pagination { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 48px; color: #65786d; font: 400 13px/20px 'Inter', sans-serif; }
 .pagination__pages { display: flex; gap: 6px; }
 .pagination__summary { display: none; }
-.pagination button { display: grid; min-width: 42px; min-height: 44px; place-items: center; padding: 0 14px; border: 1px solid #d6e0d3; border-radius: 6px; color: #203d33; background: #fff; font: 500 13px/20px 'Inter', sans-serif; cursor: pointer; }
-.pagination button:hover:not(:disabled) { border-color: #698e4e; background: #f3f8eb; }
-.pagination button.is-current { border-color: #105446; color: #fff; background: #105446; }
-.pagination button:disabled { opacity: .45; cursor: default; }
-.activity-card:focus-visible, .back-link:focus-visible, .pagination button:focus-visible, .activities-state button:focus-visible, .activities-state a:focus-visible { outline: 2px solid #105446; outline-offset: 4px; }
+.pagination :is(button, a) { text-decoration: none; display: grid; min-width: 42px; min-height: 44px; place-items: center; padding: 0 14px; border: 1px solid #d6e0d3; border-radius: 6px; color: #203d33; background: #fff; font: 500 13px/20px 'Inter', sans-serif; cursor: pointer; }
+.pagination :is(button, a):hover:not(:disabled) { border-color: #698e4e; background: #f3f8eb; }
+.pagination :is(button, a).is-current { border-color: #105446; color: #fff; background: #105446; }
+.pagination :is(button, a):disabled { opacity: .45; cursor: default; }
+.activity-card:focus-visible, .back-link:focus-visible, .pagination :is(button, a):focus-visible, .activities-state button:focus-visible, .activities-state a:focus-visible { outline: 2px solid #105446; outline-offset: 4px; }
 @media (max-width: 991px) {
   .activities-page { padding-top: var(--mobile-navbar-height, 60px); }
   .activities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -244,7 +248,7 @@ const useFallbackImage = (event: Event) => {
   .pagination { gap: 14px; margin-top: 32px; }
   .pagination__pages { display: none; }
   .pagination__summary { display: inline; }
-  .pagination button { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .pagination :is(button, a) { min-height: 44px; padding: 0 12px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .activity-card, .activity-card__image-wrap img { transition: none; }

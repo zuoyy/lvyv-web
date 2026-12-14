@@ -3,5 +3,5 @@
 </template>
 
 <script setup lang="ts">
-await navigateTo('/en/faq/', { redirectCode: 302 })
+await navigateTo({ path: '/en/faq/', query: useRoute().query }, { redirectCode: 302 })
 </script>

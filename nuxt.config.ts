@@ -12,7 +12,7 @@ export default defineNuxtConfig({
       // Nuxt 4.5 对没有 src 的共享组件 chunk 未移除 CSS 依赖；FAQ 的两个样式块
       // 已由 SSRStylesPlugin 内联，保留该依赖会让 HTML 再次阻塞加载同一份 CSS。
       for (const chunk of Object.values(manifest)) {
-        if (chunk.name === 'FaqDocumentShell') chunk.css = []
+        if (chunk.name === 'FaqDocumentShell' || chunk.name === 'EncounterHomeFooter') chunk.css = []
       }
     }
   },
@@ -74,7 +74,7 @@ export default defineNuxtConfig({
       '/faq/**': { swr: 60 },
       '/en/faq/**': { swr: 60 },
       '/zh/faq/**': { swr: 60 },
-      '/sitemap.xml': { swr: 300 },
+      '/sitemap.xml': { swr: 300, prerender: false },
       '/sitemaps/**': { swr: 300 }
       // robots.txt 按域名生成，仅使用 HTTP 缓存，避免 Nitro 按路径复用主站内容。
     },
@@ -90,7 +90,7 @@ export default defineNuxtConfig({
       failOnError: true,
       concurrency: 4,
       routes: [
-        '/encounters', '/cities', '/campaigns/christmas', '/product/china-sim', '/chengdu-pandas-and-tea', '/xian-terracotta-and-tang',
+        '/about', '/wish', '/encounters', '/cities', '/campaigns/christmas', '/product/china-sim', '/chengdu-pandas-and-tea', '/xian-terracotta-and-tang',
         '/terms',
         '/intellectual-property-rights'
       ],

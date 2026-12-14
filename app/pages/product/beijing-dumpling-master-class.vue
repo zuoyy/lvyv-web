@@ -7,7 +7,7 @@
         <div class="hero-crumb">
           <a href="/encounters">Encounters</a>
           <span class="sep">/</span>
-          <a href="/encounters#beijing">Beijing</a>
+          <a href="/encounters?category=local&amp;city=beijing#list">Beijing</a>
           <span class="sep">/</span>
           <span>{{ productName }}</span>
         </div>

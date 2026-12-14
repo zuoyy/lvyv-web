@@ -125,6 +125,7 @@ export function signatureLandingPath(route: SignatureRoute, product?: TourProduc
   if (!view.available) return '/wish'
   const landingPath = product?.landingPath
   const safeLandingPath = typeof landingPath === 'string'
+    && !/^\/cities\//i.test(landingPath)
     && /^\/(?!\/)/.test(landingPath)
     && !/^[a-z][a-z\d+.-]*:/i.test(landingPath)
     && !/[\\\u0000-\u001f\u007f]/.test(landingPath)

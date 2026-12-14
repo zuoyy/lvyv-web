@@ -7,7 +7,7 @@
         <div class="hero-crumb">
           <a href="/encounters">Encounters</a>
           <span class="sep">/</span>
-          <a href="/encounters#beijing">Beijing</a>
+          <a href="/encounters?category=health&amp;city=beijing#list">Beijing</a>
           <span class="sep">/</span>
           <span>{{ productName }}</span>
         </div>
@@ -263,7 +263,7 @@ import { encounterProducts } from '~~/shared/utils/encounterProducts'
 
 const product = encounterProducts.find(item => item.code === 'ENC-BJ-TCM-PULSE-ACUPUNCTURE')!
 const { productName, sku, status, refresh } = await useEncounterProduct(product, {
-  title: "The Doctor Who Reads Your Wrist · LVYV — TCM Encounter",
+  title: "TCM Pulse Diagnosis & Acupuncture in Beijing | LVYV",
   description: "50 seconds of silence. Three fingers on your wrist. Pulse diagnosis, acupuncture, and cupping at a renowned TCM hospital in Beijing. From $89.",
 })
 const booking = useTemplateRef('booking')

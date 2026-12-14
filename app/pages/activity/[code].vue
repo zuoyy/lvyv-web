@@ -14,6 +14,8 @@
       </div>
       <!-- 顶部：活动富文本内容 -->
       <section class="activity-top-section">
+        <h1 v-if="!/<h1[\s>]/i.test(renderedContent)" class="activity-heading">{{ activity.shareTitle }}</h1>
+        <p v-if="activity.shareDesc && !stripHtml(renderedContent).trim()" class="activity-summary">{{ activity.shareDesc }}</p>
         <article class="activity-rich-content" v-html="renderedContent" />
       </section>
 
@@ -151,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import { serializeJsonLd } from '~~/shared/utils/seoJson'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { faEnvelope, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import sanitizeHtml from 'sanitize-html';
@@ -231,6 +234,14 @@ if (import.meta.server && !activity.value) {
   if (event) setResponseStatus(event, unavailable.value ? 404 : 503);
 }
 const canonicalUrl = ACTIVITY_ORIGIN + activityPath(activityCode);
+if (activity.value) {
+  const title = activity.value.shareTitle
+  const path = activityPath(activityCode)
+  useHead({ script: [{ key: 'activity-jsonld', type: 'application/ld+json', innerHTML: serializeJsonLd([
+    webPageJsonLd(title, activity.value.shareDesc || title, path),
+    breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Featured routes', path: '/luxury/featured-routes' }, { name: title, path }])
+  ]) }] })
+}
 const shareImageUrl = computed(() => new URL(activity.value?.shareImageUrl || '/images/common/logo.png', ACTIVITY_ORIGIN).href);
 
 const pageLanguage = computed(() => isChineseActivityLanguage(activity.value?.language) ? 'zh-CN' : 'en');
@@ -332,6 +343,13 @@ const renderedContent = computed(() => {
       '*': ['align'],
     },
     transformTags: {
+      img: (tagName, attribs) => {
+        const alt = attribs.alt?.trim()
+        if (!alt || /[.](webp|jpe?g|png|gif)$/i.test(alt)) {
+          attribs.alt = activity.value?.shareTitle || ''
+        }
+        return { tagName, attribs }
+      },
       a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }),
     },
   });
@@ -360,6 +378,8 @@ const showToast = (msg: string) => {
 </script>
 
 <style scoped>
+.activity-summary { margin: 0 0 1rem; line-height: 1.6; }
+.activity-heading { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.25; margin: 0 0 1rem; }
 .activity-page-shell {
   min-height: 100vh;
   padding-top: 104px;

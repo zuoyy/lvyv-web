@@ -38,7 +38,7 @@
         <nav aria-label="Breadcrumb">
           <NuxtLink to="/encounters">Encounters</NuxtLink>
           <span aria-hidden="true">/</span>
-          <NuxtLink :to="'/encounters#' + (product.city === 'Beijing' ? 'beijing' : 'xian')">{{ product.city }}</NuxtLink>
+          <NuxtLink :to="'/encounters?city=' + (product.city === 'Beijing' ? 'beijing' : 'xian') + '#list'">{{ product.city }}</NuxtLink>
         </nav>
         <p class="eyebrow">{{ product.city }} · {{ product.duration }}</p>
         <h1>{{ productName === product.title ? content?.heading || productName : productName }}</h1>

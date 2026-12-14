@@ -22,12 +22,20 @@
     "postinstall": "nuxt prepare",
     "test:share": "node --test scripts/test-activity-share.mjs",
     "test:points": "node --experimental-strip-types --test scripts/test-points.mjs",
-    "test:christmas": "node --experimental-strip-types --test scripts/test-christmas.mjs"
+    "test:christmas": "node --experimental-strip-types --test scripts/test-christmas.mjs",
+    "test:seo": "node --test scripts/test-seo.mjs",
+    "audit:seo": "node scripts/audit-seo.mjs",
+    "audit:links": "node scripts/audit-seo.mjs --links",
+    "prepare:seo": "node scripts/prepare-seo-rollout.mjs",
+    "verify:seo": "npm run test:seo && npm run audit:seo && npm run audit:links && npm run audit:media",
+    "audit:media": "node scripts/audit-seo-media.mjs"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",
     "@types/sanitize-html": "^2.16.2",
+    "htmlparser2": "^12.0.0",
     "nuxt": "^4.5.0",
+    "playwright-core": "^1.66.0",
     "sass-embedded": "^1.100.0",
     "sharp": "^0.34.4",
     "typescript": "^5.9.3",

@@ -14,7 +14,7 @@
           </p>
         </div>
         <div class="foot-links">
-          <div><h5>Explore</h5><ul><li><NuxtLink to="/#hero">All Cities</NuxtLink></li><li><NuxtLink to="/#services">Top Experiences</NuxtLink></li><li><NuxtLink to="/#services">Luxury Collection</NuxtLink></li></ul></div>
+          <div><h5>Explore</h5><ul><li><NuxtLink to="/cities">All Cities</NuxtLink></li><li><NuxtLink to="/encounters">Top Experiences</NuxtLink></li><li><NuxtLink to="/luxury/featured-routes">Luxury Collection</NuxtLink></li></ul></div>
           <div><h5>Community</h5><ul><li><NuxtLink to="/encounters">Encounters</NuxtLink></li><li><NuxtLink to="/wish">Wish Pool</NuxtLink></li><li><NuxtLink to="/about">Mission</NuxtLink></li></ul></div>
           <div><h5>Company</h5><ul><li><NuxtLink to="/about">About Us</NuxtLink></li><li><a href="#contact">Careers</a></li><li><a href="#contact">Contact</a></li></ul></div>
           <div><h5>Support</h5><ul><li><NuxtLink to="/en/faq/">FAQ</NuxtLink></li><li><NuxtLink to="/terms">Terms &amp; Conditions</NuxtLink></li><li><NuxtLink to="/intellectual-property-rights">Intellectual Property Rights</NuxtLink></li></ul></div>

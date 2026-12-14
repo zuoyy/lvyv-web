@@ -12,11 +12,14 @@ const migratedPaths: Record<string, string> = {
 const encounter = encounterProducts.find(product => product.code === code.toUpperCase())
 const migrated = migratedPaths[code.toLowerCase()]
 const commerce = useCommerce()
-const { data } = await useAsyncData('landing-redirect:' + code, async () => ({
+const { data, error } = await useAsyncData('landing-redirect:' + code, async () => ({
   path: encounter ? encounterProductPath(encounter) : migrated ?? (await commerce.product(code)).product.landingPath,
 }))
+if (error.value && (error.value as { code?: number }).code !== 1005000000) {
+  throw createError({ statusCode: 503, statusMessage: 'Product catalog unavailable' })
+}
 const destination = data.value?.path
-if (!destination || destination.startsWith('/encounters/')) throw createError({ statusCode: 404, statusMessage: 'Product not found' })
+if (!destination || !/^\/(?:product\/[a-z0-9-]+|campaigns\/[a-z0-9-]+|chengdu-pandas-and-tea|xian-terracotta-and-tang)$/.test(destination)) throw createError({ statusCode: 404, statusMessage: 'Product not found' })
 await navigateTo(destination, { redirectCode: 301, replace: true })
 </script>
 <template><div /></template>

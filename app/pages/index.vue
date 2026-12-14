@@ -534,9 +534,9 @@
             <div>
               <h5>Explore</h5>
               <ul>
-                <li><a href="#hero">All Cities</a></li>
-                <li><a href="#services">Top Experiences</a></li>
-                <li><a href="#services">Luxury Collection</a></li>
+                <li><NuxtLink to="/cities">All Cities</NuxtLink></li>
+                <li><NuxtLink to="/encounters">Top Experiences</NuxtLink></li>
+                <li><NuxtLink to="/luxury/featured-routes">Luxury Collection</NuxtLink></li>
               </ul>
             </div>
             <div>
@@ -678,7 +678,7 @@ interface ServicePanel {
   meta: string
 }
 
-const homeTitle = 'LVYV Travel — Go, meet someone'
+const homeTitle = 'Private China Tours & Local Experiences | LVYV Travel'
 const homeDescription = 'LVYV handcrafts encounters across China: private guides, cars and stays, English-speaking clinics, and hands-on hours with the people who keep the crafts alive. Start with a wish.'
 
 useLvyvSeo({

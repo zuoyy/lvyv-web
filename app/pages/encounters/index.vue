@@ -186,7 +186,7 @@ const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: st
   health: {
     letter: 'A', label: 'Health & care', unit: 'services', title: 'Clinics we send our own family to.',
     intro: 'Seeing a doctor in China isn’t about money — it’s language, registration, and knowing which department to walk into. Every item here is a standardised service with a price, an English-speaking coordinator, and a written report you can take home.',
-    noteTitle: 'The boundary', note: 'Every item above is a standardised service from a partner clinic, and the price includes English support and the written report. LVYV does not diagnose and does not replace your doctor. Escorted visits, interpreting or cross-border coordination are quoted separately — say so in your wish.',
+    noteTitle: 'The boundary', note: 'Every item above is a standard service delivered by an accredited partner clinic, and the price includes English-language support and a written report. LVYV doesn’t provide medical advice, diagnosis or treatment, and doesn’t replace your doctor. Accompanied clinic visits, interpretation and cross-border coordination are quoted separately — mention them in your wish.',
     city: {
       beijing: 'In Beijing you don’t wait months for a checkup. We work with the city’s leading dental clinics and general hospitals — X-rays in the morning, films in your hand by afternoon, and someone translating every question along the way.',
       xian: 'Xi’an’s older doctors work with their hands. Three fingers on the wrist before a word is spoken; needles and moxibustion often in a courtyard room that smells of herbs.',

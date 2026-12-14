@@ -20,11 +20,19 @@
       <details><summary>What is included?</summary><p>Private transfers, an English-speaking guide, listed admissions and the dumpling workshop. Accommodation and flights are booked separately.</p></details>
       <details><summary>When will I receive my meeting details?</summary><p>Our team will share pickup and meeting details in My orders.</p></details>
     </div>
+    <p><NuxtLink to="/cities">Explore more China tours</NuxtLink> · <NuxtLink to="/en/faq/">Plan your visit</NuxtLink></p>
   </main>
 </template>
 
 <script setup lang="ts">
-useSeoMeta({ title: 'Xi’an Terracotta Warriors & Tang Culture | LVYV', description: 'A private four-day Xi’an trip with the Terracotta Warriors, Tang culture and a local dumpling workshop.' })
+const { title, description } = { title: 'Xi’an Terracotta Warriors & Tang Culture | LVYV', description: 'A private four-day Xi’an trip with the Terracotta Warriors, Tang culture and a local dumpling workshop.' }
+const path = '/xian-terracotta-and-tang'
+useLvyvSeo({
+  title, description, path, image: '/images/cities/xian/encounter-warriors.webp',
+  jsonLd: [webPageJsonLd(title, description, path), breadcrumbJsonLd([
+    { name: 'Home', path: '/' }, { name: 'Cities', path: '/cities' }, { name: title, path }
+  ])]
+})
 </script>
 
 <style scoped src="~/assets/css/trip-landing.css"></style>
