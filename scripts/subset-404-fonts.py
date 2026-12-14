@@ -17,8 +17,8 @@ html = page.read_text(encoding='utf-8')
 body = html.split('<body>')[1].split('</body>')[0]
 
 
-def embed(family, source, text):
-    font = TTFont(page.parent / 'fonts' / source, recalcTimestamp=False)
+def embed(family, source, text, weight=None):
+    font = TTFont(source, recalcTimestamp=False)
     # 保留数字 0 的宽度，正文的 max-width 使用 ch 单位。
     chars = set('0 ' + ' '.join(unescape(re.sub('<[^>]+>', '', text)).split()))
     missing = chars - set(map(chr, font.getBestCmap()))
@@ -31,7 +31,8 @@ def embed(family, source, text):
     data = BytesIO()
     font.save(data)
     encoded = b64encode(data.getvalue()).decode('ascii')
-    pattern = rf"(font-family: '{family}';\s+src: )[^\n]+"
+    weight_rule = rf'font-weight: {weight};\s+' if weight else ''
+    pattern = rf"(font-family: '{family}';\s+{weight_rule}src: )[^\n]+"
     result, count = re.subn(pattern, rf"\g<1>url('data:font/woff2;base64,{encoded}') format('woff2');", html)
     if count != 1:
         raise ValueError(f'请检查 {family} 的 @font-face 声明')
@@ -39,6 +40,13 @@ def embed(family, source, text):
 
 
 heading = re.search(r'<h1\b[^>]*>(.*?)</h1>', body, re.S).group(1)
-html = embed('LVYV 404 Bodoni', 'bodoni-moda-latin-variable.woff2', '404 ' + heading)
-html = embed('LVYV 404 Sans', 'dm-sans-regular.ttf', body)
+fonts = page.parent / 'fonts'
+fontsource = page.parents[1] / 'node_modules/@fontsource'
+header, main = body.split('<main>')
+html = embed('LVYV 404 Bodoni', fonts / 'bodoni-moda-latin-variable.woff2', '404 ' + heading)
+html = embed('LVYV 404 Sans', fonts / 'dm-sans-regular.ttf', main)
+for weight in (400, 500):
+    html = embed('LVYV 404 Inter Tight', fontsource / f'inter-tight/files/inter-tight-latin-{weight}-normal.woff2', header, weight)
+links = re.search(r'<nav class="drawer-links"[^>]*>(.*?)</nav>', header, re.S).group(1)
+html = embed('LVYV 404 Playfair', fontsource / 'playfair-display/files/playfair-display-latin-700-normal.woff2', links, 700)
 page.write_text(html, encoding='utf-8')

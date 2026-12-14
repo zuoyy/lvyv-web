@@ -36,10 +36,27 @@ test('公开静态入口和私有路由壳相互隔离',()=>{
   assert.match(config,/location = \/faq\/ \{ return 302 \/en\/faq\/\$is_args\$args;/)
   assert.match(config,/if \(\$request_method = POST\) \{ return 303 \$uri;/)
 })
-test('404 的标题和正文使用随 HTML 提供的字体，不依赖额外的字体请求', () => {
+test('404 桌面和移动导航与首页访客入口一致', () => {
+  const layout = readFileSync('app/layouts/default.vue', 'utf8')
+  const promotions = readFileSync('app/composables/useHomePromotions.ts', 'utf8')
+  const header = readFileSync('public/not-found.html', 'utf8').split('<header>')[1].split('</header>')[0]
+  const homeNav = layout.match(/<nav class="nav-links">([\s\S]*?)<\/nav>/)[1]
+  const links = [...homeNav.matchAll(/:to="sitePath\('([^']+)'\)"[^>]*>([^<]+)<\/NuxtLink>/g)].map(([, path, label]) => [path, label])
+  const menus = [...header.matchAll(/<nav [^>]*>([\s\S]*?)<\/nav>/g)]
+  assert.ok(links.length > 0)
+  assert.equal(menus.length, 2)
+  for (const [, menu] of menus) {
+    assert.deepEqual([...menu.matchAll(/href="([^"]+)">([^<]+)<\/a>/g)].map(([, path, label]) => [path, label]), links)
+  }
+  const simUrl = promotions.match(/export const chinaSimCampaignUrl = '([^']+)'/)[1]
+  assert.ok(header.includes('href="' + simUrl + '"'))
+  assert.equal(header.match(/href="\/login\/"/g).length, 2)
+  assert.equal(header.match(/href="\/wish">Start Your Wish/g).length, 2)
+})
+test('404 的标题、正文和导航使用随 HTML 提供的字体，不依赖额外的字体请求', () => {
   const html = readFileSync('public/not-found.html', 'utf8')
   const faces = [...html.matchAll(/@font-face\s*\{([^}]+)\}/g)]
-  assert.equal(faces.length, 2)
+  assert.equal(faces.length, 5)
   for (const [, face] of faces) {
     const src = face.match(/src:\s*url\('data:font\/woff2;base64,([^']+)'\)/)
     assert.ok(src)
