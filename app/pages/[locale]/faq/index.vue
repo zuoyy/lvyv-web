@@ -39,7 +39,7 @@ const availableLocales = landing.value.indexable ? [locale, ...(alternate.value?
 
 useLvyvSeo({
   lang: locale,
-  title,
+  title: locale === 'zh-CN' ? '常见问题 - LVYV Travel' : 'FAQ - LVYV Travel',
   description,
   path,
   noindex: !landing.value.indexable,

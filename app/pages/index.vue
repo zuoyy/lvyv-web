@@ -678,7 +678,7 @@ interface ServicePanel {
   meta: string
 }
 
-const homeTitle = 'Private China Tours & Local Experiences | LVYV Travel'
+const homeTitle = 'LVYV Travel — Go, Meet China'
 const homeDescription = 'LVYV handcrafts encounters across China: private guides, cars and stays, English-speaking clinics, and hands-on hours with the people who keep the crafts alive. Start with a wish.'
 
 useLvyvSeo({

@@ -77,6 +77,7 @@ test('FAQ 初始 HTML 包含本地化语言、非空描述和固定时区日期�
         assert.ok(JSON.parse(jsonLd).some(item => item['@type'] === 'Article' && item.description === expected))
       }
       const landing = await (await fetch(`${origin}/${locale}/faq/`)).text()
+      assert.ok(landing.includes(`<title>${locale === 'zh' ? '常见问题' : 'FAQ'} - LVYV Travel</title>`))
       assert.ok(landing.includes('hreflang="x-default" href="https://www.lvyv.com/en/faq/"'))
       assert.match(landing, /<meta name="description" content="[^\s"][^"]+"/)
       assert.match(landing, new RegExp(`<html[^>]*lang="${locale === 'zh' ? 'zh-CN' : 'en-US'}"`))

@@ -269,7 +269,7 @@ function useClassicFallback(event: Event) {
   image.src = '/images/cities/route-xian.webp'
 }
 
-const seoTitle = 'China City Tours & Private Itineraries | LVYV'
+const seoTitle = 'Cities, two ways in - LVYV Travel'
 const seoDescription = 'Explore classic China itineraries and private city tours in Beijing and Xi’an, from traditional medicine and craft workshops to historic landmarks.'
 useLvyvSeo({
   title: seoTitle,
