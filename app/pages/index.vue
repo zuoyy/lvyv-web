@@ -784,7 +784,7 @@ const servicePanels: ServicePanel[] = [
     height: 960,
     items: [
       {
-        label: 'Gongfu tea ceremony workshop',
+        label: 'Gongfu Tea Ceremony Workshop',
         shapes: [
           { tag: 'path', d: 'M4.6 9.8h11.2v3.9a4.6 4.6 0 0 1-4.6 4.6h-2a4.6 4.6 0 0 1-4.6-4.6z' },
           { tag: 'path', d: 'M15.8 11.4h1.5a2.3 2.3 0 0 1 0 4.6h-1.5' },
@@ -792,14 +792,14 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Dumpling master class',
+        label: 'Dumpling Master Class',
         shapes: [
           { tag: 'path', d: 'M3.8 13.9c0-4.1 3.7-7.3 8.2-7.3s8.2 3.2 8.2 7.3c0 1.6-1.2 2.6-2.9 2.6H6.7c-1.7 0-2.9-1-2.9-2.6z' },
           { tag: 'path', d: 'M9.2 8.3c-.4 1.2-.6 2.6-.6 4M12 7.7v4.6M14.8 8.3c.4 1.2.6 2.5.6 3.9' }
         ]
       },
       {
-        label: 'Tai chi at the Temple of Heaven',
+        label: 'Tai Chi at Temple of Heaven',
         shapes: [
           { tag: 'circle', cx: '12', cy: '4.9', r: '1.9' },
           { tag: 'path', d: 'M12 6.9v5.4' },
@@ -808,7 +808,7 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Calligraphy & ink brush workshop',
+        label: 'Calligraphy & Ink Brush Workshop',
         shapes: [
           { tag: 'path', d: 'M19.6 4.4l-3.4 3.4' },
           { tag: 'path', d: 'M17.7 2.5l3.8 3.8' },
@@ -817,7 +817,7 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Herbal medicine market walk',
+        label: 'Herbal Medicine Market Walk',
         shapes: [
           { tag: 'path', d: 'M3.8 10.4h16.4l-1.5 7.4a2 2 0 0 1-2 1.6H7.3a2 2 0 0 1-2-1.6z' },
           { tag: 'path', d: 'M8.6 10.4a3.4 3.4 0 0 1 6.8 0' },
@@ -825,14 +825,14 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Herbal foot soak & massage',
+        label: 'Herbal Foot Soak + Massage',
         shapes: [
           { tag: 'path', d: 'M3.8 13.4h16.4l-1.2 5.2a2 2 0 0 1-1.9 1.5H6.9a2 2 0 0 1-1.9-1.5z' },
           { tag: 'path', d: 'M8.6 10.6c.9-.9.9-1.9 0-2.8M12 10.6c.9-.9.9-1.9 0-2.8M15.4 10.6c.9-.9.9-1.9 0-2.8' }
         ]
       },
       {
-        label: 'Biang Biang noodle master class',
+        label: 'Biang Biang Noodle Master Class',
         shapes: [
           { tag: 'path', d: 'M3.8 12.4h16.4a8.2 8.2 0 0 1-8.2 8.2 8.2 8.2 0 0 1-8.2-8.2z' },
           { tag: 'path', d: 'M9.3 9.5L15.8 4M11.7 9.5L18.2 4' }
@@ -840,7 +840,7 @@ const servicePanels: ServicePanel[] = [
       }
     ],
     ctaLabel: 'Explore local experiences',
-    meta: '7 experiences · Beijing & Xi’an'
+    meta: '10 experiences · Beijing & Xi’an'
   },
   {
     id: 'jx-1',
@@ -854,13 +854,13 @@ const servicePanels: ServicePanel[] = [
     height: 1000,
     items: [
       {
-        label: 'Dental cleaning + checkup',
+        label: 'Dental Cleaning + Checkup',
         shapes: [
           { tag: 'path', d: 'M12 5.6c-1.2 0-1.7.6-3 .6-1.7 0-2.9 1.4-2.9 3 0 2.5 1 3.7 1.4 5.7.3 1.5.5 3.9 1.6 5.6.5.8 1.5.6 1.7-.4l.6-3.2c.1-.7 1-.7 1.1 0l.6 3.2c.2 1 1.2 1.2 1.7.4 1.1-1.7 1.3-4.1 1.6-5.6.4-2 1.4-3.2 1.4-5.7 0-1.6-1.2-3-2.9-3-1.3 0-1.8-.6-3-.6z' }
         ]
       },
       {
-        label: 'Eye exam + custom glasses',
+        label: 'Eye Exam + Custom Glasses',
         shapes: [
           { tag: 'circle', cx: '6.5', cy: '14.4', r: '3.1' },
           { tag: 'circle', cx: '17.5', cy: '14.4', r: '3.1' },
@@ -869,7 +869,7 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'TCM pulse + acupuncture',
+        label: 'TCM Pulse + Acupuncture (Beijing)',
         shapes: [
           { tag: 'path', d: 'M12 3.2v12.2' },
           { tag: 'path', d: 'M10.1 3.2h3.8' },
@@ -877,7 +877,7 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Basic health checkup',
+        label: 'Basic Health Checkup',
         shapes: [
           { tag: 'path', d: 'M8.2 5H6.8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10.4a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H16.6' },
           { tag: 'rect', x: '8.2', y: '3', width: '7.6', height: '4', rx: '1.4' },
@@ -886,31 +886,24 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Direct moxibustion',
+        label: 'TCM Pulse + Acupuncture (Xi’an)',
+        shapes: [
+          { tag: 'path', d: 'M12 3.2v12.2' },
+          { tag: 'path', d: 'M10.1 3.2h3.8' },
+          { tag: 'circle', cx: '12', cy: '18.2', r: '1.9' }
+        ]
+      },
+      {
+        label: 'Direct Moxibustion',
         shapes: [
           { tag: 'path', d: 'M12 3.2c1.4 1.6 2.1 2.8 2.1 3.6a2.1 2.1 0 0 1-4.2 0c0-.8.7-2 2.1-3.6z' },
           { tag: 'path', d: 'M8.6 11.8h6.8l-1.7 6a1.3 1.3 0 0 1-1.3 1h-.9a1.3 1.3 0 0 1-1.3-1z' },
           { tag: 'path', d: 'M6.6 20.4h10.8' }
         ]
-      },
-      {
-        label: 'Tuina massage & physio',
-        shapes: [
-          { tag: 'path', d: 'M6.4 15.4v-1.2a1.6 1.6 0 0 1 2.7-1.1l1.4 1.4V7.2a1.6 1.6 0 0 1 3.2 0v4.4' },
-          { tag: 'path', d: 'M13.7 8.6a1.6 1.6 0 0 1 3.2 0v3' },
-          { tag: 'path', d: 'M16.9 9.8a1.6 1.6 0 0 1 3.2 0v4.6a5.8 5.8 0 0 1-5.8 5.8h-1.4a5.8 5.8 0 0 1-4.1-1.7l-2.4-2.5' }
-        ]
-      },
-      {
-        label: 'Pharmacy run & prescriptions',
-        shapes: [
-          { tag: 'path', d: 'M13.6 4.6l5.8 5.8a3.4 3.4 0 0 1-4.8 4.8l-5.8-5.8a3.4 3.4 0 0 1 4.8-4.8z' },
-          { tag: 'path', d: 'M10.2 8l4.8 4.8' }
-        ]
       }
     ],
     ctaLabel: 'See health services',
-    meta: '7 services · Beijing & Xi’an'
+    meta: '6 services · Beijing & Xi’an'
   },
   {
     id: 'jx-2',
@@ -924,7 +917,7 @@ const servicePanels: ServicePanel[] = [
     height: 700,
     items: [
       {
-        label: 'SIM card purchase & setup',
+        label: 'ChinaFun China SIM',
         shapes: [
           { tag: 'rect', x: '6.4', y: '3.6', width: '11.2', height: '16.8', rx: '2' },
           { tag: 'path', d: 'M11 3.6v4.4h4.4' },
@@ -933,21 +926,21 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Flights & hotels, booked for you',
+        label: 'Flights & Hotels',
         shapes: [
           { tag: 'path', d: 'M3.8 7.6h16.4v2.2a2.2 2.2 0 0 0 0 4.4v2.2H3.8v-2.2a2.2 2.2 0 0 0 0-4.4z' },
           { tag: 'path', d: 'M14.6 7.6v9' }
         ]
       },
       {
-        label: 'Airport pickup & drop-off',
+        label: 'Airport Pickup & Drop-off',
         shapes: [
           { tag: 'path', d: 'M20.6 4.2L3.8 11.1l6.4 2.7 2.7 6.4z' },
           { tag: 'path', d: 'M20.6 4.2L10.2 13.8' }
         ]
       },
       {
-        label: 'Private car with driver',
+        label: 'Private Charter',
         shapes: [
           { tag: 'path', d: 'M4 15.4v-2l1.9-3.6A2 2 0 0 1 7.7 8.7h8.6a2 2 0 0 1 1.8 1.1L20 13.4v2' },
           { tag: 'path', d: 'M4 15.4h16' },
@@ -956,20 +949,13 @@ const servicePanels: ServicePanel[] = [
         ]
       },
       {
-        label: 'Local guide booking',
+        label: 'Local Guide Booking',
         shapes: [
           { tag: 'circle', cx: '7.2', cy: '6.6', r: '2.2' },
           { tag: 'path', d: 'M7.2 8.8v5.4' },
           { tag: 'path', d: 'M7.2 14.2l-2.4 5.2M7.2 14.2l2.4 5.2' },
           { tag: 'path', d: 'M14.2 16.6V4' },
           { tag: 'path', d: 'M14.2 4h6l-1.7 2.7 1.7 2.7h-6' }
-        ]
-      },
-      {
-        label: 'Train tickets, booked for you',
-        shapes: [
-          { tag: 'rect', x: '3.4', y: '6.2', width: '17.2', height: '11.6', rx: '1.6' },
-          { tag: 'path', d: 'M9.4 6.2v11.6', dash: '1.8 1.8' }
         ]
       },
       {
@@ -983,7 +969,7 @@ const servicePanels: ServicePanel[] = [
       }
     ],
     ctaLabel: 'See travel services',
-    meta: '7 services · nationwide · 24 h'
+    meta: '6 services · nationwide · 24 h'
   }
 ]
 
