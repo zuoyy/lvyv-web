@@ -237,7 +237,7 @@
       <div class="team-lang reveal">
         <h3>Your language, from the first wish to the last mile.</h3>
         <div class="langs">
-          <span lang="en">English</span><span lang="fr">Français</span><span lang="de">Deutsch</span><span lang="es">Español</span><span lang="it">Italiano</span><span lang="pt">Português</span><span lang="ru">Русский</span><span lang="ja">日本語</span><span lang="ko">한국어</span><span lang="zh">中文</span>
+          <span lang="zh">中文</span><span lang="en">English</span><span lang="ja">日本語</span><span lang="ko">한국어</span><span lang="fr">Français</span><span lang="de">Deutsch</span><span lang="es">Español</span><span lang="it">Italiano</span><span lang="pt">Português</span><span lang="ru">Русский</span>
         </div>
         <p>You write your wish in whatever language you like — we reply in the same one. And one more thing: <b>the person who replies to you is the same person who designs your plan.</b></p>
       </div>
