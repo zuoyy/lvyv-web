@@ -155,17 +155,6 @@
 .about-design .cta .btn:hover{background:var(--lime-deep)}
 .about-design .cta .btn svg{width:14px;height:14px;transition:transform .25s var(--ease)}
 .about-design .cta .btn:hover svg{transform:translateX(3px)}
-
-
-.about-design .chat-fab{position:fixed;right:26px;bottom:26px;z-index:900;display:inline-flex;align-items:center;gap:9px;
-  background:var(--forest);color:#fff;border-radius:999px;padding:13px 20px;font-family:var(--font-ui);
-  font-size:13px;font-weight:600;opacity:0;transform:translateY(12px);pointer-events:none;
-  transition:opacity .3s,transform .3s var(--ease),background .2s}
-.about-design .chat-fab.show{opacity:1;transform:none;pointer-events:auto}
-.about-design .chat-fab:hover{background:var(--forest-deep)}
-.about-design .chat-fab svg{width:17px;height:17px;color:var(--lime)}
-
-
 .about-design.is-enhanced .reveal:not(.in){opacity:0;transform:translateY(14px)}
 .about-design .reveal{transition:opacity .7s var(--ease),transform .7s var(--ease)}
 
@@ -190,8 +179,6 @@
   .about-design .team-grid{grid-template-columns:1fr}
 }
 @media (max-width:680px){
-  .about-design .chat-fab{right:14px;bottom:14px;padding:12px}
-  .about-design .chat-fab span{display:none}
   .about-design .hero-inner{padding:124px 0 72px}
   .about-design .hero h1{font-size:clamp(1.6rem,6vw,2.2rem)}
   .about-design .hero-lede{font-size:1rem}

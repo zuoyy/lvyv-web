@@ -253,10 +253,6 @@
     </div>
   </section>
     </main>
-    <a v-if="showChat" class="chat-fab show" href="mailto:hello@lvyv.com" aria-label="Chat with a designer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.9 8.9 0 01-3.7-.8L3 21l1.8-5.4A8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z" /></svg>
-      <span>Chat with a designer</span>
-    </a>
   </div>
 </template>
 
@@ -266,7 +262,6 @@ import './design.css'
 
 const aboutPage = ref<HTMLElement | null>(null)
 const observeReveals = ref(false)
-const showChat = ref(false)
 let revealObserver: IntersectionObserver | undefined
 const title = 'About LVYV — A local Chinese team'
 const description = 'LVYV is a China-based inbound travel and destination services company. We began with an encounter — turning your trip to China into encounters worth remembering.'
@@ -286,11 +281,7 @@ useLvyvSeo({
   ]
 })
 
-const syncChatVisibility = () => { showChat.value = window.scrollY > 620 }
-
 onMounted(() => {
-  window.addEventListener('scroll', syncChatVisibility, { passive: true })
-  syncChatVisibility()
   if (!('IntersectionObserver' in window)) return
 
   observeReveals.value = true
@@ -305,7 +296,6 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', syncChatVisibility)
   revealObserver?.disconnect()
 })
 </script>

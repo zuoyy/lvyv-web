@@ -38,6 +38,8 @@ test('About page renders the approved design content and valid local image asset
     assert.ok(existsSync(`public${src}`), `Missing local design image: ${src}`)
   }
   assert.doesNotMatch(content, /\.html|href="#/)
+  assert.doesNotMatch(content, /Chat with a designer|chat-fab|showChat/)
+  assert.doesNotMatch(styles, /chat-fab/)
   for (const [, target] of content.matchAll(/\b(?:href|to)="([^"]+)"/g)) {
     assert.match(target, /^(?:\/(?:encounters|cities|wish)(?:\?|$)|mailto:hello@lvyv\.com$)/, `Unexpected About content link: ${target}`)
   }
