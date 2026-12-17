@@ -21,6 +21,7 @@
     "test:wish": "node scripts/test-wish-pool.mjs",
     "postinstall": "nuxt prepare",
     "test:share": "node --test scripts/test-activity-share.mjs",
+    "test:about": "node --test scripts/test-about-page.mjs",
     "test:points": "node --experimental-strip-types --test scripts/test-points.mjs",
     "test:christmas": "node --experimental-strip-types --test scripts/test-christmas.mjs",
     "test:seo": "node --test scripts/test-seo.mjs",

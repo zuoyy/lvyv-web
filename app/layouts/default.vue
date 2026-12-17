@@ -129,7 +129,8 @@
     <HomePromotionPopup v-if="isHomePage" :popup="homePromotions.popup.value" :open="homePromotions.popupOpen.value" @close="homePromotions.closePopup" />
 
     <EncounterHomeFooter v-if="isCitiesPage" />
-    <EncounterHomeFooter v-if="!hidesFooter" />
+    <AboutDesignFooter v-if="isAboutPage" />
+    <EncounterHomeFooter v-if="!hidesFooter && !isAboutPage" />
   </div>
 </template>
 
@@ -148,6 +149,7 @@ const currentPath = computed(() => {
 })
 const isHomePage = computed(() => currentPath.value === '/')
 const isCitiesPage = computed(() => currentPath.value === '/cities')
+const isAboutPage = computed(() => currentPath.value === '/about')
 const isActivityPage = computed(() => currentPath.value.startsWith('/activity/'))
 /** @param {string} path */
 const sitePath = (path) => !import.meta.dev && isActivityPage.value ? MAIN_SITE_ORIGIN + path : path

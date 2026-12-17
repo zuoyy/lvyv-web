@@ -12,7 +12,9 @@ import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, enc
 
 test('首页轮播三个 CTA 对应各自的区块，平滑停靠且不改写锚点', () => {
   const pageSource = readFileSync(new URL('../app/pages/index.vue', import.meta.url), 'utf8')
-  assert.match(pageSource, /class="foot-hero"[\s\S]*?Start your journey[\s\S]*?Subscribe for travel inspiration/)
+  const newsletter = readFileSync(new URL('../app/components/HomeFooterNewsletter.vue', import.meta.url), 'utf8')
+  assert.match(pageSource, /<HomeFooterNewsletter\s*\/>/)
+  assert.match(newsletter, /class="foot-hero"[\s\S]*?Start your journey[\s\S]*?Subscribe for travel inspiration/)
   assert.match(pageSource, /class="foot-divider"/)
   for (const [label, id] of [
     ['Explore China', 'services'],
@@ -347,7 +349,7 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       }))
     })
 
-    await t.test('订阅区仅由首页输出，共享页脚页面统一保留下半区', async () => {
+    await t.test('仅首页和关于页输出同一订阅区，其他页面只保留页脚下半区', async () => {
       const homepage = await request('/', 'www.lvyv.com')
       assert.equal(homepage.status, 200)
       const homeHtml = await homepage.text()
@@ -359,10 +361,18 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         const response = await request(path, 'www.lvyv.com')
         assert.equal(response.status, 200, path)
         const html = await response.text()
-        assert.equal((html.match(/<footer\b[^>]*class="home-foot"/g) || []).length, 1, path)
-        assert.doesNotMatch(html, /class="foot-hero"|class="foot-divider"|Start your journey|Subscribe for travel inspiration|Enter your email|Chat with a designer/, path)
-        assert.equal((html.match(/class="foot-pay"/g) || []).length, 1, path)
-        assert.match(html, /rel="noopener" referrerpolicy="origin" class="foot-record-link"/, path)
+        if (path === '/about') {
+          assert.equal((html.match(/<footer\b[^>]*class="about-foot"/g) || []).length, 1, path)
+          assert.match(html, /class="foot-hero"[\s\S]*?Start your journey[\s\S]*?Subscribe for travel inspiration/, path)
+          assert.equal((html.match(/class="social"/g) || []).length, 1, path)
+          assert.equal((html.match(/class="about-foot__pay"/g) || []).length, 1, path)
+          assert.match(html, /aria-label="电子营业执照"/, path)
+        } else {
+          assert.equal((html.match(/<footer\b[^>]*class="home-foot"/g) || []).length, 1, path)
+          assert.doesNotMatch(html, /class="foot-hero"|class="foot-divider"|Start your journey|Subscribe for travel inspiration|Enter your email|Chat with a designer/, path)
+          assert.equal((html.match(/class="foot-pay"/g) || []).length, 1, path)
+          assert.match(html, /rel="noopener" referrerpolicy="origin" class="foot-record-link"/, path)
+        }
         assert.match(html, /京公网安备11011302008211号/, path)
         assert.match(html, /京ICP备2026042546号-1/, path)
       }
