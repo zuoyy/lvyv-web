@@ -16,6 +16,23 @@ test('About page renders the approved design content and valid local image asset
   assert.match(content, /What we want to do/)
   assert.match(content, /From one sentence to a journey you can take/)
   assert.match(content, /Your language, from the first wish to the last mile/)
+  const languageCard = content.match(/<div class="langs">([\s\S]*?)<\/div>/)?.[1]
+  assert.ok(languageCard, 'Missing language labels')
+  const languages = [...languageCard.matchAll(/<span lang="([^"]+)">([^<]+)<\/span>/g)].map(([, lang, label]) => ({ lang, label }))
+  assert.deepEqual(languages, [
+    { lang: 'en', label: 'English' },
+    { lang: 'fr', label: 'Français' },
+    { lang: 'de', label: 'Deutsch' },
+    { lang: 'es', label: 'Español' },
+    { lang: 'it', label: 'Italiano' },
+    { lang: 'pt', label: 'Português' },
+    { lang: 'ru', label: 'Русский' },
+    { lang: 'ja', label: '日本語' },
+    { lang: 'ko', label: '한국어' },
+    { lang: 'zh', label: '中文' }
+  ])
+  assert.doesNotMatch(languageCard, /简体中文|繁體中文/)
+  assert.match(styles, /\.about-design \.team-lang \.langs \[lang="ja"\]\{font-family:"Hiragino Sans"/)
   for (const [, src] of content.matchAll(/\bsrc="([^"]+)"/g)) {
     assert.ok(src.startsWith('/images/about/design/'), `Unexpected design image URL: ${src}`)
     assert.ok(existsSync(`public${src}`), `Missing local design image: ${src}`)
