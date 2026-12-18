@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { encounterCardPath, encounterProducts } from '../shared/utils/encounterProducts.ts'
 import { serializeJsonLd } from '../shared/utils/seoJson.ts'
-import { readServiceRequestDraft, serviceRequestDraftKey, serviceRequestPayload } from '../app/utils/serviceRequestOptions.ts'
+import { formPayload, restoreValues } from '../app/components/travel-services/form/submission.ts'
+import { serviceRequestDetailRows, readServiceRequestDraft, serviceRequestDraftKey, serviceRequestPayload } from '../app/utils/serviceRequestOptions.ts'
 
 const slugs = ['airport-pickup', 'private-charter', 'local-guide', 'dedicated-concierge-consulting-assistance', 'flights-hotels']
 const root = new URL('../', import.meta.url)
@@ -39,46 +40,44 @@ test('prototype assets are local WebP files and every converted file is referenc
   assert.equal(files.filter(file => file.startsWith('flights-hotels/')).length, 18)
 })
 
-test('prototype shell is removed and shared page handles site footer and request interactions', () => {
+test('five service pages mount the shared form while preserving page navigation and lifecycle', () => {
   const component = readFileSync(new URL('app/components/travel-services/TravelServicePage.vue', root), 'utf8')
   assert.match(component, /<EncounterHomeFooter \/>/)
   assert.match(component, /querySelectorAll<HTMLElement>\('\.faq-q'\)/)
-  assert.match(component, /\/tour\/service-requests/)
-  assert.match(component, /serviceRequestPayload\(props\.slug, formValues\)/)
+  const requestForm = readFileSync(new URL('app/components/travel-services/TravelServiceRequestForm.vue', root), 'utf8')
+  assert.match(requestForm, /\/tour\/service-requests/)
+  assert.match(component, /TravelServiceRequestForm/)
   assert.match(component, /route\.query\.resume === '1'/)
-  assert.match(component, /readServiceRequestDraft\(/)
-  assert.match(component, /serviceRequestDraftKey\(page\.slug\)/)
-  assert.match(component, /router\.push\(\{ path: '\/login\//)
-  assert.match(component, /navigator\.clipboard\.writeText/)
-  assert.match(component, /replaceChildren\(\)/)
-  assert.match(component, /req-summary-label/)
-  assert.match(component, /req-summary-value/)
+  assert.match(component, /<Teleport v-if="formHost" :to="formHost">/)
+  assert.match(component, /id="req-form-mount"/)
+  assert.match(component, /id="reqModal"/)
+  assert.match(requestForm, /mountServiceForm\(/)
+  assert.match(requestForm, /readServiceRequestDraft\(/)
+  assert.match(requestForm, /serviceRequestDraftKey\(props\.slug\)/)
+  assert.match(requestForm, /path:\s*'\/login\//)
+  assert.match(requestForm, /formPayload\(props\.slug,\s*values\)/)
   assert.match(component, /new IntersectionObserver/)
   assert.match(component, /bookObserver\?\.disconnect\(\)/)
-  assert.match(component, /fieldLabels\.get\(key\)/)
-  assert.match(component, /overflowLocked/)
   assert.match(component, /window\.clearTimeout\(focusTimer\)/)
   assert.match(component, /position:fixed;left:0;right:0;bottom:0/)
   assert.doesNotMatch(component, /\.travel-service-page\.travel-service-page/)
-  assert.match(component, /field\.options\[field\.selectedIndex\]\?\.textContent\?\.replace\(\/\\s\+\/g, ' '\)\.trim\(\)/)
+  assert.match(requestForm, /<dialog/)
   assert.match(component, /\.travel-service-page \.tl-phase\{vertical-align:top\}/)
   for (const slug of slugs) {
     const page = JSON.parse(readFileSync(new URL(`app/data/travel-services/${slug}.json`, root), 'utf8'))
-    assert.match(page.markup, /id="reqResume"/)
-    assert.match(page.markup, /id="reqModalError"/)
-    assert.match(page.markup, /id="reqProfileLink"/)
+    assert.match(page.markup, /class="req-formwrap"/)
     assert.doesNotMatch(page.markup, /<header|<footer|data-lang-toggle/i)
   }
 })
 
-test('service request payloads match backend whitelist and omit empty values', () => {
+test('service request payloads use the redesigned field keys and omit empty values', () => {
   const common = { name: 'Lin', email: 'lin@example.com', chat: '', city: 'Beijing', dates: '', pax: '2', notes: 'Window seat' }
   const cases = [
-    ['flights-hotels', { route: 'PVG-LHR', cabin: 'business', hotel: 'design', bundle: 'both' }, 'TRAVEL-FLIGHTS-HOTELS', { route: 'PVG-LHR', cabin: 'business', hotel: 'design', bundle: 'both' }],
-    ['airport-pickup', { flight: 'CA123', type: 'Airport pickup', luggage: '3–4 pieces', vehicle: '7-seat business MPV (4–6 pax)' }, 'TRAVEL-AIRPORT-PICKUP', { flight: 'CA123', transferType: 'Airport pickup', luggage: '3–4 pieces', vehicle: '7-seat business MPV (4–6 pax)' }],
-    ['private-charter', { days: '2 days', lang: 'Executive 7-Seater MPV (4–6)' }, 'TRAVEL-PRIVATE-CHARTER', { days: '2 days', vehicle: 'Executive 7-Seater MPV (4–6)' }],
-    ['local-guide', { days: '3 days', lang: 'Japanese' }, 'TRAVEL-LOCAL-GUIDE', { days: '3 days', language: 'Japanese' }],
-    ['dedicated-concierge-consulting-assistance', { days: '14 days', lang: 'French Français' }, 'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE', { days: '14 days', language: 'French Français' }],
+    ['flights-hotels', { bookingType: 'both', origin: 'PVG', destination: 'LHR', cabin: 'Business class', hotelCategory: 'Boutique', contactChannel: 'Email' }, 'TRAVEL-FLIGHTS-HOTELS', { bookingType: 'both', origin: 'PVG', destination: 'LHR', cabin: 'Business class', hotelCategory: 'Boutique', contactChannel: 'Email' }],
+    ['airport-pickup', { airport: 'Beijing', transferType: 'From airport', flightNumber: 'CA123', adults: '2', children: '1', contactChannel: 'WhatsApp' }, 'TRAVEL-AIRPORT-PICKUP', { airport: 'Beijing', transferType: 'From airport', flightNumber: 'CA123', adults: '2', children: '1', contactChannel: 'WhatsApp' }],
+    ['private-charter', { duration: '2 days', vehicle: '7-seat MPV', adults: '2', children: '0' }, 'TRAVEL-PRIVATE-CHARTER', { duration: '2 days', vehicle: '7-seat MPV', adults: '2', children: '0' }],
+    ['local-guide', { startDate: '2027-01-01', endDate: '2027-01-02', language: 'Japanese', adults: '2' }, 'TRAVEL-LOCAL-GUIDE', { startDate: '2027-01-01', endDate: '2027-01-02', adults: '2', language: 'Japanese' }],
+    ['dedicated-concierge-consulting-assistance', { startDate: '2027-01-01', endDate: '2027-01-02', language: 'French', services: ['dining', 'tickets'], onsitePartner: 'yes' }, 'TRAVEL-DEDICATED-CONCIERGE-CONSULTING-ASSISTANCE', { startDate: '2027-01-01', endDate: '2027-01-02', services: 'dining|tickets', onsitePartner: 'yes', language: 'French' }],
   ]
   for (const [slug, service, serviceCode, serviceDetails] of cases) {
     const result = serviceRequestPayload(slug, { ...common, ...service })
@@ -114,7 +113,7 @@ test('auth, profile and orders keep service request return paths and cross-links
   assert.match(panel, /item\.latestQuotationStatus === 'PENDING_PAYMENT' && item\.latestOrderExpireTime/)
   assert.match(panel, /quotation\.displayStatus === 'PENDING_PAYMENT' && quotation\.validUntil/)
   assert.match(panel, /openedRequestIds\.add\(id\)/)
-  assert.match(panel, /if \(!id \|\| submitted\.value \|\| openedRequestIds\.has\(id\)\) return/)
+  assert.match(panel, /if \(!id \|\| openedRequestIds\.has\(id\)\) return/)
   assert.match(orderList, /Service Request \{\{ row\.serviceRequestNo \}\}/)
   assert.match(orderDetail, /Related Service Request · \{\{ order\.serviceRequestNo \}\}/)
 })
@@ -147,4 +146,38 @@ test('flights and hotels retains English sections, brand logos and reusable conf
 
 test('SEO JSON-LD serializer escapes script-breaking characters', () => {
   assert.equal(serializeJsonLd({ value: '</script>&\u2028' }), '{"value":"\\u003c/script\\u003e\\u0026\\u2028"}')
+})
+
+test('active branch serialisation keeps zero, negative choices, pending and complete long text', () => {
+  const common = { city: 'X', name: 'Guest', email: 'qa@example.test', contact_pref: 'email', pax: { adults: 1, children: 0 } }
+  const guide = formPayload('local-guide', { ...common, travel: { start: '2028-02-28', end: '2028-03-01' }, guide_type: ['history','museum'], accessibility: ['none'], pickup_mode: 'point', pickup_hotel: 'Hidden', need_car: 'no' })
+  assert.equal(guide.serviceDetails.guideDays, '3')
+  assert.equal(guide.serviceDetails.guideType, 'history|museum')
+  assert.equal(guide.serviceDetails.needCar, 'no')
+  assert.equal(guide.serviceDetails.children, '0')
+  assert.ok(!Object.hasOwn(guide.serviceDetails,'pickupHotel'))
+  assert.match(serviceRequestDetailRows(guide.serviceCode, guide.serviceDetails, true).find(row=>row.key==='guideType').value,/历史.*博物馆/)
+  const transfer = formPayload('airport-pickup', { ...common, type: 'dropoff', use: { tbd:true }, address:'Hotel', return_address:'Hidden', meet_greet:true })
+  assert.equal(transfer.serviceDetails.flightDateTime, 'TBD')
+  assert.equal(transfer.serviceDetails.pickupAddress, 'Hotel')
+  for (const key of ['meetGreet','returnAddress','dropoffAddress']) assert.ok(!Object.hasOwn(transfer.serviceDetails,key))
+  const charter = formPayload('private-charter', { ...common, duration:'d3', date_range:{ tbd:true }, use:{ date:'', time:'08:00' }, itinerary:'a'.repeat(1000), notes:'b'.repeat(1000) })
+  assert.equal(charter.serviceDetails.serviceDateTime,'08:00')
+  assert.equal(charter.notes, `Itinerary & attractions\n${'a'.repeat(1000)}\n\nAdditional notes\n${'b'.repeat(1000)}`)
+})
+
+test('draft restoration validates nested state and preserves unambiguous legacy choices', () => {
+  const defaults = { pax:{adults:2,children:0}, travel:{start:'',end:'',tbd:false}, guide_type:[], contact_pref:'email' }
+  const fields = [{key:'guide_type',multi:true,options:[{v:'museum',l:'Museums / Exhibitions'},{v:'food',l:'Food'}]}]
+  const old = restoreValues(defaults,fields,{ adults:'4', guideType:'Museums / Exhibitions', contactChannel:'WhatsApp' })
+  assert.deepEqual(old.guide_type,['museum'])
+  assert.equal(old.contact_pref,'whatsapp')
+  assert.equal(old.pax.adults,4)
+  const draft=readServiceRequestDraft(JSON.stringify({version:2,savedAt:500,open:true,values:{pax:{adults:99},guide_type:['food','food','museum'],travel:{start:'2027-02-30'}}}),600)
+  assert.equal(draft.open,true)
+  const restored=restoreValues(defaults,fields,draft)
+  assert.deepEqual(restored.guide_type,['food','museum'])
+  assert.equal(restored.travel.start,'')
+  assert.equal(restored.pax.adults,2)
+  assert.equal(defaults.pax.adults,2)
 })

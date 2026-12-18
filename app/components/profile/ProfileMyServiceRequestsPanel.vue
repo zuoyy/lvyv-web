@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import AccountPagination from './AccountPagination.vue'
 import { serviceRequestDetailRows, serviceRequestName } from '~/utils/serviceRequestOptions'
 
 interface ServiceRequest {
@@ -187,7 +188,7 @@ const showDetails = async (id: string | number, item: ServiceRequest | null = nu
 }
 const openLinkedRequest = () => {
   const id = requestId.value
-  if (!id || submitted.value || openedRequestIds.has(id)) return
+  if (!id || openedRequestIds.has(id)) return
   openedRequestIds.add(id)
   void showDetails(id, requests.value.find(item => String(item.id) === id))
 }
@@ -266,7 +267,7 @@ onBeforeUnmount(() => { listRun++; invalidateDetails() })
 .detail-facts { margin: 0; }
 .detail-facts div { display: grid; grid-template-columns: 125px minmax(0, 1fr); gap: 10px; margin: 7px 0; }
 .detail-facts dt { color: #52655a; font-size: 12px; }
-.detail-facts dd { white-space: pre-wrap; }
+.detail-facts dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 .quotation-history { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; border-top: 1px solid #edf0ed; }
 .quotation-history div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 650px) {

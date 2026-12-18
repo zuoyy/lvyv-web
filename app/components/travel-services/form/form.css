@@ -1,0 +1,1174 @@
+#req-form-mount {
+  width: 100%;
+  min-width: 0;
+  max-width: 820px;
+}
+#lvvyCard {
+  --green: #1e3a2f;
+  --green-deep: #162c24;
+  --lime: #7fb069;
+  --lime-lt: #c9e4c0;
+  --lime-dim: #5f8c4c;
+  --lime-pale: #eaf3e5;
+  --cream: #f7f5f0;
+  --paper: #fcfbf7;
+  --ink: #1e2b25;
+  --muted: #6b7a72;
+  --muted-lt: #9aaba3;
+  --line: #e8e4dc;
+  --line-lt: #f0eee7;
+  --white: #fff;
+  --coral: #d8542f;
+  --font-heading: 'Playfair Display', 'Didot', Georgia, serif;
+  --font-body: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-ui: 'Inter Tight', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 30px 32px;
+  font: 400 16px/1.6 var(--font-body);
+  color: var(--ink);
+  letter-spacing: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+#lvvyForm :where(*, *::before, *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+#lvvyForm :where(button) {
+  font-family: inherit;
+}
+#lvvyForm [hidden]:not(.chips) {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  #lvvyCard {
+    padding: 22px 18px;
+  }
+}
+/* LVYV Service Request Form — product-page visual style
+ * Shared across the 5 product detail pages. Maps the form engine's controls
+ * onto the product-page tokens (--green / --ink / --lime / --muted / --line).
+ * Minimal flat editorial style: 1px borders, small radii, flat color only.
+ */
+
+#lvvyForm {
+  width: 100%;
+}
+
+/* ---- field scaffold ---- */
+#lvvyForm .field {
+  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+#lvvyForm .field:last-child {
+  border-bottom: 0;
+}
+#lvvyForm .field[hidden] {
+  display: none;
+}
+#lvvyForm .fhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+#lvvyForm .flabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+#lvvyForm .ftags {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  flex: none;
+}
+#lvvyForm .req-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+#lvvyForm .req-tag.must {
+  color: var(--green);
+  background: #f0f6ee;
+  border-color: #dbe8d7;
+}
+#lvvyForm .req-tag.opt {
+  color: var(--muted);
+  background: #f7f8f6;
+  border-color: var(--line);
+}
+
+/* ---- text / select / email inputs ---- */
+#lvvyForm .inp {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 3px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  color: var(--ink);
+  transition: border-color 0.15s;
+  appearance: none;
+  font-family: inherit;
+}
+#lvvyForm .inp::placeholder {
+  color: var(--muted-lt);
+}
+#lvvyForm .inp:focus {
+  outline: none;
+  border-color: var(--green);
+}
+#lvvyForm .inp:disabled {
+  background: #f6f7f5;
+  color: var(--muted-lt);
+  cursor: not-allowed;
+  border-color: var(--line);
+}
+#lvvyForm select.inp {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b7a72' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  padding-right: 36px;
+}
+#lvvyForm .inp[type='date'],
+#lvvyForm .inp[type='time'] {
+  padding-right: 8px;
+}
+
+/* date placeholder */
+#lvvyForm .dph {
+  position: relative;
+  display: block;
+}
+#lvvyForm .dph > input[type='date'] {
+  width: 100%;
+}
+#lvvyForm .dph input[type='date']::-webkit-datetime-edit {
+  color: transparent;
+}
+#lvvyForm .dph input[type='date'].has-val::-webkit-datetime-edit {
+  color: inherit;
+}
+#lvvyForm .dph input[type='date']:focus::-webkit-datetime-edit {
+  color: inherit;
+}
+#lvvyForm .dph .dph-ph {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-lt);
+  font-size: 13.5px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#lvvyForm .dph.has-val .dph-ph,
+#lvvyForm .dph:focus-within .dph-ph {
+  display: none;
+}
+#lvvyForm .inp-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#lvvyForm .inp-inline .inp {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- segmented control ---- */
+#lvvyForm .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #f1f4ef;
+  padding: 4px;
+  border-radius: 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+#lvvyForm .seg button {
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #3c5045;
+  white-space: nowrap;
+  transition: 0.15s;
+  font-weight: 500;
+}
+#lvvyForm .seg button:hover {
+  color: var(--green);
+}
+#lvvyForm .seg button.on {
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---- chips ---- */
+#lvvyForm .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#lvvyForm .chip {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: #41544a;
+  transition: 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+#lvvyForm .chip:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+}
+#lvvyForm .chip.on {
+  background: var(--lime-pale);
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+#lvvyForm .chip.on::before {
+  content: '✓';
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+#lvvyForm .chip:disabled {
+  opacity: 0.42;
+  border-style: dashed;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  background: #f8faf7;
+}
+#lvvyForm .chip-group {
+  margin-bottom: 12px;
+}
+#lvvyForm .chip-group:last-child {
+  margin-bottom: 0;
+}
+#lvvyForm .chip-glabel {
+  font-size: 12px;
+  color: var(--muted-lt);
+  margin-bottom: 7px;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#lvvyForm .chip-glabel::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c9d6cc;
+}
+#lvvyForm .chip-group.refer .chip {
+  border-style: dashed;
+}
+
+/* city multi */
+#lvvyForm .cm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#lvvyForm .cm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  min-height: 26px;
+}
+#lvvyForm .cm-taglbl {
+  font-size: 12px;
+  color: var(--muted-lt);
+  margin-right: 2px;
+}
+#lvvyForm .cm-empty {
+  font-size: 12.5px;
+  color: var(--muted-lt);
+}
+#lvvyForm .cm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--lime-pale);
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: 999px;
+  padding: 5px 8px 5px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#lvvyForm .cm-tag button {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  opacity: 0.65;
+}
+#lvvyForm .cm-tag button:hover {
+  opacity: 1;
+}
+#lvvyForm .cm-lbl {
+  font-size: 12px;
+  color: var(--muted-lt);
+  margin-bottom: 7px;
+}
+#lvvyForm .cm-add {
+  display: flex;
+  gap: 8px;
+}
+#lvvyForm .cm-add .inp {
+  flex: 1;
+}
+#lvvyForm .cm-addbtn {
+  border: 1px solid var(--line);
+  background: #f3f7f1;
+  color: var(--green);
+  border-radius: 3px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#lvvyForm .cm-addbtn:hover {
+  border-color: var(--green);
+}
+
+/* ---- steppers ---- */
+#lvvyForm .pax-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+#lvvyForm .stepper-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#lvvyForm .step-lbl {
+  font-size: 12.5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+#lvvyForm .step-lbl span {
+  font-weight: 400;
+  color: var(--muted-lt);
+  margin-left: 6px;
+}
+#lvvyForm .stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  background: #fff;
+  width: max-content;
+}
+#lvvyForm .stepper button {
+  border: 0;
+  background: #f3f7f1;
+  width: 38px;
+  height: 42px;
+  font-size: 18px;
+  color: var(--green);
+  line-height: 1;
+  transition: 0.12s;
+  cursor: pointer;
+}
+#lvvyForm .stepper button:hover:not(:disabled) {
+  background: #e7efe7;
+}
+#lvvyForm .stepper button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+#lvvyForm .step-val {
+  width: 46px;
+  text-align: center;
+  border: 0;
+  border-left: 1px solid #e8efe8;
+  border-right: 1px solid #e8efe8;
+  height: 42px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+}
+#lvvyForm .stepper-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---- datetime / daterange / tbd ---- */
+#lvvyForm .dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#lvvyForm .dt-inputs {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 210px;
+  align-items: center;
+}
+#lvvyForm .dt-inputs .inp {
+  flex: 1;
+  min-width: 0;
+}
+#lvvyForm .dt-date {
+  max-width: 188px;
+}
+#lvvyForm .dt-time {
+  max-width: 128px;
+}
+#lvvyForm .dt-sep {
+  color: var(--muted-lt);
+  font-size: 13px;
+  flex: none;
+}
+#lvvyForm .dt.is-tbd .dt-inputs {
+  display: none;
+}
+#lvvyForm .tbd-toggle,
+#lvvyForm .tbd-mini {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  border-radius: 3px;
+  padding: 0 15px;
+  height: 44px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  cursor: pointer;
+}
+#lvvyForm .tbd-toggle:hover,
+#lvvyForm .tbd-mini:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+#lvvyForm .tbd-toggle.on,
+#lvvyForm .tbd-mini.on {
+  background: var(--lime-pale);
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+#lvvyForm .tbd-note {
+  display: none;
+  width: 100%;
+  background: #f8faf7;
+  border: 1px dashed var(--line);
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+#lvvyForm .tbd-note span {
+  color: var(--muted-lt);
+  font-size: 12px;
+}
+#lvvyForm .dt.is-tbd .tbd-note {
+  display: block;
+}
+#lvvyForm .pill-days {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--lime-pale);
+  border-radius: 999px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+/* ---- textarea ---- */
+#lvvyForm .ta {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  transition: 0.15s;
+}
+#lvvyForm .ta:focus-within {
+  border-color: var(--green);
+}
+#lvvyForm .ta-inp {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 12px 14px 6px;
+  resize: vertical;
+  min-height: 92px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  outline: none;
+  display: block;
+  font-family: inherit;
+}
+#lvvyForm .ta-inp::placeholder {
+  color: var(--muted-lt);
+}
+#lvvyForm .ta-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px 10px;
+  color: var(--muted-lt);
+  font-size: 12px;
+}
+#lvvyForm .counter {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#lvvyForm .counter.warn {
+  color: #a3651a;
+  font-weight: 600;
+}
+
+/* ---- errors & hints ---- */
+#lvvyForm .has-err .inp,
+#lvvyForm .has-err .ta {
+  border-color: #d98a80;
+}
+#lvvyForm .has-err .stepper {
+  border-color: #d98a80;
+}
+#lvvyForm .ferr {
+  color: var(--coral);
+  font-size: 12.5px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.5;
+}
+#lvvyForm .ferr::before {
+  content: '!';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+#lvvyForm .ferr:empty {
+  display: none;
+}
+#lvvyForm .fhint {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+#lvvyForm .fhint:empty {
+  display: none;
+}
+#lvvyForm .fhint .warn {
+  color: #a3651a;
+}
+#lvvyForm .fhint .ok {
+  color: var(--green);
+  font-weight: 600;
+}
+#lvvyForm .fhint b {
+  color: var(--green);
+  font-weight: 600;
+}
+
+/* ---- checkbox / switch ---- */
+#lvvyForm .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+#lvvyForm .check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  margin: 0;
+  flex: none;
+}
+#lvvyForm .check.small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+#lvvyForm .switch-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#lvvyForm .switch {
+  width: 50px;
+  height: 28px;
+  border-radius: 999px;
+  border: 0;
+  background: #d7e2d8;
+  position: relative;
+  transition: 0.18s;
+  padding: 0;
+  flex: none;
+  cursor: pointer;
+}
+#lvvyForm .switch .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: 0.18s;
+}
+#lvvyForm .switch.on {
+  background: var(--green);
+}
+#lvvyForm .switch.on .knob {
+  transform: translateX(22px);
+}
+#lvvyForm .switch-state {
+  font-size: 13px;
+  color: var(--muted);
+}
+#lvvyForm .switch-state b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- airport ---- */
+#lvvyForm .ap-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#lvvyForm .ap-row .sel {
+  width: 170px;
+  flex: none;
+}
+#lvvyForm .ap-manual {
+  margin-top: 8px;
+  max-width: 280px;
+}
+#lvvyForm .ap-term {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+#lvvyForm .mini-lbl {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+#lvvyForm .ap-term .chip {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+/* ---- stay ---- */
+#lvvyForm .stay-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+#lvvyForm .mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+  flex: 1;
+  min-width: 150px;
+}
+#lvvyForm .stay .check {
+  margin-top: 10px;
+}
+
+/* ---- section headers (group titles) ---- */
+#lvvyForm .gtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--green);
+  margin: 24px 0 2px;
+}
+#lvvyForm .gtitle .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--lime);
+  flex: none;
+}
+#lvvyForm .gtitle small {
+  font-weight: 400;
+  color: var(--muted-lt);
+  letter-spacing: 0;
+  margin-left: 2px;
+}
+#lvvyForm .gnote {
+  font-size: 12px;
+  color: var(--muted-lt);
+  margin: 0 0 2px;
+  line-height: 1.6;
+}
+
+/* ---- line head ---- */
+#lvvyForm .line-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+#lvvyForm .line-head h1 {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  margin: 0 0 4px;
+  color: var(--ink);
+  line-height: 1.25;
+  font-weight: 600;
+}
+#lvvyForm .line-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 520px;
+}
+#lvvyForm .lh-badge {
+  flex: none;
+  font-size: 12px;
+  color: var(--green);
+  background: var(--lime-pale);
+  border: 1px solid #d8e6da;
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* ---- booking sections ---- */
+#lvvyForm .sect {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fcfdfb;
+  overflow: hidden;
+  padding: 0 18px 8px;
+}
+#lvvyForm .sect-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 0 11px;
+  border-bottom: 1px dashed var(--line);
+}
+#lvvyForm .sect-no {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--lime-pale);
+  border: 1px solid #d8e6da;
+  color: var(--green);
+  font: 700 12px/24px var(--font-ui);
+  text-align: center;
+}
+#lvvyForm .sect-tt {
+  flex: 1;
+  min-width: 0;
+}
+#lvvyForm .sect-tt h3 {
+  font-size: 15px;
+  color: var(--green);
+  margin: 1px 0 3px;
+  font-weight: 700;
+}
+#lvvyForm .sect-tt p {
+  font-size: 12.5px;
+  color: var(--muted-lt);
+  margin: 0;
+  line-height: 1.55;
+}
+#lvvyForm .sect-meta {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--green);
+  background: var(--lime-pale);
+  border-radius: 999px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+#lvvyForm .sect-body .field:last-child {
+  border-bottom: 0;
+}
+#lvvyForm .sect .gnote {
+  margin: 10px 0 12px;
+}
+#lvvyForm .sect.decision {
+  background: #fff;
+  border-style: dashed;
+}
+#lvvyForm .sect[hidden] {
+  display: none;
+}
+
+/* return sub-block (booking) */
+#lvvyForm .subleg {
+  margin: 12px 0 6px;
+  border: 1px dashed #cfdcd2;
+  border-left: 3px solid var(--lime);
+  border-radius: 3px;
+  background: #f8faf7;
+  padding: 11px 16px 8px;
+}
+#lvvyForm .subleg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+#lvvyForm .subleg-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--green);
+}
+#lvvyForm .subleg-badge {
+  font-size: 11.5px;
+  color: var(--green);
+  background: var(--lime-pale);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+#lvvyForm .subleg-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 4px 0 8px;
+}
+#lvvyForm .subleg .field {
+  border-bottom: 0;
+  padding: 8px 0 4px;
+}
+#lvvyForm .subleg[hidden] {
+  display: none;
+}
+
+/* ---- return leg (transfer) ---- */
+#lvvyForm .leg {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fcfdfb;
+  overflow: hidden;
+  padding: 0 18px 6px;
+}
+#lvvyForm .leg[hidden] {
+  display: none;
+}
+#lvvyForm .leg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0 12px;
+  border-bottom: 1px dashed var(--line);
+}
+#lvvyForm .leg-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  margin-bottom: 5px;
+}
+#lvvyForm .leg-head h3 {
+  font-size: 16px;
+  color: var(--green);
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+#lvvyForm .leg-head p {
+  font-size: 12.5px;
+  color: var(--muted-lt);
+  margin: 0;
+  line-height: 1.6;
+}
+#lvvyForm .leg-badge {
+  font-size: 12px;
+  color: var(--green);
+  background: var(--lime-pale);
+  border-radius: 999px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+#lvvyForm .leg-tbd {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 0 4px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+}
+#lvvyForm .leg-tbd input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  cursor: pointer;
+  flex: none;
+}
+#lvvyForm .leg-note {
+  font-size: 12.5px;
+  color: var(--green);
+  background: var(--lime-pale);
+  border: 1px dashed #cfdcd2;
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin: 10px 0 12px;
+  line-height: 1.65;
+}
+#lvvyForm .leg-note[hidden] {
+  display: none;
+}
+#lvvyForm .leg-body[hidden] {
+  display: none;
+}
+#lvvyForm .leg .field:last-child {
+  border-bottom: 0;
+}
+
+/* ---- optional preferences (collapsible) ---- */
+#lvvyForm .opt {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fcfdfb;
+  overflow: hidden;
+}
+#lvvyForm .opt-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 15px 18px;
+  text-align: left;
+  cursor: pointer;
+}
+#lvvyForm .opt-toggle .ot-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--green);
+  flex-wrap: wrap;
+}
+#lvvyForm .opt-toggle .ot-l small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+#lvvyForm .ot-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+#lvvyForm .opt-meta {
+  font-size: 12px;
+  color: var(--green);
+  background: var(--lime-pale);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#lvvyForm .opt-chev {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: transform 0.2s;
+  flex: none;
+}
+#lvvyForm .opt-toggle.open .opt-chev {
+  transform: rotate(180deg);
+}
+#lvvyForm .opt-body {
+  padding: 2px 18px 14px;
+  border-top: 1px dashed var(--line);
+}
+#lvvyForm .opt-body[hidden] {
+  display: none;
+}
+#lvvyForm .opt-foot {
+  font-size: 12px;
+  color: var(--muted-lt);
+  padding-top: 12px;
+  line-height: 1.6;
+}
+
+/* ---- submit bar ---- */
+#lvvyForm .submitbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+#lvvyForm .submitnote {
+  font-size: 12.5px;
+  color: var(--muted-lt);
+  max-width: 340px;
+  line-height: 1.6;
+}
+#lvvyForm .btn {
+  border: 0;
+  border-radius: 3px;
+  padding: 13px 26px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  cursor: pointer;
+}
+#lvvyForm .btn-primary {
+  background: var(--ink);
+  color: #fff;
+}
+#lvvyForm .btn-primary:hover {
+  background: #000;
+}
+#lvvyForm .btn-primary:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+#lvvyForm .btn-ghost {
+  background: #fff;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#lvvyForm .btn-ghost:hover {
+  border-color: var(--green);
+  background: var(--lime-pale);
+}
+
+@media (max-width: 640px) {
+  #lvvyForm .line-head h1 {
+    font-size: 20px;
+  }
+  #lvvyForm .dt-date {
+    max-width: none;
+  }
+  #lvvyForm .ap-row .sel {
+    width: 100%;
+  }
+  #lvvyForm .submitbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  #lvvyForm .submitbar .btn {
+    width: 100%;
+  }
+  #lvvyForm .submitnote {
+    max-width: none;
+  }
+}
+/* Reset product-page field and browser-control defaults before applying the design. */
+#lvvyForm .field {
+  display: block;
+  gap: normal;
+}
+#lvvyForm :where(button, input, select, textarea) {
+  line-height: normal;
+}
+#lvvyForm .opt-toggle {
+  font-size: 13.3333px;
+}
+#lvvyForm label {
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+#lvvyForm label {
+  font-family: var(--font-body);
+}
+#lvvyForm .step-val {
+  font-family: Arial, sans-serif;
+}
+#lvvyForm input[type='checkbox'] {
+  padding: 0;
+  background: initial;
+  border: initial;
+  appearance: auto;
+}
