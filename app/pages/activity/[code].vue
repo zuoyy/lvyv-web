@@ -14,8 +14,6 @@
       </div>
       <!-- 顶部：活动富文本内容 -->
       <section class="activity-top-section">
-        <h1 v-if="!/<h1[\s>]/i.test(renderedContent)" class="activity-heading">{{ activity.shareTitle }}</h1>
-        <p v-if="activity.shareDesc && !stripHtml(renderedContent).trim()" class="activity-summary">{{ activity.shareDesc }}</p>
         <article class="activity-rich-content" v-html="renderedContent" />
       </section>
 
@@ -378,8 +376,6 @@ const showToast = (msg: string) => {
 </script>
 
 <style scoped>
-.activity-summary { margin: 0 0 1rem; line-height: 1.6; }
-.activity-heading { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.25; margin: 0 0 1rem; }
 .activity-page-shell {
   min-height: 100vh;
   padding-top: 104px;
