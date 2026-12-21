@@ -234,7 +234,7 @@
               </div>
               <div class="faq-item" :class="{ open: activeFaq === 3 }">
                 <button class="faq-q" type="button" :aria-expanded="activeFaq === 3" @click="toggleFaq(3)"><span class="n">04</span> Is it safe to taste the herbs? <span class="toggle">+</span></button>
-                <div class="faq-a">The tasting covers <b>common food-grade herbs</b> like goji, chrysanthemum and dates. Tell your guide about any allergies before the walk and you'll simply skip anything you're unsure about. Smelling and touching are always safe.</div>
+                <div class="faq-a">The tasting covers <b>common food-grade herbs</b> like goji, chrysanthemum and dates. Tell your guide about any allergies before the walk and you'll simply skip anything you're unsure about. Smelling and touching are low-risk, but tell us about any allergies beforehand.</div>
               </div>
               <div class="faq-item" :class="{ open: activeFaq === 4 }">
                 <button class="faq-q" type="button" :aria-expanded="activeFaq === 4" @click="toggleFaq(4)"><span class="n">05</span> Is this in Beijing or Xi'an? <span class="toggle">+</span></button>

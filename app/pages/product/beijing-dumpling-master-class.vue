@@ -52,7 +52,7 @@
       <div class="section-head center">
         <div class="eyebrow">What Happens</div>
         <h2 class="section-title">Dough, folds, <span class="italic">dinner</span>.</h2>
-        <p class="section-sub">Two hours in a Beijing hutong kitchen — make jiaozi from scratch with a grandmother who's been folding them for decades. Six techniques, three fillings, and your own lunch.</p>
+        <p class="section-sub">Two hours in a Beijing hutong kitchen — make jiaozi from scratch with a grandmother who's been folding them for decades. Six techniques, three fillings, and your own dinner.</p>
       </div>
       <div class="card-grid">
         <div class="svc-card">

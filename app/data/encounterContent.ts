@@ -46,7 +46,7 @@ export const encounterContent: Partial<Record<string, EncounterContent>> = {
       },
       {
         "title": "Cupping & Moxibustion",
-        "description": "Fire cups on your back to release tension and draw out toxins. Then moxibustion to warm meridians. Marks fade in a week — relief lasts longer.",
+        "description": "Fire cupping on your back to release tension and ease deep congestion. Then moxibustion to warm meridians. Marks fade in a week — relief lasts longer.",
         "image": "detail/tcm-cupping"
       }
     ],

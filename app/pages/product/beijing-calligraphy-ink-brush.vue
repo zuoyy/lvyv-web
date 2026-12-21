@@ -190,7 +190,7 @@
           <div class="inc-title"><span class="badge">✗</span> Not Included</div>
           <ul class="inc-list">
             <li>Private one-to-one session (from $60)</li>
-            <li>Premium seal stones — jade, agate or ivory-style (from $15)</li>
+            <li>Premium seal stones — jade, agate or an ivory-look (synthetic) stone (from $15)</li>
             <li>Chinese frame for your mounted work (from $12)</li>
             <li>Hotel pickup and drop-off (available from $20)</li>
             <li>Flights, hotels and personal travel insurance</li>

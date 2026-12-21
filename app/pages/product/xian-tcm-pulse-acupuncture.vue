@@ -96,7 +96,7 @@
             <div class="svc-num">03 · Recovery</div>
             <h3>Cupping & Moxibustion</h3>
             <div class="svc-cn">拔罐 + 艾灸 · Bá Guàn + Ài Jiǔ</div>
-            <p>Fire cups on your back to release tension and draw out toxins. Then moxibustion to warm meridians. Marks
+            <p>Fire cups on your back to release tension and ease congestion. Then moxibustion to warm meridians. Marks
               fade in a week — relief lasts longer.</p>
             <p class="svc-hook">"The marks last a week. The relief lasts months."</p>
             <span class="svc-tag">15 min · marks fade in 7 days</span>
