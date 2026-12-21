@@ -36,11 +36,11 @@ export function charter({ T, contactFields, vehRec, LUGGAGE, locale, durationLab
         msg: T('k068'),
         hint: function (st) {
           var n = cityList(st).length
-          if (locale === 'zh' && n > 1) return '已选 ' + n + ' 个城市，跨城可能产生额外费用（R03）。'
+          if (locale === 'zh' && n > 1) return '已选 ' + n + ' 个城市，跨城行程可能产生附加费，费用会列在报价中。'
           return n > 1
             ? '<b>' +
                 n +
-                '</b> cities selected, separated by <code>/</code>; <span class="warn">several cities may involve an intercity surcharge — “Trip scope” below will flag it (R03)</span>'
+                '</b> cities selected, separated by <code>/</code>; <span class="warn">intercity trips may incur a surcharge, which will be included in your quote</span>'
             : T('k069')
         },
       },
@@ -109,7 +109,7 @@ export function charter({ T, contactFields, vehRec, LUGGAGE, locale, durationLab
             return (
               'The date range spans <b>' +
               d +
-              ' days</b>; the start date is the day of the pickup time above and is carried over automatically, so no separate date is asked (R01)' +
+              ' days</b>; the start date matches the pickup date above' +
               (dl ? ' · Current hire duration: ' + esc(dl) : '') +
               warn
             )
@@ -131,7 +131,7 @@ export function charter({ T, contactFields, vehRec, LUGGAGE, locale, durationLab
           if (locale === 'zh') return '共 ' + totalPax(st) + ' 位乘客。'
           return (
             totalPax(st) +
-            ' passengers in total; children count as passengers; vehicle capacity is checked against passenger count and luggage (R02).'
+            ' passengers in total, including children.'
           )
         },
       },
@@ -194,14 +194,13 @@ export function charter({ T, contactFields, vehRec, LUGGAGE, locale, durationLab
         ],
         hint: function (st) {
           var n = totalPax(st)
-          if (locale === 'zh')
-            return '共 ' + n + ' 位乘客，推荐 ' + vehRec(vehicleLoad(st)) + '，超过容量的车型不可选。'
+          if (locale === 'zh') return '共 ' + n + ' 位乘客，建议选择 ' + vehRec(vehicleLoad(st)) + '。'
           return (
-            'Recommended for ' +
+            'For ' +
             n +
-            ' passengers: <b>' +
+            ' passengers, we recommend <b>' +
             vehRec(vehicleLoad(st)) +
-            '</b>; options over capacity are greyed out (R02)'
+            '</b>.'
           )
         },
       },

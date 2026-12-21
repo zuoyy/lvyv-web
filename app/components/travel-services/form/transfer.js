@@ -210,14 +210,13 @@ export function transfer({ T, contactFields, vehRec, LUGGAGE, AIRPORTS, locale }
         ],
         hint: function (st) {
           var n = totalPax(st)
-          if (locale === 'zh')
-            return '共 ' + n + ' 位乘客，推荐 ' + vehRec(vehicleLoad(st)) + '，超过容量的车型不可选。'
+          if (locale === 'zh') return '共 ' + n + ' 位乘客，建议选择 ' + vehRec(vehicleLoad(st)) + '。'
           return (
-            'Recommended for ' +
+            'For ' +
             n +
-            ' passengers: <b>' +
+            ' passengers, we recommend <b>' +
             vehRec(vehicleLoad(st)) +
-            '</b>; options over capacity are greyed out (R02)'
+            '</b>.'
           )
         },
       },

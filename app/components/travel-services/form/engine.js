@@ -578,7 +578,7 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
           '</div></div></div>'
         )
       case 'stay':
-        return '<div class="stay"><div class="stay-row"><label class="mini-field"><span>Check-in</span><input class="inp" type="date" data-key="hotel_checkin"></label><label class="mini-field"><span>Check-out</span><input class="inp" type="date" data-key="hotel_checkout"></label><span class="pill-days" data-nights hidden></span></div><label class="check small"><input type="checkbox" data-key="same_as_flight"><span>Same as flight dates (auto-filled and locked, R10)</span></label></div>'
+        return '<div class="stay"><div class="stay-row"><label class="mini-field"><span>Check-in</span><input class="inp" type="date" data-key="hotel_checkin"></label><label class="mini-field"><span>Check-out</span><input class="inp" type="date" data-key="hotel_checkout"></label><span class="pill-days" data-nights hidden></span></div><label class="check small"><input type="checkbox" data-key="same_as_flight"><span>Same as flight dates</span></label></div>'
     }
     return ''
   }
@@ -628,7 +628,6 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
       '<div class="sect-body">' +
       by('decision').map(fieldHTML).join('') +
       '</div>' +
-      '<div class="gnote" id="comboNote"></div>' +
       '</div>'
     BK_SECTIONS.forEach(function (sc) {
       var fs = by(sc.k)
@@ -1164,11 +1163,6 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
       rt.textContent =
         { '': T('k455'), both: T('k456'), flight: T('k457'), hotel: T('k458') }[st.service_combo || ''] ||
         T('k455')
-    }
-    var cn = $('#comboNote')
-    if (cn) {
-      var tips = { '': T('k459'), both: T('k460'), flight: T('k461'), hotel: T('k462') }
-      cn.innerHTML = tips[st.service_combo || ''] || tips['']
     }
     var leg = $('#legBack')
     if (leg) {
