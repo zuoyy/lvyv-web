@@ -9,7 +9,7 @@
       <div class="about-foot__main">
         <div class="about-foot__brand">
           <img class="about-foot__logo" src="/images/common/logo-footer.svg" alt="LVYV 旅遇" width="140" height="38">
-          <p>The First Friends in China.</p>
+          <p>Go, Meet China.</p>
           <p>© {{ currentYear }} Beijing LVYV International Travel Co., Ltd.</p>
           <p class="about-foot__records">
             <a href="https://zzlz.gsxt.gov.cn/businessCheck/verifKey.do?showType=p&amp;serial=91110101MAKF4XU185-SAIC_SHOW_10000091110101MAKF4XU1851784705248157&amp;signData=MEUCIQCAptI+6G+AsKo4TFSprcYjTn9cnGu+S+tBBIork1PibQIgD+GcoDzK3VA3WAIx3gz+ERcY6rtfCmm2AllRnoM44BM=" target="_blank" rel="noopener" referrerpolicy="origin" aria-label="电子营业执照">

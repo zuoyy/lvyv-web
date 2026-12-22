@@ -3,7 +3,7 @@
     <div class="act-footer-inner">
       <div class="act-footer-brand-info">
         <img src="/images/common/logo-footer.svg" alt="Lvyv Logo" class="act-footer-logo">
-        <p class="act-brand-subtext">Go, Meet someone.</p>
+        <p class="act-brand-subtext">Go, Meet China.</p>
         <p class="act-copyright">© 2026&nbsp; Beijing LVYV International Travel Co., Ltd.</p>
         <p class="act-copyright act-footer-records">
           <a

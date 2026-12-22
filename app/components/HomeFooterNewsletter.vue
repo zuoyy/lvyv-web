@@ -69,7 +69,7 @@
       </ul>
     </div>
 
-    <img class="foot-tag" src="/images/common/footer-slogan.svg" alt="Go, meet someone." width="382" height="91">
+    <img class="foot-tag" src="/images/common/footer-slogan.svg" alt="Go, Meet China." width="382" height="91">
   </div>
 </template>
 

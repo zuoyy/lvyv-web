@@ -431,7 +431,7 @@
         <div class="foot-main">
           <div class="foot-brand">
             <img class="foot-logo" src="/images/common/logo-footer.svg" alt="LVYV 旅遇">
-            <p class="foot-line">The First Friends in China.</p>
+            <p class="foot-line">Go, Meet China.</p>
             <p class="foot-line">&copy; {{ currentYear }} Beijing LVYV International Travel Co., Ltd.</p>
             <p class="foot-icp">
               <a
