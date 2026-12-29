@@ -4,6 +4,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { ref } from 'vue'
+import { productCatalogErrorStatus } from '../shared/utils/productCatalogError.ts'
 
 // 执行真实 composable，仅替换 Nuxt 环境与网络边界，不复制认证实现。
 const source = readFileSync(new URL('../app/composables/useMemberAuth.ts', import.meta.url), 'utf8')
@@ -178,4 +179,39 @@ test('公开请求失败不影响已有登录，SSR 实例不会共享失效跳�
   assert.equal(first.redirects.length, 1)
   assert.equal(second.redirects.length, 1)
   assert.equal(second.redirects[0].target.query.redirect, '/orders?page=2')
+})
+
+test('商品目录包装保留 HTTP 404 状态，优先于非零业务码', async () => {
+  const { auth } = setup({ token: null, fetch: () => rejected({
+    response: { status: 404, _data: { code: 123456, msg: 'Product is unavailable.' } },
+  }) })
+  await assert.rejects(auth.publicRequest('/commerce/catalog/products/retired'), error => {
+    assert.equal(error.code, 123456)
+    assert.equal(error.message, 'Product is unavailable.')
+    assert.equal(error.httpStatus, 404)
+    assert.equal(productCatalogErrorStatus(error), 404)
+    return true
+  })
+})
+
+test('HTTP 200 商品不存在业务码映射 404，HTTP 5xx 优先保留为 503', async () => {
+  const businessNotFound = setup({ token: null, fetch: () => ({ code: 1005000000, msg: 'Product not found', data: null }) })
+  await assert.rejects(businessNotFound.auth.publicRequest('/commerce/catalog/products/retired'), error => {
+    assert.equal(error.code, 1005000000)
+    assert.equal(error.httpStatus, 200)
+    assert.equal(productCatalogErrorStatus(error), 404)
+    return true
+  })
+
+  for (const status of [500, 502, 503]) {
+    const failed = setup({ token: null, fetch: () => rejected({
+      response: { status, _data: { code: 1005000000, msg: 'Catalog failure.' } },
+    }) })
+    await assert.rejects(failed.auth.publicRequest('/commerce/catalog/products/retired'), error => {
+      assert.equal(error.code, 1005000000)
+      assert.equal(error.httpStatus, status)
+      assert.equal(productCatalogErrorStatus(error), 503)
+      return true
+    })
+  }
 })

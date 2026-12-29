@@ -28,7 +28,7 @@ const commerceMessages: Record<number, string> = {
 }
 
 export class ApiRequestError extends Error {
-  constructor(public readonly code: number, message: string) {
+  constructor(public readonly code: number, message: string, public readonly httpStatus?: number) {
     super(commerceMessages[code] || message)
     this.name = 'ApiRequestError'
   }
@@ -104,10 +104,10 @@ export const useMemberAuth = () => {
         retry: 0,
       })
       if (authenticated && token.value !== requestToken) throw new ApiRequestError(499, 'Account session changed.')
-      if (response.code !== 200) throw new ApiRequestError(response.code, response.msg || 'Request failed')
+      if (response.code !== 200) throw new ApiRequestError(response.code, response.msg || 'Request failed', 200)
       return response.data
     } catch (error: any) {
-      const status = Number(error?.response?.status || error?.statusCode || error?.status)
+      const status = Number(error?.httpStatus || error?.response?.status || error?.statusCode || error?.status)
       const code = Number(error?.data?.code || error?.response?._data?.code
         || (error instanceof ApiRequestError ? error.code : 0) || status || 500)
       if (authenticated && (status === 401 || code === 401)) {
@@ -116,12 +116,12 @@ export const useMemberAuth = () => {
           clearSession()
           await redirectToLogin()
         }
-        throw new ApiRequestError(401, 'Your session has expired. Please sign in again.')
+        throw new ApiRequestError(401, 'Your session has expired. Please sign in again.', status || undefined)
       }
       if (error instanceof ApiRequestError) throw error
       // FetchError.message 包含请求方法和接口地址，不直接展示给用户。
       const message = error?.data?.msg || error?.response?._data?.msg
-      throw new ApiRequestError(code, message || 'We could not complete your request. Please try again.')
+      throw new ApiRequestError(code, message || 'We could not complete your request. Please try again.', status || undefined)
     }
   }
 
