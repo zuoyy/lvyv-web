@@ -256,9 +256,15 @@ test('Travel cities and charter packages render, navigate and prefill the standa
       }, [selector, top])
       await page.screenshot({ path: join(process.env.TRAVEL_SCREENSHOT_DIR, `after-${name}-${size}.png`), animations: 'disabled' })
     }
-    await page.goto(new URL('/encounters?category=travel#list', base).href)
+    await page.goto(new URL('/encounters?category=travel&city=BJ#list', base).href)
     const cards = page.locator('.enc-card h3')
     await page.getByRole('button', { name: 'Beijing 3' }).waitFor()
+    assert.deepEqual(await cards.allTextContents(), ['Beijing Private Charter', 'Private Charter', 'Local Guide Booking'])
+    assert.equal(await page.getByRole('tab', { name: 'Travel services' }).getAttribute('aria-selected'), 'true')
+    await page.reload()
+    await page.getByRole('button', { name: 'Beijing 3' }).waitFor()
+    assert.deepEqual(await cards.allTextContents(), ['Beijing Private Charter', 'Private Charter', 'Local Guide Booking'])
+    await page.getByRole('button', { name: 'Nationwide 2' }).click({ force: true })
     assert.deepEqual(await cards.allTextContents(), ['Private Charter', 'Local Guide Booking'])
     await shot('encounters-nationwide', '.enc-bar', 88)
     await page.getByRole('button', { name: 'Shanghai 4' }).click()
@@ -278,9 +284,14 @@ test('Travel cities and charter packages render, navigate and prefill the standa
     assert.equal(await shelf.locator('.bk-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), size === 'desktop' ? 4 : 1)
     assert.equal(await page.locator('.bk-cities, .bookable-steps').count(), 0)
     await shot('charter', '.bookable', size === 'desktop' ? 260 : 90)
-    await shelf.getByRole('button', { name: 'Dates not set? Request a quote' }).nth(1).click()
+    await shelf.getByRole('button', { name: 'Dates not set? Request a quote' }).first().click()
     await page.getByRole('button', { name: 'Remove Beijing' }).waitFor()
     const input = key => page.locator(`#lvvyForm :is(input,select,textarea)[data-key="${key}"]`)
+    assert.match(await input('notes').inputValue(), /Comfort Sedan · 5-seat sedan/)
+    assert.equal(await page.locator('[data-counter="notes"]').innerText(), `${(await input('notes').inputValue()).length} / 1000`)
+    assert.equal(await page.locator('button[data-key=vehicle][data-val=sedan]').getAttribute('aria-pressed'), 'true')
+    await shelf.getByRole('button', { name: 'Dates not set? Request a quote' }).nth(1).click()
+    await page.getByRole('button', { name: 'Remove Beijing' }).waitFor()
     assert.match(await input('notes').inputValue(), /Executive MPV · 7-seat MPV/)
     assert.equal(await page.locator('button[data-key=vehicle][data-val=mpv]').getAttribute('aria-pressed'), 'true')
     await shot('charter-quote', '#request', 86)
@@ -300,4 +311,20 @@ test('Travel cities and charter packages render, navigate and prefill the standa
     await shelf.getByRole('link', { name: 'Buy Now →' }).nth(1).click()
     await page.waitForURL(`**/checkout?product=${productCode}&sku=S7&quantity=1`)
   }
+})
+
+test('private charter retries a failed SSR catalog request once on the client', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 })
+  t.after(() => page.context().close())
+  let attempts = 0
+  const product = { productCode: 'TRAVEL-PRIVATE-CHARTER-BJ', name: 'Beijing Private Charter', category: 'travel', cityLabel: 'Beijing', landingPath: '/product/private-charter' }
+  await page.route('**/web-api/commerce/catalog/products/*', r => {
+    attempts++
+    if (attempts === 1) return r.fulfill({ status: 503, json: { code: 503, msg: 'temporary' } })
+    return r.fulfill({ json: { code: 200, data: { product, skus: [{ skuCode: 'S5', name: 'Comfort Sedan', price: 128, enabled: true, specifications: [] }] } } })
+  })
+  await page.goto(new URL('/product/private-charter?product=TRAVEL-PRIVATE-CHARTER-BJ', base).href)
+  await page.locator('.bookable .bk-card').waitFor()
+  assert.equal(await page.locator('.bookable .bk-card').count(), 1)
+  assert.equal(attempts, 2)
 })

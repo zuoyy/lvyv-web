@@ -12,7 +12,7 @@
               <div class="bk-card-top">
                 <div>
                   <h3>{{ sku.name }}</h3>
-                  <p v-if="product.cityLabel?.trim() || subtitle">{{ product.cityLabel?.trim() || subtitle }}</p>
+                  <p v-if="product.cityLabel?.trim() || subtitle">{{ [product.cityLabel?.trim(), subtitle].filter(Boolean).join(' · ') }}</p>
                 </div>
                 <span v-if="badge" class="bk-spec">{{ badge }}</span>
               </div>
@@ -21,7 +21,7 @@
               <dl v-if="extra.length" class="bk-facts">
                 <div v-for="spec in extra" :key="spec.key"><dt>{{ spec.label }}</dt><dd>{{ spec.value }}</dd></div>
               </dl>
-              <NuxtLink class="bk-buy" :to="checkoutPath(productCode, sku.skuCode)">Buy Now →</NuxtLink>
+              <NuxtLink class="bk-buy" :to="checkoutPath(product?.productCode || productCode, sku.skuCode)">Buy Now →</NuxtLink>
               <button class="bk-tbd" type="button" @click="requestQuote(product.cityLabel?.trim() || product.cityCode?.trim() || '', sku.name, badge || sku.name)">Dates not set? Request a quote</button>
             </article>
           </div>
@@ -35,6 +35,7 @@
 <script setup lang="ts">
 import TravelServicePage from '~/components/travel-services/TravelServicePage.vue'
 import { activeCharterSkus, charterProductCode, charterSkuCopy } from '~/utils/travelCatalog'
+import { onMounted, ref, watch } from 'vue'
 
 const route = useRoute()
 const commerce = useCommerce()
@@ -42,14 +43,27 @@ const productCode = computed(() => (typeof route.query.product === 'string' && r
 const { data } = await useAsyncData(computed(() => `private-charter:${productCode.value}`), async () => {
   const code = productCode.value
   try {
-    return { code, detail: await commerce.product(code) }
+    return { code, detail: await commerce.product(code), failed: false }
   } catch {
-    return { code, detail: null }
+    return { code, detail: null, failed: true }
   }
 })
 const detail = computed(() => data.value?.code === productCode.value ? data.value?.detail : null)
 const product = computed(() => detail.value?.product)
-const packages = computed(() => activeCharterSkus(detail.value?.skus).map(sku => ({ sku, ...charterSkuCopy(sku) })))
+const packages = computed(() => activeCharterSkus(detail.value?.skus)
+  .filter(sku => Number.isFinite(sku.price) && sku.price >= 0)
+  .map(sku => ({ sku, ...charterSkuCopy(sku) })))
+const retrying = ref(false)
+async function retryFailedDetail() {
+  if (!data.value?.failed || retrying.value) return
+  retrying.value = true
+  const code = productCode.value
+  try { data.value = { code, detail: await commerce.product(code), failed: false } }
+  catch { data.value = { code, detail: null, failed: true } }
+  finally { retrying.value = false }
+}
+onMounted(() => { void retryFailedDetail() })
+watch([productCode, data], () => { void retryFailedDetail() })
 </script>
 
 <style scoped>

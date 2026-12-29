@@ -53,6 +53,7 @@ import './form/form.css'
 const props = defineProps<{ slug: ServiceSlug; resume: boolean; zh: boolean }>()
 const auth = useMemberAuth()
 const router = useRouter()
+const route = useRoute()
 const root = ref<HTMLElement>()
 const dialog = ref<HTMLDialogElement>()
 const restored = ref(false)
@@ -110,9 +111,12 @@ function review(values: FormState) {
   save(values, open, true)
   if (!auth.token.value) {
     const path = `/product/${props.slug}`
+    const redirectQuery = new URLSearchParams({ resume: '1' })
+    if (props.zh) redirectQuery.set('lang', 'zh')
+    if (typeof route.query.product === 'string' && route.query.product.trim()) redirectQuery.set('product', route.query.product.trim())
     void router.push({
       path: '/login/',
-      query: { redirect: `${path}?resume=1${props.zh ? '&lang=zh' : ''}#request`, returnTo: path },
+      query: { redirect: `${path}?${redirectQuery}#request`, returnTo: `${path}${typeof route.query.product === 'string' ? `?product=${encodeURIComponent(route.query.product)}` : ''}` },
     })
     return
   }

@@ -56,7 +56,7 @@
         <div class="enc-grid">
           <NuxtLink v-for="card in visibleCards" :key="card.id" class="enc-card" :to="cardPath(card)" :aria-label="`View details for ${card.title}`">
             <div class="enc-card-media">
-              <img :src="card.coverUrl || `/images/encounters/catalog/${card.image}.webp`" :alt="card.alt" width="1400" height="1050" loading="lazy" decoding="async">
+              <img :src="card.coverUrl || `/images/encounters/catalog/${card.image}.webp`" :alt="card.alt" width="1400" height="1050" loading="lazy" decoding="async" @error="onCardImageError($event, card)">
               <span class="enc-badge">{{ card.category === 'travel' ? card.cityLabel || 'Nationwide' : cityName(card.city) }}</span>
               <span class="enc-no">{{ card.id }}</span>
             </div>
@@ -94,12 +94,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterCardPath, encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
-import { charterProductCode, travelCardsForCity, travelCities, travelLandingPath } from '~/utils/travelCatalog'
+import { charterProductCode, normalizedTravelCity, travelCardsForCity, travelCities, travelLandingPath } from '~/utils/travelCatalog'
 
 type CategoryId = 'health' | 'local' | 'travel'
 type CityId = 'all' | 'beijing' | 'xian'
@@ -167,7 +167,8 @@ const router = useRouter()
 definePageMeta({ scrollToTop: true })
 
 function queryValue(value: unknown) {
-  return Array.isArray(value) ? value[0] : value
+  const result = Array.isArray(value) ? value[0] : value
+  return typeof result === 'string' ? result.trim() : result
 }
 
 function initialCategory(): CategoryId {
@@ -188,6 +189,20 @@ function updateEncounterQuery(category: CategoryId, city?: string) {
       city: city || undefined,
     },
   })
+}
+
+function syncEncounterQuery() {
+  const category = queryValue(route.query.category)
+  const nextCategory: CategoryId = category === 'local' || category === 'travel' ? category : 'health'
+  const city = queryValue(route.query.city)
+  activeCategory.value = nextCategory
+  if (nextCategory === 'travel') {
+    travelCity.value = typeof city === 'string' ? city : ''
+    activeCity.value = 'all'
+  } else {
+    travelCity.value = ''
+    activeCity.value = city === 'beijing' || city === 'xian' ? city : 'all'
+  }
 }
 
 const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: string; title: string; intro: string; noteTitle: string; note: string; city: Partial<Record<Exclude<CityId, 'all'>, string>> }> = {
@@ -280,8 +295,10 @@ const { data: catalog, status: catalogStatus } = await useAsyncData<CatalogProdu
 )
 const catalogState = ref<CatalogStatus>(catalogStatus.value)
 onMounted(() => {
+  syncEncounterQuery()
   void refreshClientCatalog()
 })
+watch(() => [route.query.category, route.query.city], syncEncounterQuery)
 onMounted(() => {
   syncEncounterNav()
   pendingAnchorCorrection = location.hash === '#list'
@@ -325,8 +342,11 @@ function catalogCard(card: EncounterCard, product: CatalogProduct): EncounterCar
     description: product.summary ?? '',
     tags: product.tags?.split('|').map(tag => tag.trim()).filter(Boolean) ?? [],
     ...(card.category === 'travel' ? {
-      cityCode: product.cityCode?.trim(), cityLabel: product.cityLabel?.trim(), citySort: product.citySort,
-      coverUrl: product.coverUrl?.trim(), landingPath: travelLandingPath(product.productCode, product.landingPath),
+      cityCode: normalizedTravelCity(product).cityCode, cityLabel: normalizedTravelCity(product).cityLabel, citySort: product.citySort,
+      coverUrl: /^https?:\/\//i.test(product.coverUrl?.trim() || '') || product.coverUrl?.trim().startsWith('/') ? product.coverUrl!.trim() : undefined,
+      landingPath: travelLandingPath(product.productCode, product.landingPath),
+      quoted: typeof (product.minPrice ?? product.lowestPrice) !== 'number' || !Number.isFinite(product.minPrice ?? product.lowestPrice),
+      priceUnit: typeof (product.minPrice ?? product.lowestPrice) === 'number' && Number.isFinite(product.minPrice ?? product.lowestPrice) ? 'from' : card.priceUnit,
     } : {}),
   }
 }
@@ -336,12 +356,15 @@ const catalogCards = computed(() => {
     const product = card.productCode ? catalogByCode.value.get(card.productCode) : undefined
     return product ? [catalogCard(card, product)] : []
   })
-  const travelCategory = catalogByCode.value.get(charterProductCode)?.category || 'travel'
+  const localTravelCodes = localCards.filter(card => card.category === 'travel').map(card => card.productCode).filter(Boolean)
+  const travelCategory = [...catalogByCode.value.values()].find(product => localTravelCodes.some(code => code?.toLowerCase() === product.productCode.toLowerCase()))?.category
+    || [...catalogByCode.value.values()].find(product => product.productCode.toUpperCase() === charterProductCode)?.category
+    || 'travel'
   const added = [...catalogByCode.value.values()]
-    .filter(product => product.category === travelCategory && !localCodes.has(product.productCode))
+    .filter(product => product.category?.toLowerCase() === travelCategory.toLowerCase() && !localCodes.has(product.productCode))
     .map((product, index) => catalogCard({
       id: String(cards.length + index + 1), category: 'travel', city: 'all', productCode: product.productCode,
-      title: product.name, chineseTitle: '', description: '', meta: ['', ''], image: charterCover, alt: product.name, priceUnit: 'from',
+      title: product.name, chineseTitle: '', description: '', meta: ['', ''], image: charterCover, alt: product.name, priceUnit: 'per day',
     }, product))
   return [...local, ...added]
 })
@@ -408,6 +431,14 @@ function onTabKeydown(event: KeyboardEvent, category: CategoryId) {
 
 function cardPath(card: EncounterCard) {
   return card.landingPath || encounterCardPath(card)
+}
+
+function onCardImageError(event: Event, card: EncounterCard) {
+  const image = event.currentTarget as HTMLImageElement
+  if (card.coverUrl && image.dataset.fallback !== 'true') {
+    image.dataset.fallback = 'true'
+    image.src = `/images/encounters/catalog/${charterCover}.webp`
+  }
 }
 
 function priceViewFor(card: EncounterCard) {

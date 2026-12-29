@@ -61,7 +61,7 @@ const requestForm = useTemplateRef('requestForm')
 const route = useRoute()
 function requestCharterQuote(city: string, packageName: string, vehicle: string) {
   requestForm.value?.prefillCharter(city, packageName, vehicle)
-  pageRoot.value?.querySelector('#request')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  formHost.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 let cleanup: (() => void) | undefined
 const layoutCalibration = `

@@ -12,7 +12,7 @@ test('Travel cities come from displayed cards, with nationwide fallback after th
     { name: 'Chengdu', cityCode: 'CD', cityLabel: 'Chengdu' },
     { name: 'Unlabeled', cityCode: 'XA' },
   ]
-  assert.deepEqual(travelCities(cards).map(city => city.id), ['BJ', 'SH', 'CD'])
+  assert.deepEqual(travelCities(cards).map(city => city.id), ['BJ', 'SH', 'CD', 'XA'])
   assert.deepEqual(travelCardsForCity(cards, '').map(card => card.name), ['Nationwide A', 'Nationwide B'])
   assert.deepEqual(travelCardsForCity(cards, 'BJ').map(card => card.name), ['Beijing A', 'Beijing B', 'Nationwide A', 'Nationwide B'])
 })
@@ -20,8 +20,9 @@ test('Travel cities come from displayed cards, with nationwide fallback after th
 test('Travel landing links preserve other query parameters and fragments', () => {
   assert.equal(travelLandingPath('TRAVEL-PRIVATE-CHARTER', '/product/private-charter?unused=1'), '/product/private-charter')
   assert.equal(travelLandingPath('CHARTER/BJ', '/product/private-charter/bj?ref=1&product=stale#details'), '/product/private-charter?ref=1&product=CHARTER%2FBJ#details')
-  assert.equal(travelLandingPath('OTHER', '/product/local-guide?ref=1'), '/product/local-guide?ref=1&product=OTHER')
+  assert.equal(travelLandingPath('OTHER', '/product/local-guide?ref=1'), '/product/local-guide?ref=1')
   assert.equal(travelLandingPath('OTHER', '//elsewhere.test/path'), undefined)
+  assert.equal(travelLandingPath('TRAVEL-LOCAL-GUIDE', '/product/local-guide?ref=1'), '/product/local-guide?ref=1')
 })
 
 test('Charter retains legacy SKUs without an enabled flag and hides internal specifications', () => {
@@ -39,4 +40,5 @@ test('Charter retains legacy SKUs without an enabled flag and hides internal spe
   assert.deepEqual(charterSkuCopy({ ...enabled, specifications: specs }), {
     subtitle: undefined, badge: 'Executive MPV', unit: '8 hours', extra: [specs[3]],
   })
+  assert.equal(charterSkuCopy({ ...enabled, specifications: [{ key: 'hybrid', label: 'Hybrid', value: 'Yes' }, { key: 'valid', label: 'Valid', value: 'Yes' }, { key: 'paid', label: 'Paid', value: 'Yes' }, { key: 'kid', label: 'Kid', value: 'No' }] }).extra.length, 3)
 })

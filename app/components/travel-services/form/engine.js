@@ -1508,18 +1508,19 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
       if (line !== 'charter') return
       const data = curData()
       if (city) data.city = city.slice(0, 200)
-      const choice = /\b(?:sprinter|van)\b/i.test(vehicle) ? 'van'
-        : /\b(?:mpv|suv)\b/i.test(vehicle) ? 'mpv'
-        : /\b(?:sedan|saloon)\b/i.test(vehicle) ? 'sedan'
-        : /\b(?:bus|coach)\b/i.test(vehicle) ? 'bus' : 'auto'
+      const vehicleText = [vehicle, packageName].filter(Boolean).join(' ')
+      const choice = /\b(?:sprinter|van)\b/i.test(vehicleText) ? 'van'
+        : /\b(?:mpv|suv)\b/i.test(vehicleText) ? 'mpv'
+        : /\b(?:sedan|saloon)\b/i.test(vehicleText) ? 'sedan'
+        : /\b(?:bus|coach)\b/i.test(vehicleText) ? 'bus' : 'auto'
       data.vehicle = choice
       const packageLine = 'Vehicle package: ' + [...new Set([packageName, vehicle].filter(Boolean))].join(' · ')
       const notes = data.notes.replace(/^Vehicle package: [^\n]*(?:\n|$)/, '')
       data.notes = [packageLine.slice(0, 200), notes].filter(Boolean).join('\n').slice(0, 1000)
       state.open[line] = true
-      afterChange('vehicle')
       var notesInput = form.querySelector('textarea[data-key="notes"]')
       if (notesInput) notesInput.value = data.notes
+      afterChange('vehicle')
     },
     prefill(name, email) {
       const data = curData()
