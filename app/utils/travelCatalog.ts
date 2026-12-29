@@ -5,6 +5,29 @@ export const charterPath = '/product/private-charter'
 
 type TravelCity = Pick<CatalogProduct, 'cityCode' | 'cityLabel' | 'citySort'>
 
+export function safeTravelCoverUrl(value: unknown) {
+  const url = typeof value === 'string' ? value.trim() : ''
+  return /^https?:\/\//i.test(url) || /^\/(?![\\/])/.test(url) ? url : undefined
+}
+
+export function travelPriceUnit(hasPrice: boolean, existing?: string | null) {
+  return existing?.trim() || (hasPrice ? 'from' : 'per day')
+}
+
+export function travelCategoryForProducts(
+  products: readonly Pick<CatalogProduct, 'productCode' | 'category'>[],
+  localCodes: readonly (string | undefined)[],
+) {
+  const charter = products.find(product => product.productCode.toUpperCase() === charterProductCode)?.category?.trim()
+  if (charter) return charter
+  for (const code of localCodes) {
+    if (!code || !/^TRAVEL-/i.test(code) || code.toUpperCase() === charterProductCode) continue
+    const category = products.find(product => product.productCode.toUpperCase() === code.toUpperCase())?.category?.trim()
+    if (category) return category
+  }
+  return 'travel'
+}
+
 export function normalizedTravelCity(card: TravelCity) {
   const cityCode = typeof card.cityCode === 'string' ? card.cityCode.trim() : ''
   const cityLabel = typeof card.cityLabel === 'string' ? card.cityLabel.trim() : ''
@@ -19,7 +42,9 @@ export function travelCities(cards: readonly TravelCity[]) {
     const citySort = card.citySort
     const sort = typeof citySort === 'number' && Number.isFinite(citySort) ? citySort : Infinity
     const existing = cities.get(cityCode)
-    if (!existing || sort < existing.sort) cities.set(cityCode, { id: cityCode, label: cityLabel, sort })
+    if (!existing) cities.set(cityCode, { id: cityCode, label: cityLabel, sort })
+    else if (existing.label === cityCode && cityLabel !== cityCode) cities.set(cityCode, { ...existing, label: cityLabel, sort: Math.min(existing.sort, sort) })
+    else if (sort < existing.sort) cities.set(cityCode, { id: cityCode, label: cityLabel, sort })
   }
   return [...cities.values()].sort((a, b) => a.sort - b.sort || a.label.localeCompare(b.label, 'en'))
 }
@@ -53,9 +78,16 @@ export function charterSkuCopy(sku: CatalogSku) {
     return !/(?:^|[_\s-])(?:id|code|sku|internal)(?:$|[_\s-])|^(?:sku|internal)/i.test(key)
       && !/(?:Id|Code|ID|Sku)$/.test(key)
   })
-  const get = (...keys: string[]) => keys.map(key => specs.find(spec => spec.key.toLowerCase() === key)?.value.trim()).find(Boolean)
+  const get = (...keys: string[]) => keys.map(key => specs.find(spec => spec.key.trim().toLowerCase() === key)?.value.trim()).find(Boolean)
   const subtitle = get('subtitle', 'summary', 'description')
   const badge = get('vehicle', 'vehicle_type', 'vehicletype', 'model', 'seats', 'capacity', 'spec', 'badge')
   const unit = get('unit', 'basis', 'duration') ?? 'per vehicle · 8H standard'
-  return { subtitle, badge, unit, extra: specs.filter(spec => ![subtitle, badge, unit].includes(spec.value.trim())).slice(0, 3) }
+  const usedKeys = new Set<string>()
+  const extra = specs.filter(spec => {
+    const key = spec.key.trim().toLowerCase()
+    if (usedKeys.has(key) || [subtitle, badge, unit].includes(spec.value.trim())) return false
+    usedKeys.add(key)
+    return true
+  }).slice(0, 3)
+  return { subtitle, badge, unit, extra }
 }

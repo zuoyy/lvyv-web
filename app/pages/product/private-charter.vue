@@ -54,12 +54,14 @@ const packages = computed(() => activeCharterSkus(detail.value?.skus)
   .filter(sku => Number.isFinite(sku.price) && sku.price >= 0)
   .map(sku => ({ sku, ...charterSkuCopy(sku) })))
 const retrying = ref(false)
+const retriedCodes = new Set<string>()
 async function retryFailedDetail() {
-  if (!data.value?.failed || retrying.value) return
-  retrying.value = true
   const code = productCode.value
+  if (!data.value?.failed || data.value.code !== code || retrying.value || retriedCodes.has(code)) return
+  retriedCodes.add(code)
+  retrying.value = true
   try { data.value = { code, detail: await commerce.product(code), failed: false } }
-  catch { data.value = { code, detail: null, failed: true } }
+  catch { data.value = { code, detail: null, failed: false } }
   finally { retrying.value = false }
 }
 onMounted(() => { void retryFailedDetail() })

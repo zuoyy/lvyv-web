@@ -111,12 +111,14 @@ function review(values: FormState) {
   save(values, open, true)
   if (!auth.token.value) {
     const path = `/product/${props.slug}`
+    const queryProduct = Array.isArray(route.query.product) ? route.query.product[0] : route.query.product
+    const product = typeof queryProduct === 'string' ? queryProduct.trim() : ''
     const redirectQuery = new URLSearchParams({ resume: '1' })
     if (props.zh) redirectQuery.set('lang', 'zh')
-    if (typeof route.query.product === 'string' && route.query.product.trim()) redirectQuery.set('product', route.query.product.trim())
+    if (product) redirectQuery.set('product', product)
     void router.push({
       path: '/login/',
-      query: { redirect: `${path}?${redirectQuery}#request`, returnTo: `${path}${typeof route.query.product === 'string' ? `?product=${encodeURIComponent(route.query.product)}` : ''}` },
+      query: { redirect: `${path}?${redirectQuery}#request`, returnTo: `${path}${product ? `?product=${encodeURIComponent(product)}` : ''}` },
     })
     return
   }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { activeCharterSkus, charterSkuCopy, travelCardsForCity, travelCities, travelLandingPath } from '../app/utils/travelCatalog.ts'
+import { activeCharterSkus, charterSkuCopy, safeTravelCoverUrl, travelCardsForCity, travelCategoryForProducts, travelCities, travelLandingPath, travelPriceUnit } from '../app/utils/travelCatalog.ts'
 
 test('Travel cities come from displayed cards, with nationwide fallback after the selected city', () => {
   const cards = [
@@ -15,6 +15,7 @@ test('Travel cities come from displayed cards, with nationwide fallback after th
   assert.deepEqual(travelCities(cards).map(city => city.id), ['BJ', 'SH', 'CD', 'XA'])
   assert.deepEqual(travelCardsForCity(cards, '').map(card => card.name), ['Nationwide A', 'Nationwide B'])
   assert.deepEqual(travelCardsForCity(cards, 'BJ').map(card => card.name), ['Beijing A', 'Beijing B', 'Nationwide A', 'Nationwide B'])
+  assert.equal(travelCities([{ cityCode: 'BJ', cityLabel: 'BJ', citySort: 1 }, { cityCode: 'BJ', cityLabel: 'Beijing', citySort: 2 }])[0].label, 'Beijing')
 })
 
 test('Travel landing links preserve other query parameters and fragments', () => {
@@ -23,6 +24,8 @@ test('Travel landing links preserve other query parameters and fragments', () =>
   assert.equal(travelLandingPath('OTHER', '/product/local-guide?ref=1'), '/product/local-guide?ref=1')
   assert.equal(travelLandingPath('OTHER', '//elsewhere.test/path'), undefined)
   assert.equal(travelLandingPath('TRAVEL-LOCAL-GUIDE', '/product/local-guide?ref=1'), '/product/local-guide?ref=1')
+  assert.equal(safeTravelCoverUrl('//evil.example/x'), undefined)
+  assert.equal(safeTravelCoverUrl('/images/card.webp'), '/images/card.webp')
 })
 
 test('Charter retains legacy SKUs without an enabled flag and hides internal specifications', () => {
@@ -41,4 +44,10 @@ test('Charter retains legacy SKUs without an enabled flag and hides internal spe
     subtitle: undefined, badge: 'Executive MPV', unit: '8 hours', extra: [specs[3]],
   })
   assert.equal(charterSkuCopy({ ...enabled, specifications: [{ key: 'hybrid', label: 'Hybrid', value: 'Yes' }, { key: 'valid', label: 'Valid', value: 'Yes' }, { key: 'paid', label: 'Paid', value: 'Yes' }, { key: 'kid', label: 'Kid', value: 'No' }] }).extra.length, 3)
+  assert.equal(travelPriceUnit(true, 'per plan, from'), 'per plan, from')
+  assert.equal(travelPriceUnit(true, ''), 'from')
+  assert.equal(travelCategoryForProducts([
+    { productCode: 'CHINA-SIM', category: 'SIM' },
+    { productCode: 'TRAVEL-PRIVATE-CHARTER-BJ', category: 'travel' },
+  ], ['CHINA-SIM', 'TRAVEL-PRIVATE-CHARTER-BJ']), 'travel')
 })

@@ -99,7 +99,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterCardPath, encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
-import { charterProductCode, normalizedTravelCity, travelCardsForCity, travelCities, travelLandingPath } from '~/utils/travelCatalog'
+import { charterProductCode, normalizedTravelCity, safeTravelCoverUrl, travelCardsForCity, travelCategoryForProducts, travelCities, travelLandingPath, travelPriceUnit } from '~/utils/travelCatalog'
 
 type CategoryId = 'health' | 'local' | 'travel'
 type CityId = 'all' | 'beijing' | 'xian'
@@ -233,7 +233,8 @@ const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: st
 
 const activeCategory = ref<CategoryId>(initialCategory())
 const activeCity = ref<CityId>(initialCategory() === 'travel' ? 'all' : initialCity())
-const travelCity = ref(initialCategory() === 'travel' && typeof route.query.city === 'string' ? route.query.city : '')
+const initialTravelCity = queryValue(route.query.city)
+const travelCity = ref(initialCategory() === 'travel' ? initialTravelCity : '')
 const encBar = ref<HTMLElement | null>(null)
 const isBarStuck = ref(false)
 let navResizeObserver: ResizeObserver | undefined
@@ -335,6 +336,8 @@ const localCodes = new Set(localCards.map(card => card.productCode))
 const charterCover = cards.find(card => card.productCode === charterProductCode)!.image
 
 function catalogCard(card: EncounterCard, product: CatalogProduct): EncounterCard {
+  const price = product.minPrice ?? product.lowestPrice
+  const hasFixedPrice = typeof price === 'number' && Number.isFinite(price)
   return {
     ...card,
     title: product.name,
@@ -343,10 +346,11 @@ function catalogCard(card: EncounterCard, product: CatalogProduct): EncounterCar
     tags: product.tags?.split('|').map(tag => tag.trim()).filter(Boolean) ?? [],
     ...(card.category === 'travel' ? {
       cityCode: normalizedTravelCity(product).cityCode, cityLabel: normalizedTravelCity(product).cityLabel, citySort: product.citySort,
-      coverUrl: /^https?:\/\//i.test(product.coverUrl?.trim() || '') || product.coverUrl?.trim().startsWith('/') ? product.coverUrl!.trim() : undefined,
+      coverUrl: safeTravelCoverUrl(product.coverUrl),
       landingPath: travelLandingPath(product.productCode, product.landingPath),
-      quoted: typeof (product.minPrice ?? product.lowestPrice) !== 'number' || !Number.isFinite(product.minPrice ?? product.lowestPrice),
-      priceUnit: typeof (product.minPrice ?? product.lowestPrice) === 'number' && Number.isFinite(product.minPrice ?? product.lowestPrice) ? 'from' : card.priceUnit,
+      quoted: !hasFixedPrice,
+      price: hasFixedPrice ? price : undefined,
+      priceUnit: travelPriceUnit(hasFixedPrice, card.priceUnit),
     } : {}),
   }
 }
@@ -357,14 +361,12 @@ const catalogCards = computed(() => {
     return product ? [catalogCard(card, product)] : []
   })
   const localTravelCodes = localCards.filter(card => card.category === 'travel').map(card => card.productCode).filter(Boolean)
-  const travelCategory = [...catalogByCode.value.values()].find(product => localTravelCodes.some(code => code?.toLowerCase() === product.productCode.toLowerCase()))?.category
-    || [...catalogByCode.value.values()].find(product => product.productCode.toUpperCase() === charterProductCode)?.category
-    || 'travel'
+  const travelCategory = travelCategoryForProducts([...catalogByCode.value.values()], localTravelCodes)
   const added = [...catalogByCode.value.values()]
     .filter(product => product.category?.toLowerCase() === travelCategory.toLowerCase() && !localCodes.has(product.productCode))
     .map((product, index) => catalogCard({
       id: String(cards.length + index + 1), category: 'travel', city: 'all', productCode: product.productCode,
-      title: product.name, chineseTitle: '', description: '', meta: ['', ''], image: charterCover, alt: product.name, priceUnit: 'per day',
+      title: product.name, chineseTitle: '', description: '', meta: ['', ''], image: charterCover, alt: product.name, priceUnit: '',
     }, product))
   return [...local, ...added]
 })
@@ -437,7 +439,7 @@ function onCardImageError(event: Event, card: EncounterCard) {
   const image = event.currentTarget as HTMLImageElement
   if (card.coverUrl && image.dataset.fallback !== 'true') {
     image.dataset.fallback = 'true'
-    image.src = `/images/encounters/catalog/${charterCover}.webp`
+    image.src = `/images/encounters/catalog/${card.image}.webp`
   }
 }
 

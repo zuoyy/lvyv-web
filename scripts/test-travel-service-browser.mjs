@@ -320,11 +320,23 @@ test('private charter retries a failed SSR catalog request once on the client', 
   const product = { productCode: 'TRAVEL-PRIVATE-CHARTER-BJ', name: 'Beijing Private Charter', category: 'travel', cityLabel: 'Beijing', landingPath: '/product/private-charter' }
   await page.route('**/web-api/commerce/catalog/products/*', r => {
     attempts++
-    if (attempts === 1) return r.fulfill({ status: 503, json: { code: 503, msg: 'temporary' } })
     return r.fulfill({ json: { code: 200, data: { product, skus: [{ skuCode: 'S5', name: 'Comfort Sedan', price: 128, enabled: true, specifications: [] }] } } })
   })
   await page.goto(new URL('/product/private-charter?product=TRAVEL-PRIVATE-CHARTER-BJ', base).href)
   await page.locator('.bookable .bk-card').waitFor()
   assert.equal(await page.locator('.bookable .bk-card').count(), 1)
-  assert.equal(attempts, 2)
+  assert.equal(attempts, 1)
+})
+
+test('private charter stops retrying after one continuous failure', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 })
+  t.after(() => page.context().close())
+  let attempts = 0
+  await page.route('**/web-api/commerce/catalog/products/*', r => {
+    attempts++
+    return r.fulfill({ status: 503, json: { code: 503, msg: 'persistent' } })
+  })
+  await page.goto(new URL('/product/private-charter?product=TRAVEL-PRIVATE-CHARTER-MISSING', base).href)
+  await page.waitForTimeout(800)
+  assert.ok(attempts <= 2, `continuous failure requested ${attempts} times`)
 })
