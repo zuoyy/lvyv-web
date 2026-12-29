@@ -1,7 +1,9 @@
 export interface Specification { key: string; label: string; value: string }
 export interface CatalogProduct {
-  productCode: string; name: string; subtitle: string; tags: string; summary: string; coverUrl: string
+  productCode: string; name: string; subtitle: string; tags: string; summary: string; coverUrl?: string | null
   category: string
+  cityCode?: string | null; cityLabel?: string | null; citySort?: number | null
+  minPrice?: number | null
   landingPath: string; lowestPrice: number; currency: string
 }
 export interface CatalogExperienceAddOn {
@@ -9,7 +11,10 @@ export interface CatalogExperienceAddOn {
   skuCode?: string; skuName?: string
   price: number; addOnPrice: number
 }
-export interface CatalogSku { skuCode: string; name: string; price: number; specifications: Specification[] }
+export interface CatalogSku {
+  skuCode: string; name: string; price: number; specifications: Specification[]
+  addOnPrice?: number | null; sort?: number | null; enabled?: boolean
+}
 export interface CatalogDetail { product: CatalogProduct; skus: CatalogSku[] }
 export interface BundlePackage { productCode: string; skuCode: string; examinations?: string[] }
 export interface BundleCart { primary: BundlePackage; addOns: BundlePackage[]; quantity: number; memberCouponId?: number }

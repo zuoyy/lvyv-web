@@ -1504,6 +1504,23 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
   }
   init()
   return {
+    prefillCharter(city, packageName, vehicle) {
+      if (line !== 'charter') return
+      const data = curData()
+      if (city) data.city = city.slice(0, 200)
+      const choice = /\b(?:sprinter|van)\b/i.test(vehicle) ? 'van'
+        : /\b(?:mpv|suv)\b/i.test(vehicle) ? 'mpv'
+        : /\b(?:sedan|saloon)\b/i.test(vehicle) ? 'sedan'
+        : /\b(?:bus|coach)\b/i.test(vehicle) ? 'bus' : 'auto'
+      data.vehicle = choice
+      const packageLine = 'Vehicle package: ' + [...new Set([packageName, vehicle].filter(Boolean))].join(' · ')
+      const notes = data.notes.replace(/^Vehicle package: [^\n]*(?:\n|$)/, '')
+      data.notes = [packageLine.slice(0, 200), notes].filter(Boolean).join('\n').slice(0, 1000)
+      state.open[line] = true
+      afterChange('vehicle')
+      var notesInput = form.querySelector('textarea[data-key="notes"]')
+      if (notesInput) notesInput.value = data.notes
+    },
     prefill(name, email) {
       const data = curData()
       for (const [key, value] of Object.entries({ name, email }))

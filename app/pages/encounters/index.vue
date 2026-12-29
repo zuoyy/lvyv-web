@@ -39,7 +39,9 @@
             <div v-if="activeCategory !== 'travel'" class="enc-cities" role="group" aria-label="Filter by city">
               <button v-for="city in cities" :key="city.id" class="enc-city" :class="{ 'is-on': activeCity === city.id }" type="button" :aria-pressed="activeCity === city.id" @click="selectCity(city.id)">{{ city.label }} <i>{{ cityCount(city.id) }}</i></button>
             </div>
-            <span v-else class="enc-scope">Nationwide · online and on arrival</span>
+            <div v-else class="enc-cities" role="group" aria-label="Filter by city">
+              <button v-for="city in travelCityOptions" :key="city.id" class="enc-city" :class="{ 'is-on': selectedTravelCity === city.id }" type="button" :aria-pressed="selectedTravelCity === city.id" @click="selectTravelCity(city.id)">{{ city.label }} <i>{{ city.count }}</i></button>
+            </div>
           </div>
         </div>
       </div>
@@ -54,8 +56,8 @@
         <div class="enc-grid">
           <NuxtLink v-for="card in visibleCards" :key="card.id" class="enc-card" :to="cardPath(card)" :aria-label="`View details for ${card.title}`">
             <div class="enc-card-media">
-              <img :src="`/images/encounters/catalog/${card.image}.webp`" :alt="card.alt" width="1400" height="1050" loading="lazy" decoding="async">
-              <span class="enc-badge">{{ card.city === 'all' ? 'Nationwide' : cityName(card.city) }}</span>
+              <img :src="card.coverUrl || `/images/encounters/catalog/${card.image}.webp`" :alt="card.alt" width="1400" height="1050" loading="lazy" decoding="async">
+              <span class="enc-badge">{{ card.category === 'travel' ? card.cityLabel || 'Nationwide' : cityName(card.city) }}</span>
               <span class="enc-no">{{ card.id }}</span>
             </div>
             <div class="enc-card-body">
@@ -97,6 +99,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterCardPath, encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
+import { charterProductCode, travelCardsForCity, travelCities, travelLandingPath } from '~/utils/travelCatalog'
 
 type CategoryId = 'health' | 'local' | 'travel'
 type CityId = 'all' | 'beijing' | 'xian'
@@ -116,6 +119,11 @@ interface EncounterCard {
   productCode?: string
   priceUnit: string
   quoted?: boolean
+  cityCode?: string
+  cityLabel?: string
+  citySort?: number | null
+  coverUrl?: string
+  landingPath?: string
 }
 
 const cards: EncounterCard[] = [
@@ -172,12 +180,12 @@ function initialCity(): CityId {
   return value === 'beijing' || value === 'xian' ? value : 'all'
 }
 
-function updateEncounterQuery(category: CategoryId, city: CityId) {
+function updateEncounterQuery(category: CategoryId, city?: string) {
   void router.replace({
     query: {
       ...route.query,
       category: category === 'health' ? undefined : category,
-      city: city === 'all' || category === 'travel' ? undefined : city,
+      city: city || undefined,
     },
   })
 }
@@ -210,6 +218,7 @@ const categoryInfo: Record<CategoryId, { letter: string; label: string; unit: st
 
 const activeCategory = ref<CategoryId>(initialCategory())
 const activeCity = ref<CityId>(initialCategory() === 'travel' ? 'all' : initialCity())
+const travelCity = ref(initialCategory() === 'travel' && typeof route.query.city === 'string' ? route.query.city : '')
 const encBar = ref<HTMLElement | null>(null)
 const isBarStuck = ref(false)
 let navResizeObserver: ResizeObserver | undefined
@@ -304,13 +313,46 @@ onBeforeUnmount(() => {
 })
 const catalogByCode = computed(() => new Map((catalog.value ?? []).map(product => [product.productCode, product])))
 const activeInfo = computed(() => categoryInfo[activeCategory.value])
-const catalogCards = computed(() => cards.flatMap(card => {
-  const productCode = card.productCode ?? encounterProducts.find(product => product.slug === card.slug)?.code
-  const product = productCode ? catalogByCode.value.get(productCode) : undefined
-  if (!product) return []
-  return [{ ...card, productCode, title: product.name, subtitle: product.subtitle ?? '', description: product.summary ?? '', tags: product.tags?.split('|').map(tag => tag.trim()).filter(Boolean) ?? [] }]
-}))
-const visibleCards = computed(() => catalogCards.value.filter(card => card.category === activeCategory.value && (activeCategory.value === 'travel' || activeCity.value === 'all' || card.city === activeCity.value)))
+const localCards = cards.map(card => ({ ...card, productCode: card.productCode ?? encounterProducts.find(product => product.slug === card.slug)?.code }))
+const localCodes = new Set(localCards.map(card => card.productCode))
+const charterCover = cards.find(card => card.productCode === charterProductCode)!.image
+
+function catalogCard(card: EncounterCard, product: CatalogProduct): EncounterCard {
+  return {
+    ...card,
+    title: product.name,
+    subtitle: product.subtitle ?? '',
+    description: product.summary ?? '',
+    tags: product.tags?.split('|').map(tag => tag.trim()).filter(Boolean) ?? [],
+    ...(card.category === 'travel' ? {
+      cityCode: product.cityCode?.trim(), cityLabel: product.cityLabel?.trim(), citySort: product.citySort,
+      coverUrl: product.coverUrl?.trim(), landingPath: travelLandingPath(product.productCode, product.landingPath),
+    } : {}),
+  }
+}
+
+const catalogCards = computed(() => {
+  const local = localCards.flatMap(card => {
+    const product = card.productCode ? catalogByCode.value.get(card.productCode) : undefined
+    return product ? [catalogCard(card, product)] : []
+  })
+  const travelCategory = catalogByCode.value.get(charterProductCode)?.category || 'travel'
+  const added = [...catalogByCode.value.values()]
+    .filter(product => product.category === travelCategory && !localCodes.has(product.productCode))
+    .map((product, index) => catalogCard({
+      id: String(cards.length + index + 1), category: 'travel', city: 'all', productCode: product.productCode,
+      title: product.name, chineseTitle: '', description: '', meta: ['', ''], image: charterCover, alt: product.name, priceUnit: 'from',
+    }, product))
+  return [...local, ...added]
+})
+const travelCards = computed(() => catalogCards.value.filter(card => card.category === 'travel'))
+const availableTravelCities = computed(() => travelCities(travelCards.value))
+const selectedTravelCity = computed(() => availableTravelCities.value.some(city => city.id === travelCity.value) ? travelCity.value : '')
+const travelCityOptions = computed(() => [{ id: '', label: 'Nationwide' }, ...availableTravelCities.value]
+  .map(city => ({ ...city, count: travelCardsForCity(travelCards.value, city.id).length })))
+const visibleCards = computed(() => activeCategory.value === 'travel'
+  ? travelCardsForCity(travelCards.value, selectedTravelCity.value)
+  : catalogCards.value.filter(card => card.category === activeCategory.value && (activeCity.value === 'all' || card.city === activeCity.value)))
 const categoryCount = computed(() => catalogCards.value.filter(card => card.category === activeCategory.value).length)
 const cityIntro = computed(() => activeCity.value === 'all' || activeCategory.value === 'travel' ? '' : activeInfo.value.city[activeCity.value])
 
@@ -325,12 +367,18 @@ function cityName(city: CityId) {
 function selectCategory(category: CategoryId) {
   activeCategory.value = category
   activeCity.value = 'all'
-  updateEncounterQuery(category, 'all')
+  travelCity.value = ''
+  updateEncounterQuery(category)
 }
 
 function selectCity(city: CityId) {
   activeCity.value = city
-  updateEncounterQuery(activeCategory.value, city)
+  updateEncounterQuery(activeCategory.value, city === 'all' ? undefined : city)
+}
+
+function selectTravelCity(city: string) {
+  travelCity.value = city
+  updateEncounterQuery('travel', city)
 }
 
 async function refreshClientCatalog() {
@@ -359,14 +407,17 @@ function onTabKeydown(event: KeyboardEvent, category: CategoryId) {
 }
 
 function cardPath(card: EncounterCard) {
-  return encounterCardPath(card)
+  return card.landingPath || encounterCardPath(card)
 }
 
 function priceViewFor(card: EncounterCard) {
   const mappedProduct = card.productCode ? undefined : encounterProducts.find(product => product.slug === card.slug)
   const productCode = card.productCode ?? mappedProduct?.code
   const product = productCode ? catalogByCode.value.get(productCode) : undefined
-  return encounterPriceView(Boolean(product && product.lowestPrice == null), catalogState.value, product)
+  const priceProduct = product && card.category === 'travel'
+    ? { ...product, lowestPrice: product.minPrice ?? product.lowestPrice }
+    : product
+  return encounterPriceView(Boolean(priceProduct && priceProduct.lowestPrice == null), catalogState.value, priceProduct)
 }
 
 const title = 'Encounters · LVYV — health, craft and travel services across China'

@@ -65,6 +65,12 @@ const key = serviceRequestDraftKey(props.slug)
 let open = false
 let pendingReview = false
 let currentValues: FormState | undefined
+let mountedForm: ReturnType<typeof mountServiceForm> | undefined
+defineExpose({
+  prefillCharter(city: string, packageName: string, vehicle: string) {
+    if (props.slug === 'private-charter' && !result.value) mountedForm?.prefillCharter(city, packageName, vehicle)
+  },
+})
 function endReview() {
   if (currentValues && !busy.value && !result.value) save(currentValues, open)
 }
@@ -142,7 +148,7 @@ async function confirm() {
 }
 onMounted(() => {
   if (!root.value) return
-  const form = mountServiceForm(root.value, formLines[props.slug], props.zh ? 'zh' : 'en', {
+  const form = mountedForm = mountServiceForm(root.value, formLines[props.slug], props.zh ? 'zh' : 'en', {
     restore(initial, fields) {
       let draft
       try {

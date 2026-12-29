@@ -1,8 +1,15 @@
 <template>
   <div>
-    <div ref="pageRoot" class="travel-service-page" v-html="pageMarkup" />
+    <div v-if="charterSections" ref="pageRoot" class="travel-service-page">
+      <main class="travel-service-detail">
+        <div class="travel-service-markup" v-html="charterSections[0]" />
+        <slot name="after-hero" :request-quote="requestCharterQuote" />
+        <div class="travel-service-markup" v-html="charterSections[1]" />
+      </main>
+    </div>
+    <div v-else ref="pageRoot" class="travel-service-page" v-html="pageMarkup" />
     <Teleport v-if="formHost" :to="formHost">
-      <TravelServiceRequestForm :key="String(route.query.lang)" :slug="slug" :resume="route.query.resume === '1'" :zh="route.query.lang === 'zh'" />
+      <TravelServiceRequestForm ref="requestForm" :key="String(route.query.lang)" :slug="slug" :resume="route.query.resume === '1'" :zh="route.query.lang === 'zh'" />
     </Teleport>
     <EncounterHomeFooter />
   </div>
@@ -41,11 +48,24 @@ const pageMarkup = replaceDivElement(
   replaceDivElement(page.markup, 'class="req-formwrap"', '<div class="req-formwrap"><div id="req-form-mount"></div></div>'),
   'id="reqModal"', '',
 )
+const charterBody = props.slug === 'private-charter' && useSlots()['after-hero']
+  ? pageMarkup.match(/^<main class="travel-service-detail">([\s\S]*)<\/main>\s*$/)?.[1]
+  : undefined
+const detailsOffset = charterBody?.search(/<section\b[^>]*\bid="details"/m) ?? -1
+const charterSections = charterBody && detailsOffset >= 0
+  ? [charterBody.slice(0, detailsOffset), charterBody.slice(detailsOffset)]
+  : undefined
 const pageRoot = ref<HTMLElement | null>(null)
 const formHost = shallowRef<HTMLElement>()
+const requestForm = useTemplateRef('requestForm')
 const route = useRoute()
+function requestCharterQuote(city: string, packageName: string, vehicle: string) {
+  requestForm.value?.prefillCharter(city, packageName, vehicle)
+  pageRoot.value?.querySelector('#request')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 let cleanup: (() => void) | undefined
 const layoutCalibration = `
+.travel-service-markup{display:contents}
 .travel-service-page .req-copy{display:grid;grid-template-columns:minmax(0,820px);justify-content:center;padding:48px 24px 40px}
 .travel-service-page .req-badge{justify-self:start;max-width:100%;text-align:center;overflow-wrap:anywhere}
 .travel-service-page .hero-eyebrow{display:table}

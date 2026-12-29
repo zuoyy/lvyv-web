@@ -1,6 +1,7 @@
 // Run against a local Nuxt server. Authentication and POST responses here are fixtures.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const base = new URL(process.env.SERVICE_FORM_BASE || 'http://127.0.0.1:3000')
@@ -213,4 +214,90 @@ test('session expiry returns to the same review and never submits automatically'
   await page.waitForSelector('#lvvyCard dialog[open] dd')
   assert.match(await page.innerText('#lvvyCard dialog'), /traveller@example.test/)
   assert.equal(attempted, 1)
+})
+
+test('Travel cities and charter packages render, navigate and prefill the standard quote request', async (t) => {
+  const productCode = 'TRAVEL-PRIVATE-CHARTER-BJ'
+  const shCode = 'TRAVEL-PRIVATE-CHARTER-SH'
+  const product = (code, name, fields = {}) => ({ productCode: code, name, category: 'travel',
+    landingPath: '/product/private-charter', summary: 'Private vehicle and dedicated local chauffeur.', tags: 'Private driver|Door to door', ...fields })
+  const nationwide = product('TRAVEL-PRIVATE-CHARTER', 'Private Charter')
+  const beijing = product(productCode, 'Beijing Private Charter', { cityCode: 'BJ', cityLabel: 'Beijing', citySort: 1, minPrice: 128, landingPath: '/product/private-charter/beijing?ref=catalog' })
+  const shanghai = product(shCode, 'Shanghai Private Charter', { cityCode: 'SH', cityLabel: 'Shanghai', citySort: 2, lowestPrice: 138 })
+  const pickup = product('TRAVEL-AIRPORT-PICKUP', 'Airport Pickup & Drop-off', { landingPath: '/product/airport-pickup', cityCode: 'SH', cityLabel: 'Shanghai', citySort: 2, coverUrl: '/images/encounters/catalog/pickup.webp' })
+  const guide = product('TRAVEL-LOCAL-GUIDE', 'Local Guide Booking', { landingPath: '/product/local-guide' })
+  const sku = (code, name, vehicle, price, sort, enabled = true) => ({ skuCode: code, name, price, sort, enabled, specifications: [
+    { key: 'vehicle', label: 'Vehicle type', value: vehicle }, { key: 'duration', label: 'Duration', value: 'per vehicle · 8 hours' },
+    { key: 'luggage', label: 'Luggage', value: '2 large bags' }, { key: 'vehicleId', label: 'Internal ID', value: 'not for display' },
+  ] })
+  const skus = [sku('S5', 'Comfort Sedan', '5-seat sedan', 128, 1), sku('S7', 'Executive MPV', '7-seat MPV', 158, 2),
+    sku('S9', 'Luxury Sprinter', '9-seat Sprinter', 198, 3), sku('OFF', 'Disabled package', '10-seat van', 218, 4, false)]
+  let submitted
+  for (const [width, height, size] of [[1440, 1030, 'desktop'], [390, 890, 'mobile']]) {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+    t.after(() => page.context().close())
+    await page.context().addCookies([{ url: base.href, name: 'token', value: 'charter-browser-fixture' }])
+    const reply = (r, data) => r.fulfill({ json: { code: 200, data } })
+    await page.route('**/web-api/auth/info', r => reply(r, { email: 'traveller@example.test', nickname: 'Traveler', timezoneMode: 1 }))
+    await page.route('**/web-api/commerce/catalog/products', r => reply(r, [nationwide, shanghai, pickup, guide, beijing]))
+    await page.route('**/web-api/commerce/catalog/products/*', r => {
+      const code = new URL(r.request().url()).pathname.split('/').at(-1)
+      return reply(r, code === productCode ? { product: beijing, skus } : { product: shanghai, skus: [] })
+    })
+    await page.route('**/web-api/tour/service-requests', r => {
+      submitted = r.request().postDataJSON()
+      return reply(r, { id: 238, requestNo: 'SR_CHAR_TEST' })
+    })
+    const shot = async (name, selector, top) => {
+      if (!process.env.TRAVEL_SCREENSHOT_DIR) return
+      await page.evaluate(async ([sel, offset]) => {
+        await document.fonts.ready
+        window.scrollTo({ top: document.querySelector(sel).getBoundingClientRect().top + scrollY - offset, behavior: 'instant' })
+      }, [selector, top])
+      await page.screenshot({ path: join(process.env.TRAVEL_SCREENSHOT_DIR, `after-${name}-${size}.png`), animations: 'disabled' })
+    }
+    await page.goto(new URL('/encounters?category=travel#list', base).href)
+    const cards = page.locator('.enc-card h3')
+    await page.getByRole('button', { name: 'Beijing 3' }).waitFor()
+    assert.deepEqual(await cards.allTextContents(), ['Private Charter', 'Local Guide Booking'])
+    await shot('encounters-nationwide', '.enc-bar', 88)
+    await page.getByRole('button', { name: 'Shanghai 4' }).click()
+    assert.deepEqual(await cards.allTextContents(), ['Airport Pickup & Drop-off', 'Shanghai Private Charter', 'Private Charter', 'Local Guide Booking'])
+    await page.getByRole('button', { name: 'Beijing 3' }).click()
+    assert.deepEqual(await cards.allTextContents(), ['Beijing Private Charter', 'Private Charter', 'Local Guide Booking'])
+    const beijingCard = page.getByRole('link', { name: 'View details for Beijing Private Charter' })
+    assert.equal(await beijingCard.locator('img').getAttribute('src'), '/images/encounters/catalog/charter.webp')
+    assert.equal(await beijingCard.locator('.enc-badge').textContent(), 'Beijing')
+    await shot('encounters-beijing', '.enc-bar', 88)
+    await beijingCard.click()
+    const shelf = page.locator('.bookable')
+    await page.getByRole('heading', { name: 'Beijing · 3 Vehicle Options' }).waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('ref'), 'catalog')
+    assert.equal(await shelf.locator('.bk-card').count(), 3)
+    assert.doesNotMatch(await shelf.innerText(), /Internal ID|Disabled package|\bS[579]\b/)
+    assert.equal(await shelf.locator('.bk-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), size === 'desktop' ? 4 : 1)
+    assert.equal(await page.locator('.bk-cities, .bookable-steps').count(), 0)
+    await shot('charter', '.bookable', size === 'desktop' ? 260 : 90)
+    await shelf.getByRole('button', { name: 'Dates not set? Request a quote' }).nth(1).click()
+    await page.getByRole('button', { name: 'Remove Beijing' }).waitFor()
+    const input = key => page.locator(`#lvvyForm :is(input,select,textarea)[data-key="${key}"]`)
+    assert.match(await input('notes').inputValue(), /Executive MPV · 7-seat MPV/)
+    assert.equal(await page.locator('button[data-key=vehicle][data-val=mpv]').getAttribute('aria-pressed'), 'true')
+    await shot('charter-quote', '#request', 86)
+    await input('duration').selectOption('full8')
+    await input('use.date').fill('2028-09-11')
+    await input('use.time').fill('09:00')
+    await input('pickup').fill('Hotel lobby')
+    await input('email').fill('traveller@example.test')
+    await page.click('#submitBtn')
+    await page.click('#lvvyCard dialog button:last-child')
+    await page.getByText('SR_CHAR_TEST', { exact: false }).first().waitFor()
+    assert.equal(submitted.serviceCode, 'TRAVEL-PRIVATE-CHARTER')
+    assert.equal(submitted.city, 'Beijing')
+    assert.equal(submitted.serviceDetails.vehicle, 'mpv')
+    assert.match(submitted.notes, /Executive MPV/)
+    await page.keyboard.press('Escape')
+    await shelf.getByRole('link', { name: 'Buy Now →' }).nth(1).click()
+    await page.waitForURL(`**/checkout?product=${productCode}&sku=S7&quantity=1`)
+  }
 })

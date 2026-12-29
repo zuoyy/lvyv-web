@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { activeCharterSkus, charterSkuCopy, travelCardsForCity, travelCities, travelLandingPath } from '../app/utils/travelCatalog.ts'
+
+test('Travel cities come from displayed cards, with nationwide fallback after the selected city', () => {
+  const cards = [
+    { name: 'Nationwide A' },
+    { name: 'Shanghai', cityCode: 'SH', cityLabel: 'Shanghai', citySort: 2 },
+    { name: 'Nationwide B', cityCode: null },
+    { name: 'Beijing A', cityCode: 'BJ', cityLabel: 'Beijing', citySort: 2 },
+    { name: 'Beijing B', cityCode: 'BJ', cityLabel: 'Beijing', citySort: 2 },
+    { name: 'Chengdu', cityCode: 'CD', cityLabel: 'Chengdu' },
+    { name: 'Unlabeled', cityCode: 'XA' },
+  ]
+  assert.deepEqual(travelCities(cards).map(city => city.id), ['BJ', 'SH', 'CD'])
+  assert.deepEqual(travelCardsForCity(cards, '').map(card => card.name), ['Nationwide A', 'Nationwide B'])
+  assert.deepEqual(travelCardsForCity(cards, 'BJ').map(card => card.name), ['Beijing A', 'Beijing B', 'Nationwide A', 'Nationwide B'])
+})
+
+test('Travel landing links preserve other query parameters and fragments', () => {
+  assert.equal(travelLandingPath('TRAVEL-PRIVATE-CHARTER', '/product/private-charter?unused=1'), '/product/private-charter')
+  assert.equal(travelLandingPath('CHARTER/BJ', '/product/private-charter/bj?ref=1&product=stale#details'), '/product/private-charter?ref=1&product=CHARTER%2FBJ#details')
+  assert.equal(travelLandingPath('OTHER', '/product/local-guide?ref=1'), '/product/local-guide?ref=1&product=OTHER')
+  assert.equal(travelLandingPath('OTHER', '//elsewhere.test/path'), undefined)
+})
+
+test('Charter retains legacy SKUs without an enabled flag and hides internal specifications', () => {
+  const old = { skuCode: 'LEGACY', name: 'Legacy', price: 128, specifications: [] }
+  const enabled = { ...old, skuCode: 'FIRST', sort: 1, enabled: true }
+  const disabled = { ...enabled, skuCode: 'OFF', enabled: false }
+  assert.deepEqual(activeCharterSkus([old, disabled, enabled]), [enabled, old])
+  assert.equal(charterSkuCopy(old).unit, 'per vehicle · 8H standard')
+  const specs = [
+    { key: 'vehicleType', label: 'Vehicle', value: 'Executive MPV' },
+    { key: 'duration', label: 'Duration', value: '8 hours' },
+    { key: 'vehicleId', label: 'ID', value: 'secret' },
+    { key: 'luggage', label: 'Luggage', value: '4 bags' },
+  ]
+  assert.deepEqual(charterSkuCopy({ ...enabled, specifications: specs }), {
+    subtitle: undefined, badge: 'Executive MPV', unit: '8 hours', extra: [specs[3]],
+  })
+})

@@ -82,4 +82,7 @@ export function mountServiceForm(
     save: (values: FormState, open: boolean) => void
     review: (values: FormState) => void
   }
-): { prefill: (name: string, email: string) => void }
+): {
+  prefill: (name: string, email: string) => void
+  prefillCharter: (city: string, packageName: string, vehicle: string) => void
+}
