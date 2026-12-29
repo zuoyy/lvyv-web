@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import test from 'node:test'
 import { faqIndexable, faqPath } from '../shared/utils/faqSeo.ts'
 import { encounterSitemapPaths } from '../shared/utils/encounterProducts.ts'
+import { productCatalogErrorStatus } from '../shared/utils/productCatalogError.ts'
 import { signatureLandingPath, signatureRoutes } from '../app/utils/citiesPage.ts'
 
 const retired = ['xian', 'chengdu', 'chongqing', 'chongqin']
@@ -21,6 +22,16 @@ test('商品目录只输出已实现的公开规范网址', () => {
   const paths = ['/cities/xian','/product/china-sim','/product/china-sim','/checkout','/product/unknown','/product/china-sim?utm_source=ads','/campaigns/christmas','https://example.com']
   assert.deepEqual(encounterSitemapPaths(paths.map(landingPath=>({landingPath}))),['/product/china-sim'])
 })
+test('商品明确不存在映射为 404，上游故障映射为 503', () => {
+  assert.equal(productCatalogErrorStatus({ code: 1005000000 }), 404)
+  assert.equal(productCatalogErrorStatus({ statusCode: 404 }), 404)
+  assert.equal(productCatalogErrorStatus({ data: { code: 1005000000 } }), 404)
+  assert.equal(productCatalogErrorStatus({ cause: { statusCode: 404 } }), 404)
+  assert.equal(productCatalogErrorStatus({ status: 503 }), 503)
+  assert.equal(productCatalogErrorStatus({ response: { status: 502 } }), 503)
+  assert.equal(productCatalogErrorStatus(new TypeError('network failure')), 503)
+  assert.equal(productCatalogErrorStatus(new Error('timeout')), 503)
+})
 test('FAQ 文章按目标语言分类并排除不可索引的翻译', () => {
   const item = {categoryKey:'旅行',contentKey:'guide'}
   assert.equal(faqPath('zh',item), '/zh/faq/%E6%97%85%E8%A1%8C/guide')
@@ -33,6 +44,9 @@ test('公开静态入口和私有路由壳相互隔离',()=>{
   assert.match(config,/try_files \$uri\/index\.html \$uri\.html =503/)
   assert.doesNotMatch(config,/try_files .*\/200\.html/)
   assert.match(config,/location = \/cities\/_payload.json/)
+  for (const path of ['/wish/create', '/wish/create/', '/wish/my', '/wish/my/']) {
+    assert.ok(config.includes(`location = ${path} { return 301 /wish$is_args$args; }`))
+  }
   assert.match(config,/location = \/faq\/ \{ return 302 \/en\/faq\/\$is_args\$args;/)
   assert.match(config,/if \(\$request_method = POST\) \{ return 303 \$uri;/)
 })
@@ -88,7 +102,7 @@ test('预发布 HTTP 状态、参数、错误页和隐私策略', {skip: !origin
     assert.equal(new URL(response.headers.get('location'),origin).search,'?utm_source=test')
     assert.equal(new URL(response.headers.get('location'),origin).pathname,'/cities')
   }
-  for (const [from,to,status] of [['/cities/index.html','/cities',301],['/faq','/en/faq/',302],['/faq/','/en/faq/',302],['/en/faq','/en/faq/',301],['/zh/faq','/zh/faq/',301],['/en/faq/category-1/welcome/','/en/faq/category-1/welcome',301],['/product/beijing-china-ritual/','/product/beijing-china-ritual',301]]) {
+  for (const [from,to,status] of [['/cities/index.html','/cities',301], ...['/wish/create', '/wish/create/', '/wish/my', '/wish/my/'].map(path => [path, '/wish', 301]), ['/faq','/en/faq/',302],['/faq/','/en/faq/',302],['/en/faq','/en/faq/',301],['/zh/faq','/zh/faq/',301],['/en/faq/category-1/welcome/','/en/faq/category-1/welcome',301],['/product/beijing-china-ritual/','/product/beijing-china-ritual',301]]) {
     const response = await request(from+'?utm_source=test')
     assert.equal(response.status,status,from)
     const target = new URL(response.headers.get('location'),origin)
