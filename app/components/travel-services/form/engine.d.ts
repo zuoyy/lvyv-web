@@ -84,5 +84,5 @@ export function mountServiceForm(
   }
 ): {
   prefill: (name: string, email: string) => void
-  prefillCharter: (city: string, packageName: string, vehicle: string) => void
+  prefillPackage: (city: string, packageName: string, badge: string) => void
 }

@@ -401,3 +401,224 @@ test('private charter stops retrying after one continuous failure', async (t) =>
   await page.waitForTimeout(800)
   assert.ok(attempts <= 2, `continuous failure requested ${attempts} times`)
 })
+
+const guideCode = 'QA-ITEM245-GUIDE-BJ'
+const guideCanonicalCode = 'QA-ITEM245-GUIDE-BEIJING'
+const guideProduct = {
+  productCode: guideCode, name: 'Beijing Local Guide', category: 'travel', cityCode: 'BJ', cityLabel: 'Beijing',
+  citySort: 1, minPrice: 168, landingPath: '/product/local-guide',
+  summary: 'Discover Beijing at your own pace with a private local guide.',
+}
+const guideSku = (suffix, name, price, sort, specs, enabled = true) => ({
+  skuCode: `QA-ITEM245-SKU-${suffix}`, name, price, sort, enabled,
+  specifications: Object.entries(specs).map(([key, value]) => ({ key, label: key === 'group' ? 'Group size' : key, value })),
+})
+const guideSkus = [
+  guideSku('ES', 'Spanish-Speaking Guide', 198, 2, { lang: 'ES · Spanish', unit: 'per group · 8 hours' }),
+  guideSku('EN', 'English-Speaking Guide', 168, 1, { language: 'EN · English', subtitle: 'Private full-day touring', group: 'Up to 6', internalCode: 'Private metadata' }),
+  guideSku('ZH', 'Mandarin-Speaking Guide', 118, 3, { spec: 'ZH · Mandarin' }),
+  guideSku('OFF', 'Disabled language', 80, 4, {}, false),
+  guideSku('NEG', 'Invalid price', -1, 5, {}),
+  guideSku('FORMAT', 'Malformed price', '99', 6, {}),
+]
+const guideDetail = { product: { ...guideProduct, productCode: guideCanonicalCode }, skus: guideSkus }
+const catalogReply = (route, data) => route.fulfill({ json: { code: 200, data } })
+
+async function assertDetailsLanding(page, id) {
+  const detailsLink = page.getByRole('link', { name: /See Product Details/ })
+  assert.equal(await detailsLink.getAttribute('href'), `#${id}`)
+  await detailsLink.click()
+  await page.waitForFunction((id) => {
+    const section = document.getElementById(id)
+    const top = section?.getBoundingClientRect().top
+    const navBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom
+    return location.hash === `#${id}` && top !== undefined && navBottom !== undefined && top >= navBottom
+  }, id)
+}
+
+test('Travel cities show guide and charter together; guide languages book and prefill on desktop and mobile', async (t) => {
+  const charter = { ...guideProduct, productCode: 'QA-ITEM245-CHARTER-BJ', name: 'Beijing Private Charter', landingPath: '/product/private-charter' }
+  const nationwide = { ...guideProduct, productCode: 'TRAVEL-LOCAL-GUIDE', name: 'Local Guide Booking', cityCode: null, cityLabel: null }
+  const sim = { ...nationwide, productCode: 'CHINA-SIM', name: 'China SIM Card', category: 'sim', landingPath: '/product/china-sim', minPrice: 30 }
+  const shanghai = { ...guideProduct, productCode: 'QA-ITEM245-GUIDE-SH', name: 'Shanghai Local Guide', cityCode: 'SH', cityLabel: 'Shanghai', citySort: 2 }
+  const folder = process.env.LOCAL_GUIDE_SCREENSHOT_DIR
+
+  for (const [width, height, size] of [[1440, 1030, 'desktop'], [390, 890, 'mobile']]) {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+    page.setDefaultTimeout(8000)
+    t.after(() => page.context().close())
+    await page.context().addCookies([{ url: base.href, name: 'token', value: 'item245-guide-fixture' }])
+    const missingCover = '/qa-item245-missing-guide.webp'
+    if (size === 'mobile') await page.route(`**${missingCover}`, r => r.fulfill({ status: 404 }))
+    await page.route('**/web-api/commerce/catalog/products', r => catalogReply(r, [nationwide, sim, charter, shanghai, {
+      ...guideProduct, coverUrl: size === 'mobile' ? missingCover : '',
+    }]))
+    await page.route('**/web-api/auth/info', r => catalogReply(r, { email: 'traveller@example.test', nickname: 'Traveler', timezoneMode: 1 }))
+    let guideAttempts = 0
+    await page.route('**/web-api/commerce/catalog/products/*', r => {
+      const code = new URL(r.request().url()).pathname.split('/').at(-1)
+      if (code === guideCode) guideAttempts++
+      return catalogReply(r, code === guideCode || code === guideCanonicalCode ? guideDetail : { product: nationwide, skus: [] })
+    })
+    const shot = async (name, selector, offset = 80) => {
+      if (!folder) return
+      await page.evaluate(async ([selector, offset]) => {
+        await document.fonts.ready
+        if (selector) {
+          const el = document.querySelector(selector)
+          window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - offset, behavior: 'instant' })
+        }
+        await Promise.all(Array.from(document.querySelectorAll('.enc-card img'), image => image.decode()))
+      }, [selector, offset])
+      await page.screenshot({ path: join(folder, `after-${name}-${size}.png`), animations: 'disabled' })
+    }
+
+    await page.goto(new URL('/encounters?category=travel&city=BJ#list', base).href)
+    const city = (name) => page.getByRole('button', { name, exact: true })
+    const cards = page.locator('.enc-card h3')
+    await city('Beijing 2').waitFor()
+    assert.equal(await city('Beijing 2').getAttribute('aria-pressed'), 'true')
+    assert.deepEqual(await cards.allTextContents(), ['Beijing Private Charter', 'Beijing Local Guide'])
+    const card = (name) => page.getByRole('link', { name: `View details for ${name}` })
+    for (const [name, asset] of [['Beijing Private Charter', 'charter'], ['Beijing Local Guide', 'guide']]) {
+      const cover = card(name).locator(`img[src="/images/encounters/catalog/${asset}.webp"]`)
+      await cover.waitFor()
+      await cover.evaluate(img => img.decode())
+    }
+    await shot('encounters', '.enc-bar', 88)
+    await city('Nationwide 2').click({ force: true })
+    assert.deepEqual(await cards.allTextContents(), ['China SIM Card', 'Local Guide Booking'])
+    assert.equal(await card('Local Guide Booking').getAttribute('href'), '/product/local-guide')
+    assert.equal(await card('China SIM Card').getAttribute('href'), '/product/china-sim')
+    assert.match(await card('China SIM Card').innerText(), /PER PLAN, FROM/)
+    await city('Shanghai 1').click({ force: true })
+    assert.deepEqual(await cards.allTextContents(), ['Shanghai Local Guide'])
+    await city('Beijing 2').click({ force: true })
+    assert.equal(await card('Beijing Local Guide').getAttribute('href'), `/product/local-guide?product=${guideCode}`)
+    await card('Beijing Local Guide').click()
+
+    const shelf = page.locator('#bookable')
+    await shelf.getByRole('heading', { name: 'Beijing · 3 Language Options' }).waitFor()
+    assert.equal(guideAttempts, 1)
+    assert.ok(await page.evaluate(() => {
+      const shelf = document.querySelector('#bookable')
+      return !!shelf?.previousElementSibling?.querySelector('#hero') && !!shelf?.nextElementSibling?.querySelector('#details')
+    }))
+    assert.deepEqual(await shelf.locator('.bk-spec').allTextContents(), ['EN · English', 'ES · Spanish', 'ZH · Mandarin'])
+    assert.match(await shelf.innerText(), /Beijing · Private full-day touring/)
+    assert.match(await shelf.innerText(), /Up to 6/)
+    assert.match(await shelf.innerText(), /\$168\.00 USD/)
+    assert.match(await shelf.innerText(), /per day · 8H standard/)
+    assert.match(await shelf.innerText(), /per group · 8 hours/)
+    assert.doesNotMatch(await shelf.innerText(), /QA-ITEM245-SKU|Private metadata|Disabled language|Invalid price|Malformed price/)
+    assert.equal(await page.locator('.bk-cities, .bookable-steps').count(), 0)
+    await assertDetailsLanding(page, 'bookable')
+    if (size === 'desktop') await shot('local-guide-details-landing')
+    await shot('local-guide', '#bookable')
+
+    const field = key => page.locator(`#lvvyForm :is(input,select,textarea)[data-key="${key}"]`)
+    const quote = shelf.getByRole('button', { name: 'Dates not set? Request a quote' })
+    await page.locator('#submitBtn').waitFor()
+    await quote.nth(2).click()
+    assert.equal(await field('guide_lang').inputValue(), 'zh')
+    await quote.nth(1).click()
+    assert.equal(await field('city').inputValue(), 'Beijing')
+    assert.equal(await field('guide_lang').inputValue(), 'es')
+    const notes = await field('notes').inputValue()
+    assert.equal(notes, 'Guide package: Spanish-Speaking Guide · ES · Spanish')
+    assert.equal(await page.locator('[data-counter="notes"]').innerText(), `${notes.length} / 1000`)
+    await page.waitForFunction(() => {
+      const form = document.querySelector('#req-form-mount')
+      const navbarBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0
+      const top = form?.getBoundingClientRect().top
+      return top !== undefined && top >= navbarBottom && top < window.innerHeight
+    })
+    if (size === 'desktop') await shot('local-guide-quote')
+
+    const buy = shelf.getByRole('link', { name: 'Buy Now →' }).nth(1)
+    const checkout = `/checkout?product=${guideCanonicalCode}&sku=QA-ITEM245-SKU-ES&quantity=1`
+    assert.equal(await buy.getAttribute('href'), checkout)
+    await buy.click()
+    await page.waitForURL(url => url.pathname + url.search === checkout)
+  }
+})
+
+test('Guide no-SKU fallback and bounded retry ignore late responses for the previous product', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, reducedMotion: 'reduce' })
+  t.after(() => page.context().close())
+  const missing = 'QA-ITEM245-GUIDE-MISSING'
+  const slow = 'QA-ITEM245-GUIDE-SLOW'
+  const attempts = new Map()
+  const responseReady = Promise.withResolvers()
+  const slowStarted = Promise.withResolvers()
+  await page.route('**/web-api/commerce/catalog/products/*', async r => {
+    const code = new URL(r.request().url()).pathname.split('/').at(-1)
+    attempts.set(code, (attempts.get(code) || 0) + 1)
+    if (code === missing) return r.fulfill({ status: 404, json: { code: 404 } })
+    if (code === slow) {
+      slowStarted.resolve()
+      await responseReady.promise
+      return catalogReply(r, { product: { ...guideProduct, cityLabel: 'Old City' }, skus: guideSkus })
+    }
+    return catalogReply(r, { ...guideDetail, skus: guideSkus.slice(0, 1) })
+  })
+  await page.goto(new URL('/product/local-guide', base).href)
+  await page.getByRole('heading', { name: 'Beijing · 1 Language Option' }).waitFor()
+  assert.equal(attempts.get('TRAVEL-LOCAL-GUIDE'), 1)
+
+  const navigate = product => page.evaluate(product => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$router.push({ query: { product } }), product)
+  await navigate(slow)
+  await slowStarted.promise
+  await navigate([` ${guideCode} `, missing])
+  await page.getByRole('heading', { name: 'Beijing · 1 Language Option' }).waitFor()
+  const late = page.waitForResponse(r => r.url().endsWith(`/products/${slow}`))
+  responseReady.resolve()
+  await late
+  await navigate(missing)
+  await page.locator('#details').waitFor()
+  assert.equal(await page.locator('#bookable').count(), 0)
+  await assertDetailsLanding(page, 'details')
+
+  await page.goto(new URL(`/product/local-guide?product=${missing}`, base).href)
+  await page.locator('#submitBtn').waitFor()
+  await page.waitForTimeout(800)
+  assert.equal(attempts.get(missing), 2, 'one browser request on route change and one after a failed SSR request')
+  assert.equal(attempts.get(guideCode), 1)
+  assert.equal(await page.locator('#bookable').count(), 0)
+})
+
+test('Guide quote preserves the selected product through sign-in and posts the standard service code', async (t) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  t.after(() => page.context().close())
+  await page.route('**/web-api/commerce/catalog/products/*', r => catalogReply(r, guideDetail))
+  await page.route('**/web-api/auth/info', r => catalogReply(r, { email: 'traveller@example.test', nickname: 'Traveler', timezoneMode: 1 }))
+  let submitted
+  await page.route('**/web-api/tour/service-requests', r => {
+    submitted = r.request().postDataJSON()
+    return catalogReply(r, { id: 245, requestNo: 'SR_GUIDE_TEST' })
+  })
+  await page.goto(new URL(`/product/local-guide?product=${guideCode}`, base).href)
+  await page.locator('#submitBtn').waitFor()
+  await page.locator('#bookable .bk-tbd').nth(1).click()
+  await page.locator('input[data-key="travel.start"]').waitFor()
+  await page.locator('button[data-key=travel][data-act^=tbd]').click()
+  await page.locator('button[data-key=guide_days][data-val=d1]').click()
+  await page.locator('input[data-key=name]').fill('Traveler')
+  await page.locator('input[data-key=email]').fill('traveller@example.test')
+  await page.click('#submitBtn')
+  await page.waitForURL(url => url.pathname.startsWith('/login/'), { waitUntil: 'domcontentloaded' })
+  const login = new URL(page.url())
+  const redirect = new URL(login.searchParams.get('redirect'), base)
+  assert.equal(redirect.pathname, '/product/local-guide')
+  assert.equal(redirect.searchParams.get('product'), guideCode)
+  assert.equal(redirect.searchParams.get('resume'), '1')
+  assert.equal(login.searchParams.get('returnTo'), `/product/local-guide?product=${guideCode}`)
+  await page.context().addCookies([{ url: base.href, name: 'token', value: 'item245-guide-fixture' }])
+  await page.goto(redirect.href)
+  await page.getByRole('button', { name: 'Confirm request' }).click()
+  await page.getByText('SR_GUIDE_TEST', { exact: false }).first().waitFor()
+  assert.equal(submitted.serviceCode, 'TRAVEL-LOCAL-GUIDE')
+  assert.equal(submitted.city, 'Beijing')
+  assert.equal(submitted.serviceDetails.language, 'es')
+  assert.match(submitted.notes, /Spanish-Speaking Guide/)
+})

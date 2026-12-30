@@ -99,7 +99,7 @@ import { onBeforeRouteLeave } from 'vue-router'
 import type { CatalogProduct } from '~/composables/useCommerce'
 import { encounterCardPath, encounterProducts } from '~~/shared/utils/encounterProducts'
 import { catalogRefreshStartState, catalogRefreshState, encounterCardAction, encounterPriceView, type CatalogStatus } from '~/utils/encounterPrice'
-import { charterProductCode, normalizedTravelCity, safeTravelCoverUrl, travelCardsForCity, travelCategoryForProducts, travelCities, travelLandingPath, travelPriceUnit } from '~/utils/travelCatalog'
+import { charterProductCode, guideProductCode, normalizedTravelCity, safeTravelCoverUrl, travelCardsForCity, travelCategoryForProducts, travelCities, travelCoverFamilyCode, travelLandingPath, travelPriceUnit } from '~/utils/travelCatalog'
 
 type CategoryId = 'health' | 'local' | 'travel'
 type CityId = 'all' | 'beijing' | 'xian'
@@ -333,7 +333,8 @@ const catalogByCode = computed(() => new Map((catalog.value ?? []).map(product =
 const activeInfo = computed(() => categoryInfo[activeCategory.value])
 const localCards = cards.map(card => ({ ...card, productCode: card.productCode ?? encounterProducts.find(product => product.slug === card.slug)?.code }))
 const localCodes = new Set(localCards.map(card => card.productCode))
-const charterCover = cards.find(card => card.productCode === charterProductCode)!.image
+const travelCovers = new Map(cards.filter(card => card.productCode === charterProductCode || card.productCode === guideProductCode)
+  .map(card => [card.productCode, card.image]))
 
 function catalogCard(card: EncounterCard, product: CatalogProduct): EncounterCard {
   const price = product.minPrice ?? product.lowestPrice
@@ -366,7 +367,8 @@ const catalogCards = computed(() => {
     .filter(product => product.category?.toLowerCase() === travelCategory.toLowerCase() && !localCodes.has(product.productCode))
     .map((product, index) => catalogCard({
       id: String(cards.length + index + 1), category: 'travel', city: 'all', productCode: product.productCode,
-      title: product.name, chineseTitle: '', description: '', meta: ['', ''], image: charterCover, alt: product.name, priceUnit: '',
+      title: product.name, chineseTitle: '', description: '', meta: ['', ''],
+      image: travelCovers.get(travelCoverFamilyCode(product.productCode, product.landingPath))!, alt: product.name, priceUnit: '',
     }, product))
   return [...local, ...added]
 })
@@ -437,10 +439,8 @@ function cardPath(card: EncounterCard) {
 
 function onCardImageError(event: Event, card: EncounterCard) {
   const image = event.currentTarget as HTMLImageElement
-  if (card.coverUrl && image.dataset.fallback !== 'true') {
-    image.dataset.fallback = 'true'
-    image.src = `/images/encounters/catalog/${card.image}.webp`
-  }
+  const fallback = `/images/encounters/catalog/${card.image}.webp`
+  if (card.coverUrl && image.getAttribute('src') !== fallback) image.src = fallback
 }
 
 function priceViewFor(card: EncounterCard) {

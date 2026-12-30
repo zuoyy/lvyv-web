@@ -1504,23 +1504,37 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
   }
   init()
   return {
-    prefillCharter(city, packageName, vehicle) {
-      if (line !== 'charter') return
+    prefillPackage(city, packageName, badge) {
+      if (line !== 'charter' && line !== 'guide') return
       const data = curData()
-      if (city) data.city = city.slice(0, 200)
-      const vehicleText = [vehicle, packageName].filter(Boolean).join(' ')
-      const choice = /\b(?:sprinter|van)\b/i.test(vehicleText) ? 'van'
-        : /\b(?:mpv|suv)\b/i.test(vehicleText) ? 'mpv'
-        : /\b(?:sedan|saloon)\b/i.test(vehicleText) ? 'sedan'
-        : /\b(?:bus|coach)\b/i.test(vehicleText) ? 'bus' : 'auto'
-      data.vehicle = choice
-      const packageLine = 'Vehicle package: ' + [...new Set([packageName, vehicle].filter(Boolean))].join(' · ')
-      const notes = data.notes.replace(/^Vehicle package: [^\n]*(?:\n|$)/, '')
+      const packageText = [badge, packageName].filter(Boolean).join(' ')
+      if (city) {
+        data.city = city.slice(0, line === 'guide' ? 100 : 200)
+        const cityInput = form.querySelector('input[data-key="city"]')
+        if (cityInput) cityInput.value = data.city
+      }
+      if (line === 'guide') {
+        const names = { english: 'en', mandarin: 'zh', chinese: 'zh', japanese: 'ja', korean: 'ko', french: 'fr', spanish: 'es', german: 'de' }
+        const match = packageText.match(/\b(?:english|mandarin|chinese|japanese|korean|french|spanish|german|en|zh|ja|ko|fr|es|de)\b/i)?.[0].toLowerCase()
+        const language = names[match] || match
+        if (LANGS.some(option => option.v === language)) {
+          data.guide_lang = language
+          form.querySelector('select[data-key="guide_lang"]').value = language
+        }
+      } else {
+        data.vehicle = /\b(?:sprinter|van)\b/i.test(packageText) ? 'van'
+          : /\b(?:mpv|suv)\b/i.test(packageText) ? 'mpv'
+          : /\b(?:sedan|saloon)\b/i.test(packageText) ? 'sedan'
+          : /\b(?:bus|coach)\b/i.test(packageText) ? 'bus' : 'auto'
+      }
+      const label = line === 'guide' ? 'Guide package: ' : 'Vehicle package: '
+      const packageLine = label + [...new Set([packageName, badge].filter(Boolean))].join(' · ')
+      const notes = data.notes.startsWith(label) ? data.notes.replace(/^[^\n]*(?:\n|$)/, '') : data.notes
       data.notes = [packageLine.slice(0, 200), notes].filter(Boolean).join('\n').slice(0, 1000)
       state.open[line] = true
       var notesInput = form.querySelector('textarea[data-key="notes"]')
       if (notesInput) notesInput.value = data.notes
-      afterChange('vehicle')
+      afterChange(line === 'guide' ? 'guide_lang' : 'vehicle')
     },
     prefill(name, email) {
       const data = curData()

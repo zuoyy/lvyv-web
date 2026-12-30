@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { mountServiceForm, type FormState } from './form/engine.js'
 import { formLines, formPayload, restoreValues } from './form/submission'
+import { travelProductQuery } from '~/utils/travelCatalog'
 import {
   readServiceRequestDraft,
   serviceRequestDraftKey,
@@ -68,8 +69,8 @@ let pendingReview = false
 let currentValues: FormState | undefined
 let mountedForm: ReturnType<typeof mountServiceForm> | undefined
 defineExpose({
-  prefillCharter(city: string, packageName: string, vehicle: string) {
-    if (props.slug === 'private-charter' && !result.value) mountedForm?.prefillCharter(city, packageName, vehicle)
+  prefillPackage(city: string, packageName: string, badge: string) {
+    if (!result.value) mountedForm?.prefillPackage(city, packageName, badge)
   },
 })
 function endReview() {
@@ -111,8 +112,7 @@ function review(values: FormState) {
   save(values, open, true)
   if (!auth.token.value) {
     const path = `/product/${props.slug}`
-    const queryProduct = Array.isArray(route.query.product) ? route.query.product[0] : route.query.product
-    const product = typeof queryProduct === 'string' ? queryProduct.trim() : ''
+    const product = travelProductQuery(route.query.product)
     const redirectQuery = new URLSearchParams({ resume: '1' })
     if (props.zh) redirectQuery.set('lang', 'zh')
     if (product) redirectQuery.set('product', product)

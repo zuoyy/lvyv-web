@@ -1,2 +1,2 @@
-<script setup lang="ts">import TravelServicePage from '~/components/travel-services/TravelServicePage.vue'</script>
-<template><TravelServicePage slug="local-guide" /></template>
+<script setup lang="ts">import TravelServiceBookableShelf from '~/components/travel-services/TravelServiceBookableShelf.vue'</script>
+<template><TravelServiceBookableShelf slug="local-guide" /></template>

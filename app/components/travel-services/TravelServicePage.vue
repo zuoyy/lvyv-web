@@ -1,10 +1,10 @@
 <template>
   <div>
-    <div v-if="charterSections" ref="pageRoot" class="travel-service-page">
+    <div v-if="bookableSections" ref="pageRoot" class="travel-service-page">
       <main class="travel-service-detail">
-        <div class="travel-service-markup" v-html="charterSections[0]" />
-        <slot name="after-hero" :request-quote="requestCharterQuote" />
-        <div class="travel-service-markup" v-html="charterSections[1]" />
+        <div class="travel-service-markup" v-html="bookableSections[0]" />
+        <slot name="after-hero" :request-quote="requestQuote" />
+        <div class="travel-service-markup" v-html="bookableSections[1]" />
       </main>
     </div>
     <div v-else ref="pageRoot" class="travel-service-page" v-html="pageMarkup" />
@@ -48,19 +48,22 @@ const pageMarkup = replaceDivElement(
   replaceDivElement(page.markup, 'class="req-formwrap"', '<div class="req-formwrap"><div id="req-form-mount"></div></div>'),
   'id="reqModal"', '',
 )
-const charterBody = props.slug === 'private-charter' && useSlots()['after-hero']
+const serviceBody = useSlots()['after-hero']
   ? pageMarkup.match(/^<main class="travel-service-detail">([\s\S]*)<\/main>\s*$/)?.[1]
   : undefined
-const detailsOffset = charterBody?.search(/<section\b[^>]*\bid="details"/m) ?? -1
-const charterSections = charterBody && detailsOffset >= 0
-  ? [charterBody.slice(0, detailsOffset), charterBody.slice(detailsOffset)]
+const hero = props.slug === 'local-guide' ? serviceBody?.match(/<section\b[^>]*\bid="hero"[\s\S]*?<\/section>/) : undefined
+const splitOffset = hero
+  ? (hero.index ?? 0) + hero[0].length
+  : serviceBody?.search(/<section\b[^>]*\bid="details"/) ?? -1
+const bookableSections = serviceBody && splitOffset >= 0
+  ? [serviceBody.slice(0, splitOffset), serviceBody.slice(splitOffset)]
   : undefined
 const pageRoot = ref<HTMLElement | null>(null)
 const formHost = shallowRef<HTMLElement>()
 const requestForm = useTemplateRef('requestForm')
 const route = useRoute()
-function requestCharterQuote(city: string, packageName: string, vehicle: string) {
-  requestForm.value?.prefillCharter(city, packageName, vehicle)
+function requestQuote(city: string, packageName: string, badge: string) {
+  requestForm.value?.prefillPackage(city, packageName, badge)
   formHost.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 function syncDetailsLink() {
