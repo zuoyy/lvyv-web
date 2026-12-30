@@ -51,7 +51,9 @@ const pageMarkup = replaceDivElement(
 const serviceBody = useSlots()['after-hero']
   ? pageMarkup.match(/^<main class="travel-service-detail">([\s\S]*)<\/main>\s*$/)?.[1]
   : undefined
-const hero = props.slug === 'local-guide' ? serviceBody?.match(/<section\b[^>]*\bid="hero"[\s\S]*?<\/section>/) : undefined
+const hero = ['local-guide', 'private-charter'].includes(props.slug)
+  ? serviceBody?.match(/<section\b[^>]*\bid="hero"[\s\S]*?<\/section>/)
+  : undefined
 const splitOffset = hero
   ? (hero.index ?? 0) + hero[0].length
   : serviceBody?.search(/<section\b[^>]*\bid="details"/) ?? -1

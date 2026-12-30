@@ -283,6 +283,8 @@ test('Travel cities and charter packages render, navigate and prefill the standa
     assert.doesNotMatch(await shelf.innerText(), /Internal ID|Disabled package|\bS[579]\b/)
     assert.equal(await shelf.locator('.bk-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), size === 'desktop' ? 4 : 1)
     assert.equal(await page.locator('.bk-cities, .bookable-steps').count(), 0)
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#hero, #bookable, .strip, #details')]
+      .map(node => node.id || 'strip')), ['hero', 'bookable', 'strip', 'details'])
     const detailsLink = page.getByRole('link', { name: /See Product Details/ })
     assert.equal(await detailsLink.getAttribute('href'), '#bookable')
     if (size === 'mobile') {
