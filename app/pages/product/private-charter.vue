@@ -1,7 +1,7 @@
 <template>
-  <TravelServicePage slug="private-charter">
+  <TravelServicePage slug="private-charter" :details-target="packages.length ? 'bookable' : 'details'">
     <template #after-hero="{ requestQuote }">
-      <section v-if="product && packages.length" class="bookable" aria-labelledby="charter-options-title">
+      <section v-if="product && packages.length" id="bookable" class="bookable" aria-labelledby="charter-options-title">
         <div class="bookable-inner">
           <header class="bk-shelf-title">
             <p>Bookable Now · Fixed-Price Booking</p>

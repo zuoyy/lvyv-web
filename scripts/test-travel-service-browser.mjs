@@ -283,6 +283,30 @@ test('Travel cities and charter packages render, navigate and prefill the standa
     assert.doesNotMatch(await shelf.innerText(), /Internal ID|Disabled package|\bS[579]\b/)
     assert.equal(await shelf.locator('.bk-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), size === 'desktop' ? 4 : 1)
     assert.equal(await page.locator('.bk-cities, .bookable-steps').count(), 0)
+    const detailsLink = page.getByRole('link', { name: /See Product Details/ })
+    assert.equal(await detailsLink.getAttribute('href'), '#bookable')
+    if (size === 'mobile') {
+      await detailsLink.focus()
+      await page.keyboard.press('Enter')
+      await detailsLink.click()
+    } else {
+      await detailsLink.click()
+    }
+    await page.waitForFunction(() => {
+      const section = document.querySelector('#bookable')
+      const navbar = document.querySelector('.navbar')
+      const top = section?.getBoundingClientRect().top
+      const navBottom = navbar?.getBoundingClientRect().bottom
+      const offset = section && parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(section).scrollMarginTop)
+      return location.hash === '#bookable' && top !== undefined && navBottom !== undefined && offset !== undefined && top >= navBottom && Math.abs(top - offset) < 3
+    })
+    const bookableTitle = await page.locator('.bk-shelf-title').boundingBox()
+    const navbarBottom = await page.locator('.navbar').evaluate(el => el.getBoundingClientRect().bottom)
+    assert.ok(bookableTitle && bookableTitle.y >= navbarBottom && bookableTitle.y + bookableTitle.height <= height,
+      'bookable heading is covered by the fixed navbar or outside the viewport')
+    if (process.env.TRAVEL_SCREENSHOT_DIR) {
+      await page.screenshot({ path: join(process.env.TRAVEL_SCREENSHOT_DIR, `after-product-details-${size}.png`), animations: 'disabled' })
+    }
     await shot('charter', '.bookable', size === 'desktop' ? 260 : 90)
     await shelf.getByRole('button', { name: 'Dates not set? Request a quote' }).first().click()
     await page.getByRole('button', { name: 'Remove Beijing' }).waitFor()
@@ -313,6 +337,35 @@ test('Travel cities and charter packages render, navigate and prefill the standa
   }
 })
 
+test('private charter without active SKUs keeps See Product Details on #details', async (t) => {
+  for (const [width, height, size] of [[1440, 1000, 'desktop'], [390, 844, 'mobile']]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    t.after(() => page.context().close())
+    await page.route('**/web-api/commerce/catalog/products/*', r => r.fulfill({ json: {
+      code: 200,
+      data: { product: { productCode: 'TRAVEL-PRIVATE-CHARTER', name: 'Private Charter', category: 'travel' }, skus: [] },
+    } }))
+    await page.goto(new URL('/product/private-charter?product=TRAVEL-PRIVATE-CHARTER', base).href)
+    await page.locator('#details').waitFor()
+    const detailsLink = page.getByRole('link', { name: /See Product Details/ })
+    assert.equal(await detailsLink.getAttribute('href'), '#details')
+    if (size === 'mobile') {
+      await detailsLink.focus()
+      await page.keyboard.press('Enter')
+    } else {
+      await detailsLink.click()
+    }
+    await page.waitForFunction(() => {
+      const section = document.querySelector('#details')
+      const navbar = document.querySelector('.navbar')
+      const top = section?.getBoundingClientRect().top
+      const navBottom = navbar?.getBoundingClientRect().bottom
+      const offset = section && parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(section).scrollMarginTop)
+      return location.hash === '#details' && top !== undefined && navBottom !== undefined && offset !== undefined && top >= navBottom && Math.abs(top - offset) < 3
+    })
+  }
+})
+
 test('private charter retries a failed SSR catalog request once on the client', async (t) => {
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 1 })
   t.after(() => page.context().close())
@@ -322,10 +375,18 @@ test('private charter retries a failed SSR catalog request once on the client', 
     attempts++
     return r.fulfill({ json: { code: 200, data: { product, skus: [{ skuCode: 'S5', name: 'Comfort Sedan', price: 128, enabled: true, specifications: [] }] } } })
   })
-  await page.goto(new URL('/product/private-charter?product=TRAVEL-PRIVATE-CHARTER-RETRY', base).href)
+  await page.goto(new URL('/product/private-charter?product=TRAVEL-PRIVATE-CHARTER-RETRY#bookable', base).href)
   await page.locator('.bookable .bk-card').first().waitFor()
   assert.equal(await page.locator('.bookable .bk-card').count(), 1)
   assert.equal(attempts, 1)
+  await page.waitForFunction(() => {
+    const section = document.querySelector('#bookable')
+    const navbar = document.querySelector('.navbar')
+    const top = section?.getBoundingClientRect().top
+    const navBottom = navbar?.getBoundingClientRect().bottom
+    const offset = section && parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(section).scrollMarginTop)
+    return location.hash === '#bookable' && top !== undefined && navBottom !== undefined && offset !== undefined && top >= navBottom && Math.abs(top - offset) < 3
+  })
 })
 
 test('private charter stops retrying after one continuous failure', async (t) => {

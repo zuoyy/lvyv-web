@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useLvyvSeo, webPageJsonLd } from '~/composables/useSeo'
 import TravelServiceRequestForm from '~/components/travel-services/TravelServiceRequestForm.vue'
 
@@ -27,7 +27,7 @@ const pageLoaders = {
   'dedicated-concierge-consulting-assistance': () => import('~/data/travel-services/dedicated-concierge-consulting-assistance.json').then(module => module.default),
   'flights-hotels': () => import('~/data/travel-services/flights-hotels.json').then(module => module.default),
 }
-const props = defineProps<{ slug: keyof typeof pageLoaders }>()
+const props = defineProps<{ slug: keyof typeof pageLoaders; detailsTarget?: 'details' | 'bookable' }>()
 const page = await pageLoaders[props.slug]()
 function replaceDivElement(source: string, selector: string, replacement: string) {
   const start = source.indexOf(selector)
@@ -63,6 +63,16 @@ function requestCharterQuote(city: string, packageName: string, vehicle: string)
   requestForm.value?.prefillCharter(city, packageName, vehicle)
   formHost.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
+function syncDetailsLink() {
+  const root = pageRoot.value
+  if (!root) return
+  const hasBookableSection = props.detailsTarget === 'bookable' && root.querySelector('#bookable')
+  const target = hasBookableSection ? 'bookable' : 'details'
+  root.querySelector<HTMLAnchorElement>('.hero-btns .btn-book[href^="#"]')?.setAttribute('href', `#${target}`)
+  if (hasBookableSection && window.location.hash === '#bookable') {
+    hasBookableSection.scrollIntoView({ behavior: 'instant', block: 'start' })
+  }
+}
 let cleanup: (() => void) | undefined
 const layoutCalibration = `
 .travel-service-markup{display:contents}
@@ -92,6 +102,7 @@ useHead({
 onMounted(() => {
   const root = pageRoot.value
   if (!root) return
+  syncDetailsLink()
   formHost.value = root.querySelector<HTMLElement>('#req-form-mount') ?? undefined
   const requestSection = root.querySelector<HTMLElement>('#request')
   let focusTimer: number | undefined
@@ -147,5 +158,6 @@ onMounted(() => {
     document.documentElement.style.scrollPaddingTop = previousScrollPadding
   }
 })
+watch(() => props.detailsTarget, syncDetailsLink, { flush: 'post' })
 onBeforeUnmount(() => cleanup?.())
 </script>
