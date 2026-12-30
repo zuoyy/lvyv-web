@@ -50,8 +50,7 @@ export function travelCities(cards: readonly TravelCity[]) {
 }
 
 export function travelCardsForCity<T extends TravelCity>(cards: readonly T[], city: string) {
-  const nationwide = cards.filter(card => !normalizedTravelCity(card).cityCode)
-  return city ? [...cards.filter(card => normalizedTravelCity(card).cityCode === city), ...nationwide] : nationwide
+  return city ? cards.filter(card => normalizedTravelCity(card).cityCode === city) : cards.filter(card => !normalizedTravelCity(card).cityCode)
 }
 
 export function travelLandingPath(productCode: string, landingPath?: string | null) {

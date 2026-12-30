@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { activeCharterSkus, charterSkuCopy, safeTravelCoverUrl, travelCardsForCity, travelCategoryForProducts, travelCities, travelLandingPath, travelPriceUnit } from '../app/utils/travelCatalog.ts'
 
-test('Travel cities come from displayed cards, with nationwide fallback after the selected city', () => {
+test('Travel cities come from displayed cards, with strict nationwide and city filtering', () => {
   const cards = [
     { name: 'Nationwide A' },
     { name: 'Shanghai', cityCode: 'SH', cityLabel: 'Shanghai', citySort: 2 },
@@ -14,7 +14,7 @@ test('Travel cities come from displayed cards, with nationwide fallback after th
   ]
   assert.deepEqual(travelCities(cards).map(city => city.id), ['BJ', 'SH', 'CD', 'XA'])
   assert.deepEqual(travelCardsForCity(cards, '').map(card => card.name), ['Nationwide A', 'Nationwide B'])
-  assert.deepEqual(travelCardsForCity(cards, 'BJ').map(card => card.name), ['Beijing A', 'Beijing B', 'Nationwide A', 'Nationwide B'])
+  assert.deepEqual(travelCardsForCity(cards, 'BJ').map(card => card.name), ['Beijing A', 'Beijing B'])
   assert.equal(travelCities([{ cityCode: 'BJ', cityLabel: 'BJ', citySort: 1 }, { cityCode: 'BJ', cityLabel: 'Beijing', citySort: 2 }])[0].label, 'Beijing')
 })
 
