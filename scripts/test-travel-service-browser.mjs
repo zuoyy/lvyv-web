@@ -432,8 +432,25 @@ async function assertDetailsLanding(page, id) {
     const section = document.getElementById(id)
     const top = section?.getBoundingClientRect().top
     const navBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom
-    return location.hash === `#${id}` && top !== undefined && navBottom !== undefined && top >= navBottom
+    const offset = section && parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(section).scrollMarginTop)
+    const heading = section?.querySelector('.bk-shelf-title h2, h2')
+    const headingRect = heading?.getBoundingClientRect()
+    return location.hash === `#${id}` && top !== undefined && navBottom !== undefined && offset !== undefined
+      && Math.abs(top - offset) < 3 && top >= navBottom
+      && headingRect !== undefined && headingRect.top >= navBottom && headingRect.bottom <= innerHeight
   }, id)
+}
+
+async function waitForGuideRequestScroll(page) {
+  await page.waitForFunction(() => {
+    const form = document.querySelector('#req-form-mount')
+    const navbarBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 0
+    const top = form?.getBoundingClientRect().top
+    if (top === undefined) return false
+    const previous = Number(form.dataset.testScrollTop)
+    form.dataset.testScrollTop = String(top)
+    return Number.isFinite(previous) && Math.abs(top - previous) < 0.25 && top >= navbarBottom && top < innerHeight
+  }, null, { polling: 'raf' })
 }
 
 test('Travel cities show guide and charter together; guide languages book and prefill on desktop and mobile', async (t) => {
@@ -487,13 +504,19 @@ test('Travel cities show guide and charter together; guide languages book and pr
     }
     await shot('encounters', '.enc-bar', 88)
     await city('Nationwide 2').click({ force: true })
+    await page.waitForFunction(() => [...document.querySelectorAll('.enc-city')].some(button => button.textContent?.includes('Nationwide') && button.getAttribute('aria-pressed') === 'true')
+      && [...document.querySelectorAll('.enc-card h3')].map(heading => heading.textContent?.trim()).join('|') === 'China SIM Card|Local Guide Booking')
     assert.deepEqual(await cards.allTextContents(), ['China SIM Card', 'Local Guide Booking'])
     assert.equal(await card('Local Guide Booking').getAttribute('href'), '/product/local-guide')
     assert.equal(await card('China SIM Card').getAttribute('href'), '/product/china-sim')
     assert.match(await card('China SIM Card').innerText(), /PER PLAN, FROM/)
     await city('Shanghai 1').click({ force: true })
+    await page.waitForFunction(() => [...document.querySelectorAll('.enc-city')].some(button => button.textContent?.includes('Shanghai') && button.getAttribute('aria-pressed') === 'true')
+      && [...document.querySelectorAll('.enc-card h3')].map(heading => heading.textContent?.trim()).join('|') === 'Shanghai Local Guide')
     assert.deepEqual(await cards.allTextContents(), ['Shanghai Local Guide'])
     await city('Beijing 2').click({ force: true })
+    await page.waitForFunction(() => [...document.querySelectorAll('.enc-city')].some(button => button.textContent?.includes('Beijing') && button.getAttribute('aria-pressed') === 'true')
+      && [...document.querySelectorAll('.enc-card h3')].map(heading => heading.textContent?.trim()).join('|') === 'Beijing Private Charter|Beijing Local Guide')
     assert.equal(await card('Beijing Local Guide').getAttribute('href'), `/product/local-guide?product=${guideCode}`)
     await card('Beijing Local Guide').click()
 
@@ -520,8 +543,19 @@ test('Travel cities show guide and charter together; guide languages book and pr
     const quote = shelf.getByRole('button', { name: 'Dates not set? Request a quote' })
     await page.locator('#submitBtn').waitFor()
     await quote.nth(2).click()
+    await page.waitForFunction(() => document.querySelector('select[data-key="guide_lang"]')?.value === 'zh'
+      && document.querySelector('input[data-key="city"]')?.value === 'Beijing'
+      && document.querySelector('textarea[data-key="notes"]')?.value === 'Guide package: Mandarin-Speaking Guide · ZH · Mandarin'
+      && document.querySelector('[data-counter="notes"]')?.textContent === '54 / 1000')
+    await waitForGuideRequestScroll(page)
     assert.equal(await field('guide_lang').inputValue(), 'zh')
+    await page.locator('#req-form-mount').evaluate(element => { delete element.dataset.testScrollTop })
     await quote.nth(1).click()
+    await page.waitForFunction(() => document.querySelector('select[data-key="guide_lang"]')?.value === 'es'
+      && document.querySelector('input[data-key="city"]')?.value === 'Beijing'
+      && document.querySelector('textarea[data-key="notes"]')?.value === 'Guide package: Spanish-Speaking Guide · ES · Spanish'
+      && document.querySelector('[data-counter="notes"]')?.textContent === '52 / 1000')
+    await waitForGuideRequestScroll(page)
     assert.equal(await field('city').inputValue(), 'Beijing')
     assert.equal(await field('guide_lang').inputValue(), 'es')
     const notes = await field('notes').inputValue()
@@ -560,11 +594,14 @@ test('Guide no-SKU fallback and bounded retry ignore late responses for the prev
       await responseReady.promise
       return catalogReply(r, { product: { ...guideProduct, cityLabel: 'Old City' }, skus: guideSkus })
     }
-    return catalogReply(r, { ...guideDetail, skus: guideSkus.slice(0, 1) })
+    const japaneseSku = guideSku('JAPANESE', 'en route Japanese-Speaking Guide', 168, 1, { language: 'EN' })
+    return catalogReply(r, { ...guideDetail, skus: [japaneseSku] })
   })
   await page.goto(new URL('/product/local-guide', base).href)
   await page.getByRole('heading', { name: 'Beijing · 1 Language Option' }).waitFor()
   assert.equal(attempts.get('TRAVEL-LOCAL-GUIDE'), 1)
+  await page.locator('#bookable .bk-tbd').click()
+  await page.waitForFunction(() => document.querySelector('select[data-key="guide_lang"]')?.value === 'ja')
 
   const navigate = product => page.evaluate(product => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$router.push({ query: { product } }), product)
   await navigate(slow)
@@ -574,6 +611,10 @@ test('Guide no-SKU fallback and bounded retry ignore late responses for the prev
   const late = page.waitForResponse(r => r.url().endsWith(`/products/${slow}`))
   responseReady.resolve()
   await late
+  await page.waitForTimeout(80)
+  assert.equal(await page.locator('#bookable .bk-shelf-title h2').innerText(), 'Beijing · 1 Language Option')
+  assert.doesNotMatch(await page.locator('#bookable').innerText(), /Old City/)
+  assert.equal(await page.locator('#bookable .bk-card').count(), 1)
   await navigate(missing)
   await page.locator('#details').waitFor()
   assert.equal(await page.locator('#bookable').count(), 0)

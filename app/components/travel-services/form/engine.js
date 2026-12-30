@@ -1515,11 +1515,15 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
       }
       if (line === 'guide') {
         const names = { english: 'en', mandarin: 'zh', chinese: 'zh', japanese: 'ja', korean: 'ko', french: 'fr', spanish: 'es', german: 'de' }
-        const match = packageText.match(/\b(?:english|mandarin|chinese|japanese|korean|french|spanish|german|en|zh|ja|ko|fr|es|de)\b/i)?.[0].toLowerCase()
+        const fullLanguagePattern = /\b(?:english|mandarin|chinese|japanese|korean|french|spanish|german)\b/i
+        const shortLanguagePattern = /\b(?:en|zh|ja|ko|fr|es|de)\b/i
+        const match = [badge, packageName].map(value => value.match(fullLanguagePattern)?.[0].toLowerCase()).find(Boolean)
+          ?? [badge, packageName].map(value => value.match(shortLanguagePattern)?.[0].toLowerCase()).find(Boolean)
         const language = names[match] || match
-        if (LANGS.some(option => option.v === language)) {
+        const languageSelect = form.querySelector('select[data-key="guide_lang"]')
+        if (languageSelect && LANGS.some(option => option.v === language)) {
           data.guide_lang = language
-          form.querySelector('select[data-key="guide_lang"]').value = language
+          languageSelect.value = language
         }
       } else {
         data.vehicle = /\b(?:sprinter|van)\b/i.test(packageText) ? 'van'

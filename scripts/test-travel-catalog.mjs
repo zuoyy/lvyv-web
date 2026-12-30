@@ -33,6 +33,7 @@ test('Travel landing links preserve other query parameters and fragments', () =>
   assert.equal(travelLandingPath('TRAVEL-LOCAL-GUIDE'), '/product/local-guide')
   assert.equal(travelLandingPath('CHINA-SIM', '/product/china-sim'), '/product/china-sim')
   assert.equal(travelLandingPath('TRAVEL-AIRPORT-PICKUP', '/product/airport-pickup'), '/product/airport-pickup')
+  assert.equal(travelLandingPath('GUIDE/BJ', '/\t/['), undefined)
   assert.equal(travelCoverFamilyCode('GUIDE/BJ', '/product/local-guide'), 'TRAVEL-LOCAL-GUIDE')
   assert.equal(travelCoverFamilyCode('TRAVEL-LOCAL-GUIDE'), 'TRAVEL-LOCAL-GUIDE')
   assert.equal(travelCoverFamilyCode('CHARTER/BJ', '/product/private-charter'), 'TRAVEL-PRIVATE-CHARTER')

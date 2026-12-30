@@ -120,6 +120,9 @@ test('auth, profile and orders keep service request return paths and cross-links
 
 test('flights and hotels retains English sections, brand logos and reusable confirmation controls', () => {
   const page = JSON.parse(readFileSync(new URL('app/data/travel-services/flights-hotels.json', root), 'utf8'))
+  const servicePage = readFileSync(new URL('app/components/travel-services/TravelServicePage.vue', root), 'utf8')
+  assert.match(page.markup, /href="#brands" class="btn-book"/)
+  assert.match(servicePage, /\.hero-btns \.btn-book\[href="#details"\], \.hero-btns \.btn-book\[href="#bookable"\]/)
   assert.equal([...page.markup.matchAll(/<section\b/g)].length, 9)
   for (const id of ['hero', 'brands', 'details', 'service-flow', 'onboarding', 'compare', 'faq', 'request', 'reqConfirm', 'reqCancel', 'reqModalCopyAct']) {
     assert.match(page.markup, new RegExp(`id="${id}"`))

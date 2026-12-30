@@ -71,7 +71,7 @@ function syncDetailsLink() {
   if (!root) return
   const hasBookableSection = props.detailsTarget === 'bookable' && root.querySelector('#bookable')
   const target = hasBookableSection ? 'bookable' : 'details'
-  root.querySelector<HTMLAnchorElement>('.hero-btns .btn-book[href^="#"]')?.setAttribute('href', `#${target}`)
+  root.querySelector<HTMLAnchorElement>('.hero-btns .btn-book[href="#details"], .hero-btns .btn-book[href="#bookable"]')?.setAttribute('href', `#${target}`)
   if (hasBookableSection && window.location.hash === '#bookable') {
     hasBookableSection.scrollIntoView({ behavior: 'instant', block: 'start' })
   }

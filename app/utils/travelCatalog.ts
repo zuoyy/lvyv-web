@@ -66,8 +66,13 @@ export function travelCardsForCity<T extends TravelCity>(cards: readonly T[], ci
 
 function localTravelUrl(landingPath?: string | null) {
   if (!landingPath || !/^\/(?![\\/])/.test(landingPath)) return undefined
-  const url = new URL(landingPath, 'https://catalog.invalid')
-  return url.origin === 'https://catalog.invalid' ? url : undefined
+  if (/[\u0000-\u001f\u007f]/.test(landingPath)) return undefined
+  try {
+    const url = new URL(landingPath, 'https://catalog.invalid')
+    return url.origin === 'https://catalog.invalid' ? url : undefined
+  } catch {
+    return undefined
+  }
 }
 
 function bookableFamily(productCode: string, pathname?: string) {
