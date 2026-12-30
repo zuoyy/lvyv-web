@@ -483,7 +483,7 @@ watch(() => contact.country, () => {
   if (isSimCheckout.value || !regions.value.some(([, code]) => code === contact.state)) contact.state = ''
 }, { flush: 'sync' })
 onMounted(async () => {
-  const member = await auth.loadMember().catch(() => null)
+  const member = auth.member.value || await auth.loadMember().catch(() => null)
   if (!member) return
   const country = member.country || ''
   const region = member.stateProvince || ''

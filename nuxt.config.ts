@@ -17,7 +17,7 @@ export default defineNuxtConfig({
     }
   },
 
-  // 运行时配置，可以通过环境变量（如 NUXT_PUBLIC_API_BASE）覆盖
+  // 运行时配置，可以通过环境变量（如 NUXT_PUBLIC_API_BASE）覆盖；静态预渲染关闭 Crisp 时必须在构建期传入 NUXT_PUBLIC_CRISP_WEBSITE_ID=""。
   runtimeConfig: {
     contentApiBase: import.meta.env.NUXT_CONTENT_API_BASE || 'http://127.0.0.1:8088/web-api',
     previewSecret: '',

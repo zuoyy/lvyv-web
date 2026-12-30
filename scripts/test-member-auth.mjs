@@ -100,6 +100,13 @@ test('缺少凭证时在请求前引导登录', async () => {
   assert.equal(redirects.length, 1)
 })
 
+test('Crisp 静默会员资料拉取遇到 401 不清 Cookie 或跳转登录', async () => {
+  const { auth, token, redirects } = setup({ fetch: () => rejected(unauthorized()) })
+  await assert.rejects(auth.loadMember({ silentAuthError: true }), { code: 401 })
+  assert.equal(token.value, 'expired-session')
+  assert.equal(redirects.length, 0)
+})
+
 test('旧请求的 401 不会清除新会话或再次跳转', async () => {
   let rejectOld
   const { auth, token, redirects } = setup({ fetch: () => new Promise((_, reject) => { rejectOld = reject }) })

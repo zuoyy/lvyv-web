@@ -1,9 +1,13 @@
 import {
-  crispMemberChanged,
   crispMemberPayload,
-  crispNeedsMobileBottomAvoidance,
+  crispBottomAvoidanceOffset,
+  createCrispSyncState,
+  crispSessionLoaded,
+  crispMemberCommands,
+  isCurrentCrispRequest,
+  nextCrispRequestSequence,
   normalizeCrispWebsiteId,
-  shouldResetCrispSession,
+  planCrispSync,
   type CrispMemberPayload
 } from '~/utils/crisp'
 
@@ -16,14 +20,16 @@ declare global {
 
 const CRISP_SCRIPT_SRC = 'https://client.crisp.chat/l.js'
 const CRISP_STYLE_ID = 'lvyv-crisp-layout'
+const CRISP_CONTAINER_INDEX = 950
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig()
   const websiteId = normalizeCrispWebsiteId(config.public.crispWebsiteId)
   if (!websiteId) return
 
-  window.$crisp = window.$crisp || []
+  const crispQueue = (window.$crisp = window.$crisp || [])
   window.CRISP_WEBSITE_ID = websiteId
+  crispQueue.push(['config', 'container:index', [CRISP_CONTAINER_INDEX]])
   if (!document.querySelector(`script[src="${CRISP_SCRIPT_SRC}"]`)) {
     const script = document.createElement('script')
     script.src = CRISP_SCRIPT_SRC
@@ -32,58 +38,86 @@ export default defineNuxtPlugin(() => {
   }
 
   const auth = useMemberAuth()
-  let previousToken = auth.token.value
-  let syncedMember: CrispMemberPayload | null = null
-  let authenticatedSession = false
+  const route = useRoute()
+  const state = createCrispSyncState(auth.token.value)
   let loadingToken: string | null = null
+  let sessionLoadedRegistered = false
+  let mobileQuery: MediaQueryList | null = null
+  let tabletQuery: MediaQueryList | null = null
+  let observedToken = auth.token.value
+  let memberToken = auth.member.value ? observedToken : null
+  let sessionLoadedListener: (() => void) | null = null
 
-  const push = (command: unknown[]) => window.$crisp?.push(command)
-  const syncMember = (payload: CrispMemberPayload) => {
-    if (crispMemberChanged(syncedMember, payload)) {
-      if (syncedMember) push(['do', 'session:reset'])
-      syncedMember = null
-    }
-    if (syncedMember?.email !== payload.email && payload.email) push(['set', 'user:email', [payload.email]])
-    if (syncedMember?.nickname !== payload.nickname && payload.nickname) push(['set', 'user:nickname', [payload.nickname]])
-    if (syncedMember?.avatar !== payload.avatar && payload.avatar) push(['set', 'user:avatar', [payload.avatar]])
-    if (syncedMember?.memberId !== payload.memberId) push(['set', 'session:data', [[['member_id', payload.memberId]]]])
-    syncedMember = payload
-    authenticatedSession = true
+  const push = (command: unknown[]) => crispQueue.push(command)
+  const applyMember = (payload: CrispMemberPayload) => {
+    for (const command of crispMemberCommands(state.syncedMember, payload)) push(command)
+    state.syncedMember = payload
+    state.authenticatedSession = true
   }
-
-  const syncAuth = async () => {
+  const flushAfterReset = () => {
+    const payload = crispSessionLoaded(state)
+    if (payload) applyMember(payload)
+  }
+  const ensureSessionLoadedListener = () => {
+    if (sessionLoadedRegistered) return
+    sessionLoadedRegistered = true
+    sessionLoadedListener = flushAfterReset
+    push(['on', 'session:loaded', sessionLoadedListener])
+  }
+  const syncAuth = async (allowLoad: boolean) => {
     const token = auth.token.value
-    if (shouldResetCrispSession(authenticatedSession, previousToken, token, syncedMember?.memberId, auth.member.value?.id)) {
-      push(['do', 'session:reset'])
-      syncedMember = null
-      authenticatedSession = false
+    const sequence = nextCrispRequestSequence(state)
+    const requestToken = token
+    if (token && allowLoad && !auth.member.value && loadingToken !== requestToken) {
+      loadingToken = requestToken
+      try { await auth.loadMember({ silentAuthError: true }) } catch { /* Chat sync must not affect page authentication. */ } finally {
+        if (loadingToken === requestToken) loadingToken = null
+      }
+      if (auth.token.value === requestToken && auth.member.value) memberToken = requestToken
+      if (!isCurrentCrispRequest(state, sequence, auth.token.value, requestToken)) return
     }
-    previousToken = token
-    if (!token) return
-    if (!auth.member.value && loadingToken !== token) {
-      loadingToken = token
-      try { await auth.loadMember() } catch { /* Chat sync must not affect page authentication. */ } finally { loadingToken = null }
+    const payload = token && memberToken === token ? crispMemberPayload(auth.member.value) : null
+    const transition = planCrispSync(state, token, payload)
+    if (transition.registerLoaded) ensureSessionLoadedListener()
+    transition.commands.forEach(push)
+    if (state.resetPending && payload) state.pendingMember = payload
+    if (!transition.commands.length && payload && state.syncedMember?.memberId === payload.memberId && !state.resetPending) {
+      state.syncedMember = payload
     }
-    const payload = crispMemberPayload(auth.member.value)
-    if (payload) syncMember(payload)
   }
 
   const updateLayout = () => {
-    const mobile = window.matchMedia('(max-width: 767px)').matches
-    const route = useRoute()
-    const offset = mobile && crispNeedsMobileBottomAvoidance(route.path) ? '112px' : '20px'
+    const width = window.innerWidth
+    const offset = crispBottomAvoidanceOffset(route.path, width)
     let style = document.getElementById(CRISP_STYLE_ID)
     if (!style) {
       style = document.createElement('style')
       style.id = CRISP_STYLE_ID
       document.head.appendChild(style)
     }
-    style.textContent = `#crisp-chatbox, .crisp-client { z-index: 1200 !important; } #crisp-chatbox [data-pop="minimized:open"] { bottom: ${offset} !important; z-index: 1200 !important; }`
+    style.textContent = `#crisp-chatbox, .crisp-client { z-index: ${CRISP_CONTAINER_INDEX} !important; } #crisp-chatbox [data-pop="minimized:open"] { bottom: ${offset} !important; z-index: ${CRISP_CONTAINER_INDEX} !important; }`
   }
 
-  watch([auth.token, () => auth.member.value], () => { void syncAuth() }, { immediate: true, deep: true })
-  const route = useRoute()
+  mobileQuery = window.matchMedia('(max-width: 650px)')
+  tabletQuery = window.matchMedia('(max-width: 900px)')
+  const onMediaChange = () => updateLayout()
+  mobileQuery.addEventListener('change', onMediaChange)
+  tabletQuery.addEventListener('change', onMediaChange)
+  watch([auth.token, () => auth.member.value], ([token, member], [previousToken, previousMember]) => {
+    if (token !== observedToken) {
+      observedToken = token
+      memberToken = null
+    } else if (token && member !== previousMember && member) {
+      memberToken = token
+    }
+    if (previousToken === undefined && token && member) memberToken = token
+    void syncAuth(false)
+  }, { immediate: true, deep: true })
   watch(() => route.path, updateLayout, { immediate: true })
-  window.addEventListener('resize', updateLayout, { passive: true })
-  onBeforeUnmount(() => window.removeEventListener('resize', updateLayout))
+  onNuxtReady(() => { void syncAuth(true) })
+  nuxtApp._scope.run(() => onScopeDispose(() => {
+    mobileQuery?.removeEventListener('change', onMediaChange)
+    tabletQuery?.removeEventListener('change', onMediaChange)
+    if (sessionLoadedListener) push(['off', 'session:loaded', sessionLoadedListener])
+  }))
 })

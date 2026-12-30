@@ -87,7 +87,7 @@ export const useMemberAuth = () => {
   }
 
   const executeRequest = async <T>(path: string, body: Record<string, unknown> | undefined,
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE', authenticated: boolean, timeout?: number) => {
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE', authenticated: boolean, timeout?: number, silentAuthError = false) => {
     const requestToken = token.value
     try {
       if (authenticated && !requestToken) throw new ApiRequestError(401, 'Please sign in to continue.')
@@ -112,7 +112,7 @@ export const useMemberAuth = () => {
         || (error instanceof ApiRequestError ? error.code : 0) || status || 500)
       if (authenticated && (status === 401 || code === 401)) {
         // 旧会话的延迟响应不能清除用户刚刚重新登录取得的新凭证。
-        if (requestToken === token.value) {
+        if (requestToken === token.value && !silentAuthError) {
           clearSession()
           await redirectToLogin()
         }
@@ -140,13 +140,13 @@ export const useMemberAuth = () => {
   const publicRequest = <T>(path: string, method: 'GET' = 'GET', timeout?: number) =>
     executeRequest<T>(path, undefined, method, false, timeout)
 
-  const loadMember = (): Promise<MemberProfile | null> => {
+  const loadMember = (options: { silentAuthError?: boolean } = {}): Promise<MemberProfile | null> => {
     const session = token.value
     if (!session) { member.value = null; return Promise.resolve(null) }
     const existing = memberRequests.get(app)
     if (existing?.token === session) return existing.promise
     profileError.value = ''
-    const promise = request<MemberProfile>('/auth/info').then((loaded) => {
+    const promise = executeRequest<MemberProfile>('/auth/info', undefined, 'GET', true, undefined, options.silentAuthError === true).then((loaded) => {
       if (token.value !== session || memberRequests.get(app)?.promise !== promise) return member.value
       member.value = loaded
       if (import.meta.client && loaded.timezoneMode === 0) {
