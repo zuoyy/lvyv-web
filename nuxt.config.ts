@@ -22,7 +22,8 @@ export default defineNuxtConfig({
     contentApiBase: import.meta.env.NUXT_CONTENT_API_BASE || 'http://127.0.0.1:8088/web-api',
     previewSecret: '',
     public: {
-      apiBase: '/web-api'
+      apiBase: '/web-api',
+      crispWebsiteId: process.env.NUXT_PUBLIC_CRISP_WEBSITE_ID ?? 'a118f89c-5c4d-4254-86ae-0b5ada22bdba'
     }
   },
 

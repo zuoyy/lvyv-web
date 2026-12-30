@@ -13,6 +13,7 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
+    "test:crisp": "node --experimental-strip-types --test scripts/test-crisp.mjs",
     "test:luxury": "node --test scripts/test-luxury-site.mjs",
     "test:cities": "node --experimental-strip-types --test scripts/test-cities-page.mjs",
     "test:city-routes": "node --experimental-strip-types --test scripts/test-city-signature-experiences.mjs",
