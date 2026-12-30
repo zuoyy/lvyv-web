@@ -15,6 +15,12 @@ test('Travel cities come from displayed cards, with strict nationwide and city f
   assert.deepEqual(travelCities(cards).map(city => city.id), ['BJ', 'SH', 'CD', 'XA'])
   assert.deepEqual(travelCardsForCity(cards, '').map(card => card.name), ['Nationwide A', 'Nationwide B'])
   assert.deepEqual(travelCardsForCity(cards, 'BJ').map(card => card.name), ['Beijing A', 'Beijing B'])
+  assert.deepEqual(travelCardsForCity([{ name: 'Beijing', cityCode: ' BJ ' }, { name: 'Shanghai', cityCode: 'SH' }], ' BJ '), [{ name: 'Beijing', cityCode: ' BJ ' }])
+  assert.deepEqual(travelCardsForCity(cards, 'UNKNOWN'), [])
+  assert.deepEqual(travelCardsForCity([{ name: 'City', cityCode: 'BJ' }], ''), [])
+  assert.deepEqual(travelCardsForCity([{ name: 'Nationwide', cityCode: '   ' }], '   '), [{ name: 'Nationwide', cityCode: '   ' }])
+  assert.deepEqual(travelCardsForCity([], 'BJ'), [])
+  assert.equal(travelCities([{ cityCode: 'BJ', cityLabel: 'Beijing', citySort: 2 }, { cityCode: 'BJ', citySort: 1 }])[0].label, 'Beijing')
   assert.equal(travelCities([{ cityCode: 'BJ', cityLabel: 'BJ', citySort: 1 }, { cityCode: 'BJ', cityLabel: 'Beijing', citySort: 2 }])[0].label, 'Beijing')
 })
 

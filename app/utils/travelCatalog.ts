@@ -44,13 +44,17 @@ export function travelCities(cards: readonly TravelCity[]) {
     const existing = cities.get(cityCode)
     if (!existing) cities.set(cityCode, { id: cityCode, label: cityLabel, sort })
     else if (existing.label === cityCode && cityLabel !== cityCode) cities.set(cityCode, { ...existing, label: cityLabel, sort: Math.min(existing.sort, sort) })
-    else if (sort < existing.sort) cities.set(cityCode, { id: cityCode, label: cityLabel, sort })
+    else if (sort < existing.sort) {
+      const label = cityLabel === cityCode && existing.label !== cityCode ? existing.label : cityLabel
+      cities.set(cityCode, { id: cityCode, label, sort })
+    }
   }
   return [...cities.values()].sort((a, b) => a.sort - b.sort || a.label.localeCompare(b.label, 'en'))
 }
 
 export function travelCardsForCity<T extends TravelCity>(cards: readonly T[], city: string) {
-  return city ? cards.filter(card => normalizedTravelCity(card).cityCode === city) : cards.filter(card => !normalizedTravelCity(card).cityCode)
+  const target = city.trim()
+  return target ? cards.filter(card => normalizedTravelCity(card).cityCode === target) : cards.filter(card => !normalizedTravelCity(card).cityCode)
 }
 
 export function travelLandingPath(productCode: string, landingPath?: string | null) {
