@@ -5,7 +5,6 @@ import {
   crispMemberCommands,
   crispMemberPayload,
   crispBottomAvoidance,
-  crispBottomAvoidanceOffset,
   createCrispController,
   createCrispPush,
   createCrispSyncState,
@@ -182,13 +181,30 @@ test('消息未读保持自定义入口可见，打开后清零并持续隐藏�
   assert.equal(states.at(-1).unreadCount, 1)
   assert.equal(isCrispLauncherVisible(0, false, false, 1), true)
   controller.openChat()
-  assert.equal(states.at(-1).unreadCount, 0)
+  assert.equal(states.at(-1).opening, true)
+  assert.equal(states.at(-1).unreadCount, 1)
+  assert.equal(isCrispLauncherVisible(0, false, true, 1), true)
   listeners.get('chat:opened')()
+  assert.equal(states.at(-1).unreadCount, 0)
   listeners.get('message:received')({})
   assert.equal(states.at(-1).unreadCount, 0)
   assert.deepEqual(commands.filter(command => command[0] === 'off'), [])
   controller.dispose()
   assert.deepEqual(commands.slice(-4), [['off', 'session:loaded'], ['off', 'chat:opened'], ['off', 'chat:closed'], ['off', 'message:received']])
+})
+
+test('opening 期间收到消息不隐藏聊天窗或增加未读', () => {
+  const commands = []
+  const states = []
+  const controller = createCrispController(command => commands.push(command), () => {}, null, state => states.push(state))
+  controller.initialize()
+  const listeners = new Map(commands.filter(command => command[0] === 'on').map(command => [command[1], command[2]]))
+  controller.openChat()
+  const before = commands.length
+  listeners.get('message:received')({})
+  assert.deepEqual(commands.slice(before), [])
+  assert.equal(states.at(-1).unreadCount, 0)
+  controller.dispose()
 })
 
 test('脚本失败与打开超时均回滚 opening，按钮可重试且 dispose 阻断迟到事件', async () => {
@@ -200,10 +216,15 @@ test('脚本失败与打开超时均回滚 opening，按钮可重试且 dispose 
   controller.openChat()
   assert.equal(states.at(-1).opening, true)
   controller.scriptFailed()
-  assert.deepEqual(commands.slice(-3), [['do', 'chat:open'], ['do', 'chat:hide'], ['config', 'container:index', [1050]]])
+  assert.deepEqual(commands.slice(-4), [['do', 'chat:open'], ['do', 'chat:close'], ['do', 'chat:hide'], ['config', 'container:index', [1050]]])
   assert.equal(states.at(-1).opening, false)
   controller.openChat()
   await new Promise(resolve => setTimeout(resolve, 5100))
+  assert.equal(states.at(-1).opening, false)
+  listeners.get('chat:opened')()
+  assert.equal(states.at(-1).active, true)
+  listeners.get('chat:closed')()
+  assert.equal(states.at(-1).active, false)
   assert.equal(states.at(-1).opening, false)
   const beforeDispose = commands.length
   controller.dispose()
@@ -224,16 +245,13 @@ test('按钮按路由匹配底栏，并用 CSS 断点和安全区控制偏移', 
   assert.equal(crispBottomAvoidance('/wish/'), 'wish')
   for (const path of ['/product/beijing-calligraphy-ink-brush', '/product/beijing-basic-health-checkup', '/product/xian-terracotta-clay-craft', '/product/xian-tcm-pulse-acupuncture']) {
     assert.equal(crispBottomAvoidance(path), 'encounter', path)
-    assert.equal(crispBottomAvoidanceOffset(path, 390), 'calc(188px + env(safe-area-inset-bottom))')
-    assert.equal(crispBottomAvoidanceOffset(path, 1280), '104px')
   }
-  assert.equal(crispBottomAvoidanceOffset('/wish', 390), 'calc(112px + env(safe-area-inset-bottom))')
-  assert.equal(crispBottomAvoidanceOffset('/wish', 768), '26px')
+  assert.equal(crispBottomAvoidance('/product/beijing-china-ritual'), undefined)
+  assert.equal(crispBottomAvoidance('/product/beijing-calligraphy-ink-brush/extra'), undefined)
   for (const path of ['/', '/checkout', '/about', '/product/flights-hotels/other']) {
     assert.equal(crispBottomAvoidance(path), undefined, path)
   }
   const launcher = readFileSync(new URL('../app/components/common/CrispChatLauncher.vue', import.meta.url), 'utf8')
-  const plugin = readFileSync(new URL('../app/plugins/crisp.client.ts', import.meta.url), 'utf8')
   assert.match(launcher, /:data-avoidance="avoidance"/)
   assert.match(launcher, /right: 26px;\s*bottom: 26px;\s*z-index: 1050;/)
   assert.match(launcher, /@media \(max-width: 680px\)\s*\{\s*\.crisp-chat-launcher \{ right: 14px; bottom: 14px; padding: 12px; \}/)

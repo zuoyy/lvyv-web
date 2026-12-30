@@ -22,11 +22,12 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('scroll', updateScroll))
 watch(() => $crispChat.active.value, active => {
   if (active) return
-  if (!openedByLauncher.value || !visible.value) return
+  const wasOpenedByLauncher = openedByLauncher.value
+  openedByLauncher.value = false
+  if (!wasOpenedByLauncher || !visible.value) return
   nextTick(() => {
     const activeElement = document.activeElement
     if (!activeElement || activeElement === document.body || (activeElement as HTMLElement).closest('.crisp-client')) launcher.value?.focus()
-    openedByLauncher.value = false
   })
 })
 </script>

@@ -20,7 +20,7 @@ export const normalizeCrispWebsiteId = (value: unknown) => {
 }
 
 export const isCrispLauncherVisible = (scrollY: number, chatActive: boolean, _opening = false, unreadCount = 0) =>
-  !chatActive && (scrollY > 620 || unreadCount > 0)
+  !chatActive && (_opening || scrollY > 620 || unreadCount > 0)
 
 export const isValidCrispEmail = (value: unknown) => {
   const email = String(value ?? '').trim()
@@ -196,7 +196,7 @@ export const createCrispController = (
     setChatActive(true)
   }
   const onMessageReceived = () => {
-    if (disposed || chatActive) return
+    if (disposed || chatActive || opening) return
     unreadCount += 1
     push(['do', 'chat:hide'])
     emitState()
@@ -209,6 +209,16 @@ export const createCrispController = (
     hideChat()
     setIndex(1050)
     setChatActive(false)
+  }
+  const rollbackOpening = () => {
+    if (disposed) return
+    clearOpenTimer()
+    if (!opening) return
+    setOpening(false)
+    setChatActive(false)
+    push(['do', 'chat:close'])
+    hideChat()
+    setIndex(1050)
   }
   return {
     state,
@@ -228,26 +238,14 @@ export const createCrispController = (
       if (!initialized || disposed || chatActive || opening) return
       beforeOpen()
       setIndex(1150)
-      unreadCount = 0
       setOpening(true)
       push(['do', 'chat:show'])
       push(['do', 'chat:open'])
-      openTimer = setTimeout(() => {
-        if (disposed || !opening || chatActive) return
-        setOpening(false)
-        setChatActive(false)
-        hideChat()
-        setIndex(1050)
-      }, 5000)
+      openTimer = setTimeout(rollbackOpening, 5000)
     },
     scriptFailed() {
       if (disposed) return
-      clearOpenTimer()
-      if (!opening) return
-      setOpening(false)
-      setChatActive(false)
-      hideChat()
-      setIndex(1050)
+      rollbackOpening()
     },
     sync(token: unknown, payload: CrispMemberPayload | null) {
       if (disposed) return
@@ -274,18 +272,29 @@ const crispTravelAvoidanceRoutes = new Set([
   '/product/local-guide',
   '/product/dedicated-concierge-consulting-assistance'
 ])
+const crispEncounterAvoidanceRoutes = new Set([
+  '/product/beijing-basic-health-checkup',
+  '/product/beijing-calligraphy-ink-brush',
+  '/product/beijing-dental-cleaning',
+  '/product/beijing-dumpling-master-class',
+  '/product/beijing-eye-exam-custom-glasses',
+  '/product/beijing-gongfu-tea-ceremony',
+  '/product/beijing-tcm-pulse-acupuncture',
+  '/product/beijing-temple-of-heaven-tai-chi',
+  '/product/xian-biang-biang-noodles',
+  '/product/xian-direct-moxibustion',
+  '/product/xian-hanfu-city-wall-walk',
+  '/product/xian-herbal-foot-soak-massage',
+  '/product/xian-herbal-market-walk',
+  '/product/xian-tang-dynasty-tea-ritual',
+  '/product/xian-tcm-pulse-acupuncture',
+  '/product/xian-terracotta-clay-craft'
+])
 
 export const crispBottomAvoidance = (path: string) => {
   const normalized = path.replace(/\/+$/, '')
   if (crispTravelAvoidanceRoutes.has(normalized)) return 'travel'
-  if (/^\/product\/(?:beijing|xian)-/.test(normalized)) return 'encounter'
+  if (crispEncounterAvoidanceRoutes.has(normalized)) return 'encounter'
   if (normalized === '/wish') return 'wish'
   return undefined
-}
-
-export const crispBottomAvoidanceOffset = (path: string, width: number) => {
-  const avoidance = crispBottomAvoidance(path)
-  if (avoidance === 'travel' || avoidance === 'encounter') return width <= 900 ? 'calc(188px + env(safe-area-inset-bottom))' : '104px'
-  if (avoidance === 'wish' && width <= 650) return 'calc(112px + env(safe-area-inset-bottom))'
-  return '26px'
 }
