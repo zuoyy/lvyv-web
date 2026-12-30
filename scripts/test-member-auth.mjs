@@ -101,10 +101,50 @@ test('缺少凭证时在请求前引导登录', async () => {
 })
 
 test('Crisp 静默会员资料拉取遇到 401 不清 Cookie 或跳转登录', async () => {
-  const { auth, token, redirects } = setup({ fetch: () => rejected(unauthorized()) })
+  const { auth, token, redirects, calls } = setup({ fetch: () => rejected(unauthorized()) })
   await assert.rejects(auth.loadMember({ silentAuthError: true }), { code: 401 })
+  assert.equal(calls[0].options.method, 'POST')
   assert.equal(token.value, 'expired-session')
   assert.equal(redirects.length, 0)
+})
+
+test('默认与静默 loadMember 均通过 POST /auth/info', async () => {
+  const profile = { id: 7, email: 'member@example.com', timezoneMode: 1 }
+  for (const options of [undefined, { silentAuthError: true }]) {
+    const { auth, calls } = setup({ fetch: () => ({ code: 200, data: profile }) })
+    await auth.loadMember(options)
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0].url, '/auth/info')
+    assert.equal(calls[0].options.method, 'POST')
+  }
+})
+
+test('纯静默会员资料请求遇 401 或 500 不清会话、不跳转也不污染 profileError', async () => {
+  for (const error of [unauthorized(), { response: { status: 500, _data: { msg: 'Unavailable' } } }]) {
+    const { auth, token, redirects } = setup({ fetch: () => rejected(error) })
+    auth.profileError.value = 'existing account message'
+    await assert.rejects(auth.loadMember({ silentAuthError: true }))
+    assert.equal(token.value, 'expired-session')
+    assert.equal(redirects.length, 0)
+    assert.equal(auth.profileError.value, 'existing account message')
+  }
+})
+
+test('静默 /auth/info 在飞时被严格调用升级，共享一次 POST 且 401 仍清会话并跳转', async () => {
+  let rejectRequest
+  const { auth, token, calls, redirects } = setup({ fetch: () => new Promise((_, reject) => { rejectRequest = reject }) })
+  auth.profileError.value = ''
+  const silentRequest = auth.loadMember({ silentAuthError: true })
+  const strictRequest = auth.loadMember()
+  assert.equal(strictRequest, silentRequest)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].options.method, 'POST')
+  rejectRequest(unauthorized())
+  const results = await Promise.allSettled([silentRequest, strictRequest])
+  assert.ok(results.every(result => result.status === 'rejected'))
+  assert.equal(token.value, null)
+  assert.equal(redirects.length, 1)
+  assert.match(auth.profileError.value, /session has expired/i)
 })
 
 test('旧请求的 401 不会清除新会话或再次跳转', async () => {

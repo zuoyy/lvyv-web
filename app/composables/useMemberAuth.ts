@@ -1,6 +1,12 @@
 // In-flight state belongs to a Nuxt app and is never shared between SSR users.
 const accountRequests = new WeakMap<object, Map<string, Promise<unknown>>>()
-const memberRequests = new WeakMap<object, { token: string; promise: Promise<MemberProfile | null> }>()
+interface MemberRequest {
+  token: string
+  promise: Promise<MemberProfile | null>
+  silent: boolean
+  upgradedToStrict: boolean
+}
+const memberRequests = new WeakMap<object, MemberRequest>()
 const loginRedirects = new WeakMap<object, Promise<void>>()
 
 interface ApiResult<T> { code: number; msg?: string; data: T }
@@ -87,7 +93,8 @@ export const useMemberAuth = () => {
   }
 
   const executeRequest = async <T>(path: string, body: Record<string, unknown> | undefined,
-    method: 'GET' | 'POST' | 'PUT' | 'DELETE', authenticated: boolean, timeout?: number, silentAuthError = false) => {
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE', authenticated: boolean, timeout?: number,
+    silentAuthError: boolean | (() => boolean) = false) => {
     const requestToken = token.value
     try {
       if (authenticated && !requestToken) throw new ApiRequestError(401, 'Please sign in to continue.')
@@ -112,7 +119,8 @@ export const useMemberAuth = () => {
         || (error instanceof ApiRequestError ? error.code : 0) || status || 500)
       if (authenticated && (status === 401 || code === 401)) {
         // 旧会话的延迟响应不能清除用户刚刚重新登录取得的新凭证。
-        if (requestToken === token.value && !silentAuthError) {
+        const keepAuthErrorSilent = typeof silentAuthError === 'function' ? silentAuthError() : silentAuthError
+        if (requestToken === token.value && !keepAuthErrorSilent) {
           clearSession()
           await redirectToLogin()
         }
@@ -125,12 +133,13 @@ export const useMemberAuth = () => {
     }
   }
 
-  const request = <T>(path: string, body?: Record<string, unknown>, method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'POST'): Promise<T> => {
-    if (method !== 'GET') return executeRequest<T>(path, body, method, true)
+  const request = <T>(path: string, body?: Record<string, unknown>, method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'POST',
+    options: { silentAuthError?: boolean } = {}): Promise<T> => {
+    if (method !== 'GET') return executeRequest<T>(path, body, method, true, undefined, options.silentAuthError === true)
     const key = `${token.value}:${member.value?.locale}:${member.value?.timezone}:${path}`
     const existing = requests.get(key)
     if (existing) return existing as Promise<T>
-    const result = executeRequest<T>(path, body, method, true).finally(() => {
+    const result = executeRequest<T>(path, body, method, true, undefined, options.silentAuthError === true).finally(() => {
       if (requests.get(key) === result) requests.delete(key)
     })
     requests.set(key, result)
@@ -143,10 +152,19 @@ export const useMemberAuth = () => {
   const loadMember = (options: { silentAuthError?: boolean } = {}): Promise<MemberProfile | null> => {
     const session = token.value
     if (!session) { member.value = null; return Promise.resolve(null) }
+    const silent = options.silentAuthError === true
     const existing = memberRequests.get(app)
-    if (existing?.token === session) return existing.promise
-    profileError.value = ''
-    const promise = executeRequest<MemberProfile>('/auth/info', undefined, 'GET', true, undefined, options.silentAuthError === true).then((loaded) => {
+    if (existing?.token === session) {
+      if (!silent && existing.silent) {
+        existing.upgradedToStrict = true
+        profileError.value = ''
+      }
+      return existing.promise
+    }
+    if (!silent) profileError.value = ''
+    const entry: MemberRequest = { token: session, promise: Promise.resolve(null), silent, upgradedToStrict: false }
+    const promise = executeRequest<MemberProfile>('/auth/info', undefined, 'POST', true, undefined,
+      () => entry.silent && !entry.upgradedToStrict).then((loaded) => {
       if (token.value !== session || memberRequests.get(app)?.promise !== promise) return member.value
       member.value = loaded
       if (import.meta.client && loaded.timezoneMode === 0) {
@@ -159,12 +177,16 @@ export const useMemberAuth = () => {
       }
       return loaded
     }).catch((caught) => {
-      if (token.value === session) profileError.value = caught instanceof Error ? caught.message : 'Could not load your account.'
+      if ((!entry.silent || entry.upgradedToStrict)
+        && (token.value === session || (caught instanceof ApiRequestError && caught.code === 401))) {
+        profileError.value = caught instanceof Error ? caught.message : 'Could not load your account.'
+      }
       throw caught
     }).finally(() => {
       if (memberRequests.get(app)?.promise === promise) memberRequests.delete(app)
     })
-    memberRequests.set(app, { token: session, promise })
+    entry.promise = promise
+    memberRequests.set(app, entry)
     return promise
   }
 

@@ -1,35 +1,32 @@
 import {
   crispMemberPayload,
   crispBottomAvoidanceOffset,
-  createCrispSyncState,
-  crispSessionLoaded,
-  crispMemberCommands,
+  createCrispController,
+  createCrispPush,
   isCurrentCrispRequest,
   nextCrispRequestSequence,
-  normalizeCrispWebsiteId,
-  planCrispSync,
-  type CrispMemberPayload
+  normalizeCrispWebsiteId
 } from '~/utils/crisp'
 
 declare global {
   interface Window {
-    $crisp?: unknown[]
+    $crisp?: { push(command: unknown[]): unknown }
     CRISP_WEBSITE_ID?: string
   }
 }
 
 const CRISP_SCRIPT_SRC = 'https://client.crisp.chat/l.js'
 const CRISP_STYLE_ID = 'lvyv-crisp-layout'
-const CRISP_CONTAINER_INDEX = 950
+const CRISP_CONTAINER_INDEX = 1050
 
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig()
   const websiteId = normalizeCrispWebsiteId(config.public.crispWebsiteId)
   if (!websiteId) return
 
-  const crispQueue = (window.$crisp = window.$crisp || [])
   window.CRISP_WEBSITE_ID = websiteId
-  crispQueue.push(['config', 'container:index', [CRISP_CONTAINER_INDEX]])
+  const push = createCrispPush(() => window.$crisp, (queue) => { window.$crisp = queue })
+  push(['config', 'container:index', [CRISP_CONTAINER_INDEX]])
   if (!document.querySelector(`script[src="${CRISP_SCRIPT_SRC}"]`)) {
     const script = document.createElement('script')
     script.src = CRISP_SCRIPT_SRC
@@ -39,34 +36,20 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const auth = useMemberAuth()
   const route = useRoute()
-  const state = createCrispSyncState(auth.token.value)
+  let containerIndex = CRISP_CONTAINER_INDEX
   let loadingToken: string | null = null
-  let sessionLoadedRegistered = false
   let mobileQuery: MediaQueryList | null = null
   let tabletQuery: MediaQueryList | null = null
   let observedToken = auth.token.value
   let memberToken = auth.member.value ? observedToken : null
-  let sessionLoadedListener: (() => void) | null = null
-
-  const push = (command: unknown[]) => crispQueue.push(command)
-  const applyMember = (payload: CrispMemberPayload) => {
-    for (const command of crispMemberCommands(state.syncedMember, payload)) push(command)
-    state.syncedMember = payload
-    state.authenticatedSession = true
-  }
-  const flushAfterReset = () => {
-    const payload = crispSessionLoaded(state)
-    if (payload) applyMember(payload)
-  }
-  const ensureSessionLoadedListener = () => {
-    if (sessionLoadedRegistered) return
-    sessionLoadedRegistered = true
-    sessionLoadedListener = flushAfterReset
-    push(['on', 'session:loaded', sessionLoadedListener])
-  }
+  const controller = createCrispController(push, (index) => {
+    containerIndex = index
+    updateLayout()
+  }, auth.token.value)
+  const syncState = controller.state
   const syncAuth = async (allowLoad: boolean) => {
     const token = auth.token.value
-    const sequence = nextCrispRequestSequence(state)
+    const sequence = nextCrispRequestSequence(syncState)
     const requestToken = token
     if (token && allowLoad && !auth.member.value && loadingToken !== requestToken) {
       loadingToken = requestToken
@@ -74,16 +57,10 @@ export default defineNuxtPlugin((nuxtApp) => {
         if (loadingToken === requestToken) loadingToken = null
       }
       if (auth.token.value === requestToken && auth.member.value) memberToken = requestToken
-      if (!isCurrentCrispRequest(state, sequence, auth.token.value, requestToken)) return
+      if (!isCurrentCrispRequest(syncState, sequence, auth.token.value, requestToken)) return
     }
     const payload = token && memberToken === token ? crispMemberPayload(auth.member.value) : null
-    const transition = planCrispSync(state, token, payload)
-    if (transition.registerLoaded) ensureSessionLoadedListener()
-    transition.commands.forEach(push)
-    if (state.resetPending && payload) state.pendingMember = payload
-    if (!transition.commands.length && payload && state.syncedMember?.memberId === payload.memberId && !state.resetPending) {
-      state.syncedMember = payload
-    }
+    controller.sync(token, payload)
   }
 
   const updateLayout = () => {
@@ -95,9 +72,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       style.id = CRISP_STYLE_ID
       document.head.appendChild(style)
     }
-    style.textContent = `#crisp-chatbox, .crisp-client { z-index: ${CRISP_CONTAINER_INDEX} !important; } #crisp-chatbox [data-pop="minimized:open"] { bottom: ${offset} !important; z-index: ${CRISP_CONTAINER_INDEX} !important; }`
+    style.textContent = `#crisp-chatbox, .crisp-client { z-index: ${containerIndex} !important; } #crisp-chatbox[data-maximized="false"], #crisp-chatbox [data-maximized="false"] { bottom: ${offset} !important; z-index: ${containerIndex} !important; }`
   }
 
+  controller.initialize()
   mobileQuery = window.matchMedia('(max-width: 650px)')
   tabletQuery = window.matchMedia('(max-width: 900px)')
   const onMediaChange = () => updateLayout()
@@ -115,9 +93,18 @@ export default defineNuxtPlugin((nuxtApp) => {
   }, { immediate: true, deep: true })
   watch(() => route.path, updateLayout, { immediate: true })
   onNuxtReady(() => { void syncAuth(true) })
-  nuxtApp._scope.run(() => onScopeDispose(() => {
+  let cleaned = false
+  const cleanup = () => {
+    if (cleaned) return
+    cleaned = true
     mobileQuery?.removeEventListener('change', onMediaChange)
     tabletQuery?.removeEventListener('change', onMediaChange)
-    if (sessionLoadedListener) push(['off', 'session:loaded', sessionLoadedListener])
-  }))
+    document.getElementById(CRISP_STYLE_ID)?.remove()
+    controller.dispose()
+  }
+  const unmount = nuxtApp.vueApp.unmount.bind(nuxtApp.vueApp)
+  nuxtApp.vueApp.unmount = () => {
+    cleanup()
+    unmount()
+  }
 })

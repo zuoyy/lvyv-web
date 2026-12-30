@@ -58,6 +58,8 @@ export interface CrispSyncState {
   authenticatedSession: boolean
   pendingMember: CrispMemberPayload | null
   resetPending: boolean
+  lastLoadedSessionId: string | null
+  resetFromSessionId: string | null
   requestSequence: number
 }
 
@@ -67,6 +69,8 @@ export const createCrispSyncState = (token: unknown): CrispSyncState => ({
   authenticatedSession: false,
   pendingMember: null,
   resetPending: false,
+  lastLoadedSessionId: null,
+  resetFromSessionId: null,
   requestSequence: 0
 })
 
@@ -76,16 +80,22 @@ export const isCurrentCrispRequest = (state: CrispSyncState, sequence: number, t
   state.requestSequence === sequence && String(token || '') === String(expectedToken || '')
 
 export const crispSessionResetStarted = (state: CrispSyncState, payload: CrispMemberPayload | null) => {
+  state.resetFromSessionId = state.lastLoadedSessionId
   state.pendingMember = payload
   state.resetPending = true
   state.syncedMember = null
   state.authenticatedSession = false
 }
 
-export const crispSessionLoaded = (state: CrispSyncState) => {
+export const crispSessionLoaded = (state: CrispSyncState, sessionId: unknown) => {
+  const id = typeof sessionId === 'string' || typeof sessionId === 'number' ? String(sessionId) : ''
+  if (!id) return null
+  state.lastLoadedSessionId = id
+  if (!state.resetPending || (state.resetFromSessionId !== null && id === state.resetFromSessionId)) return null
   const payload = state.pendingMember
   state.pendingMember = null
   state.resetPending = false
+  state.resetFromSessionId = null
   return payload
 }
 
@@ -107,21 +117,80 @@ export const planCrispSync = (state: CrispSyncState, token: unknown, payload: Cr
   if (reset) {
     crispSessionResetStarted(state, nextToken ? payload : null)
     commands.push(['do', 'session:reset'])
-    return { commands, registerLoaded: true }
+    return { commands }
   }
   if (!nextToken) {
     if (state.resetPending) state.pendingMember = null
-    return { commands, registerLoaded: false }
+    return { commands }
   }
   if (state.resetPending) {
     state.pendingMember = payload
-    return { commands, registerLoaded: false }
+    return { commands }
   }
-  if (!payload) return { commands, registerLoaded: false }
+  if (!payload) return { commands }
   commands.push(...crispMemberCommands(state.syncedMember, payload))
   state.syncedMember = payload
   state.authenticatedSession = true
-  return { commands, registerLoaded: false }
+  return { commands }
+}
+
+export type CrispQueue = { push(command: unknown[]): unknown }
+
+export const createCrispPush = (getQueue: () => unknown, setQueue: (queue: unknown[]) => void) => (command: unknown[]) => {
+  let queue = getQueue() as CrispQueue | null | undefined
+  if (!queue || typeof queue.push !== 'function') {
+    queue = [] as unknown as CrispQueue
+    setQueue(queue as unknown as unknown[])
+  }
+  queue.push(command)
+}
+
+export const createCrispController = (
+  push: (command: unknown[]) => void,
+  onContainerIndex: (index: number) => void = () => {},
+  initialToken: unknown = null
+) => {
+  const state = createCrispSyncState(initialToken)
+  let initialized = false
+  let disposed = false
+  let containerIndex = 1050
+  const setIndex = (index: number) => {
+    containerIndex = index
+    onContainerIndex(index)
+    push(['config', 'container:index', [index]])
+  }
+  const onSessionLoaded = (sessionId: unknown) => {
+    const payload = crispSessionLoaded(state, sessionId)
+    if (!payload) return
+    for (const command of crispMemberCommands(state.syncedMember, payload)) push(command)
+    state.syncedMember = payload
+    state.authenticatedSession = true
+  }
+  const onChatOpened = () => setIndex(1150)
+  const onChatClosed = () => setIndex(1050)
+  return {
+    state,
+    get containerIndex() { return containerIndex },
+    initialize() {
+      if (initialized || disposed) return
+      initialized = true
+      push(['on', 'session:loaded', onSessionLoaded])
+      push(['on', 'chat:opened', onChatOpened])
+      push(['on', 'chat:closed', onChatClosed])
+    },
+    sync(token: unknown, payload: CrispMemberPayload | null) {
+      const transition = planCrispSync(state, token, payload)
+      transition.commands.forEach(push)
+      return transition
+    },
+    dispose() {
+      if (!initialized || disposed) return
+      disposed = true
+      push(['off', 'session:loaded'])
+      push(['off', 'chat:opened'])
+      push(['off', 'chat:closed'])
+    }
+  }
 }
 
 const crispTravelAvoidanceRoutes = new Set([

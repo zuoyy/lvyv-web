@@ -5,6 +5,8 @@ import {
   crispMemberPayload,
   crispBottomAvoidanceOffset,
   crispNeedsMobileBottomAvoidance,
+  createCrispController,
+  createCrispPush,
   createCrispSyncState,
   crispSessionLoaded,
   crispSessionResetStarted,
@@ -58,10 +60,14 @@ test('切号 reset 等待 session:loaded 才释放待同步资料', () => {
   const state = createCrispSyncState('token-a')
   state.authenticatedSession = true
   const next = crispMemberPayload({ id: 2, email: 'next@example.com' })
+  state.lastLoadedSessionId = 'sess_1'
   crispSessionResetStarted(state, next)
   assert.equal(state.resetPending, true)
   assert.equal(state.syncedMember, null)
-  assert.equal(crispSessionLoaded(state), next)
+  assert.equal(state.resetFromSessionId, 'sess_1')
+  assert.equal(crispSessionLoaded(state, 'sess_1'), null)
+  assert.equal(state.pendingMember, next)
+  assert.equal(crispSessionLoaded(state, 'sess_2'), next)
   assert.equal(state.resetPending, false)
 })
 
@@ -75,7 +81,66 @@ test('切号过程中只保留最新待同步账号，登出会清除挂起账�
   assert.equal(state.pendingMember, second)
   planCrispSync(state, null, null)
   assert.equal(state.pendingMember, null)
-  assert.equal(crispSessionLoaded(state), null)
+  assert.equal(crispSessionLoaded(state, 'sess_2'), null)
+})
+
+test('Crisp 队列被 l.js 替换后会员同步与登出 reset 都动态写入新运行时对象', () => {
+  let queue = []
+  const replaceQueue = createCrispPush(() => queue, value => { queue = value })
+  const controller = createCrispController(replaceQueue, () => {}, 'token-a')
+  controller.initialize()
+  const listeners = new Map(queue.filter(command => command[0] === 'on').map(command => [command[1], command[2]]))
+  listeners.get('session:loaded')('sess_1')
+  controller.sync('token-a', crispMemberPayload({ id: 'A', email: 'a@example.com' }))
+
+  const runtimeCommands = []
+  queue = { push(command) { runtimeCommands.push(command) } }
+  controller.sync('token-b', crispMemberPayload({ id: 'B', email: 'b@example.com' }))
+  assert.ok(runtimeCommands.some(command => command[0] === 'do' && command[1] === 'session:reset'))
+  assert.equal(runtimeCommands.some(command => command[0] === 'set' && command[2]?.[0] === 'b@example.com'), false)
+  listeners.get('session:loaded')('sess_2')
+  assert.ok(runtimeCommands.some(command => command[0] === 'set' && command[2]?.[0] === 'b@example.com'))
+  controller.sync(null, null)
+  assert.equal(runtimeCommands.filter(command => command[0] === 'do' && command[1] === 'session:reset').length, 2)
+})
+
+test('切号先 reset，旧 session:loaded 不写入新账号，直到新会话加载后同步', () => {
+  const commands = []
+  const controller = createCrispController(command => commands.push(command), () => {}, 'token-a')
+  controller.initialize()
+  const onSessionLoaded = commands.find(command => command[0] === 'on' && command[1] === 'session:loaded')[2]
+  onSessionLoaded('sess_1')
+  controller.sync('token-a', crispMemberPayload({ id: 'A', email: 'a@example.com' }))
+  const memberB = crispMemberPayload({ id: 'B', email: 'b@example.com' })
+  const start = commands.length
+  controller.sync('token-b', memberB)
+  assert.deepEqual(commands[start], ['do', 'session:reset'])
+  assert.equal(commands.slice(start + 1).some(command => command[0] === 'set' && command[2]?.[0] === 'b@example.com'), false)
+  onSessionLoaded('sess_1')
+  assert.equal(commands.slice(start + 1).some(command => command[0] === 'set' && command[2]?.[0] === 'b@example.com'), false)
+  onSessionLoaded('sess_2')
+  assert.ok(commands.slice(start + 1).some(command => command[0] === 'set' && command[2]?.[0] === 'b@example.com'))
+})
+
+test('聊天展开/收起切换 Crisp 层级，销毁只发出双参数 off', () => {
+  const commands = []
+  const indexes = []
+  const controller = createCrispController(command => commands.push(command), index => indexes.push(index))
+  controller.initialize()
+  controller.initialize()
+  assert.equal(commands.filter(command => command[0] === 'on').length, 3)
+  const handlers = new Map(commands.filter(command => command[0] === 'on').map(command => [command[1], command[2]]))
+  handlers.get('chat:opened')()
+  handlers.get('chat:closed')()
+  assert.deepEqual(indexes, [1150, 1050])
+  assert.deepEqual(commands.filter(command => command[0] === 'config' && command[1] === 'container:index'), [
+    ['config', 'container:index', [1150]],
+    ['config', 'container:index', [1050]]
+  ])
+  controller.dispose()
+  assert.deepEqual(commands.filter(command => command[0] === 'off'), [
+    ['off', 'session:loaded'], ['off', 'chat:opened'], ['off', 'chat:closed']
+  ])
 })
 
 test('异步会员拉取只接纳最新序号且 token 未变化的结果', () => {
