@@ -19,7 +19,8 @@ export const normalizeCrispWebsiteId = (value: unknown) => {
   return id === 'false' ? '' : id
 }
 
-export const isCrispLauncherVisible = (scrollY: number, chatActive: boolean) => scrollY > 620 && !chatActive
+export const isCrispLauncherVisible = (scrollY: number, chatActive: boolean, _opening = false, unreadCount = 0) =>
+  !chatActive && (scrollY > 620 || unreadCount > 0)
 
 export const isValidCrispEmail = (value: unknown) => {
   const email = String(value ?? '').trim()
@@ -153,20 +154,33 @@ export const createCrispPush = (getQueue: () => unknown, setQueue: (queue: unkno
 export const createCrispController = (
   push: (command: unknown[]) => void,
   onChatActive: (active: boolean) => void = () => {},
-  initialToken: unknown = null
+  initialToken: unknown = null,
+  onChatState: (state: { active: boolean, opening: boolean, unreadCount: number }) => void = () => {},
+  beforeOpen: () => void = () => {}
 ) => {
   const state = createCrispSyncState(initialToken)
   let initialized = false
   let disposed = false
   let chatActive = false
+  let opening = false
+  let unreadCount = 0
+  let openTimer: ReturnType<typeof setTimeout> | null = null
+  const emitState = () => onChatState({ active: chatActive, opening, unreadCount })
   const setChatActive = (active: boolean) => {
     chatActive = active
     onChatActive(active)
+    emitState()
+  }
+  const setOpening = (value: boolean) => { opening = value; emitState() }
+  const clearOpenTimer = () => {
+    if (openTimer) clearTimeout(openTimer)
+    openTimer = null
   }
   const setIndex = (index: number) => {
     push(['config', 'container:index', [index]])
   }
   const onSessionLoaded = (sessionId: unknown) => {
+    if (disposed) return
     const payload = crispSessionLoaded(state, sessionId)
     if (!payload) return
     for (const command of crispMemberCommands(state.syncedMember, payload)) push(command)
@@ -174,11 +188,24 @@ export const createCrispController = (
     state.authenticatedSession = true
   }
   const onChatOpened = () => {
+    if (disposed) return
+    clearOpenTimer()
+    setOpening(false)
+    unreadCount = 0
     setIndex(1150)
     setChatActive(true)
   }
+  const onMessageReceived = () => {
+    if (disposed || chatActive) return
+    unreadCount += 1
+    push(['do', 'chat:hide'])
+    emitState()
+  }
   const hideChat = () => push(['do', 'chat:hide'])
   const onChatClosed = () => {
+    if (disposed) return
+    clearOpenTimer()
+    setOpening(false)
     hideChat()
     setIndex(1050)
     setChatActive(false)
@@ -188,19 +215,42 @@ export const createCrispController = (
     initialize() {
       if (initialized || disposed) return
       initialized = true
-      setIndex(1050)
+      push(['do', 'chat:close'])
       hideChat()
+      setIndex(1050)
       push(['on', 'session:loaded', onSessionLoaded])
       push(['on', 'chat:opened', onChatOpened])
       push(['on', 'chat:closed', onChatClosed])
+      push(['on', 'message:received', onMessageReceived])
+      emitState()
     },
     openChat() {
-      if (!initialized || disposed || chatActive) return
-      setChatActive(true)
+      if (!initialized || disposed || chatActive || opening) return
+      beforeOpen()
+      setIndex(1150)
+      unreadCount = 0
+      setOpening(true)
       push(['do', 'chat:show'])
       push(['do', 'chat:open'])
+      openTimer = setTimeout(() => {
+        if (disposed || !opening || chatActive) return
+        setOpening(false)
+        setChatActive(false)
+        hideChat()
+        setIndex(1050)
+      }, 5000)
+    },
+    scriptFailed() {
+      if (disposed) return
+      clearOpenTimer()
+      if (!opening) return
+      setOpening(false)
+      setChatActive(false)
+      hideChat()
+      setIndex(1050)
     },
     sync(token: unknown, payload: CrispMemberPayload | null) {
+      if (disposed) return
       const transition = planCrispSync(state, token, payload)
       transition.commands.forEach(push)
       return transition
@@ -208,9 +258,11 @@ export const createCrispController = (
     dispose() {
       if (!initialized || disposed) return
       disposed = true
+      clearOpenTimer()
       push(['off', 'session:loaded'])
       push(['off', 'chat:opened'])
       push(['off', 'chat:closed'])
+      push(['off', 'message:received'])
     }
   }
 }
@@ -226,6 +278,14 @@ const crispTravelAvoidanceRoutes = new Set([
 export const crispBottomAvoidance = (path: string) => {
   const normalized = path.replace(/\/+$/, '')
   if (crispTravelAvoidanceRoutes.has(normalized)) return 'travel'
+  if (/^\/product\/(?:beijing|xian)-/.test(normalized)) return 'encounter'
   if (normalized === '/wish') return 'wish'
   return undefined
+}
+
+export const crispBottomAvoidanceOffset = (path: string, width: number) => {
+  const avoidance = crispBottomAvoidance(path)
+  if (avoidance === 'travel' || avoidance === 'encounter') return width <= 900 ? 'calc(188px + env(safe-area-inset-bottom))' : '104px'
+  if (avoidance === 'wish' && width <= 650) return 'calc(112px + env(safe-area-inset-bottom))'
+  return '26px'
 }

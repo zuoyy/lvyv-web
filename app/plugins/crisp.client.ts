@@ -24,15 +24,34 @@ export default defineNuxtPlugin((nuxtApp) => {
   const push = createCrispPush(() => window.$crisp, (queue) => { window.$crisp = queue })
   const auth = useMemberAuth()
   const chatActive = ref(false)
-  const controller = createCrispController(push, active => { chatActive.value = active }, auth.token.value)
-  controller.initialize()
-
-  if (!document.querySelector(`script[src="${CRISP_SCRIPT_SRC}"]`)) {
-    const script = document.createElement('script')
+  const chatOpening = ref(false)
+  const unreadCount = ref(0)
+  let script: HTMLScriptElement | null = null
+  const loadCrispScript = () => {
+    if (document.querySelector(`script[src="${CRISP_SCRIPT_SRC}"]`)) return
+    script = document.createElement('script')
     script.src = CRISP_SCRIPT_SRC
     script.async = true
+    script.onerror = () => {
+      script?.remove()
+      script = null
+      controller.scriptFailed()
+    }
     document.head.appendChild(script)
   }
+  const controller = createCrispController(
+    push,
+    active => { chatActive.value = active },
+    auth.token.value,
+    state => {
+      chatActive.value = state.active
+      chatOpening.value = state.opening
+      unreadCount.value = state.unreadCount
+    },
+    loadCrispScript
+  )
+  controller.initialize()
+  loadCrispScript()
 
   let loadingToken: string | null = null
   let observedToken = auth.token.value
@@ -76,5 +95,5 @@ export default defineNuxtPlugin((nuxtApp) => {
     cleanup()
     unmount()
   }
-  return { provide: { crispChat: { active: readonly(chatActive), open: controller.openChat } } }
+  return { provide: { crispChat: { active: readonly(chatActive), opening: readonly(chatOpening), unreadCount: readonly(unreadCount), open: controller.openChat } } }
 })
