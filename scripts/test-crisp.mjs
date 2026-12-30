@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   crispMemberCommands,
   crispMemberPayload,
-  crispBottomAvoidanceOffset,
-  crispNeedsMobileBottomAvoidance,
+  crispBottomAvoidance,
   createCrispController,
   createCrispPush,
   createCrispSyncState,
   crispSessionLoaded,
   crispSessionResetStarted,
   isCurrentCrispRequest,
+  isCrispLauncherVisible,
   normalizeCrispWebsiteId,
   nextCrispRequestSequence,
   planCrispSync,
@@ -22,6 +23,8 @@ test('配置默认值支持空字符串关闭并清理空白', () => {
   assert.equal(normalizeCrispWebsiteId('   '), '')
   assert.equal(normalizeCrispWebsiteId(undefined), '')
   assert.equal(normalizeCrispWebsiteId(false), '')
+  assert.equal(normalizeCrispWebsiteId(' false '), '')
+  assert.equal(normalizeCrispWebsiteId(''), '')
   assert.equal(normalizeCrispWebsiteId(null), '')
 })
 
@@ -122,23 +125,37 @@ test('切号先 reset，旧 session:loaded 不写入新账号，直到新会话�
   assert.ok(commands.slice(start + 1).some(command => command[0] === 'set' && command[2]?.[0] === 'b@example.com'))
 })
 
-test('聊天展开/收起切换 Crisp 层级，销毁只发出双参数 off', () => {
+test('先隐藏原生入口；SDK 就绪前可排队打开，关闭后恢复入口和层级', () => {
   const commands = []
-  const indexes = []
-  const controller = createCrispController(command => commands.push(command), index => indexes.push(index))
+  let queue = commands
+  let chatActive = false
+  const push = createCrispPush(() => queue, value => { queue = value })
+  const controller = createCrispController(push, active => { chatActive = active })
   controller.initialize()
   controller.initialize()
+  assert.deepEqual(commands.slice(0, 2), [['config', 'container:index', [1050]], ['do', 'chat:hide']])
   assert.equal(commands.filter(command => command[0] === 'on').length, 3)
   const handlers = new Map(commands.filter(command => command[0] === 'on').map(command => [command[1], command[2]]))
+  assert.equal(isCrispLauncherVisible(621, chatActive), true)
+  controller.openChat()
+  controller.openChat()
+  assert.deepEqual(commands.slice(5), [['do', 'chat:show'], ['do', 'chat:open']])
+  assert.equal(isCrispLauncherVisible(621, chatActive), false)
+  const runtime = []
+  queue = { push: command => runtime.push(command) }
   handlers.get('chat:opened')()
+  assert.equal(isCrispLauncherVisible(621, chatActive), false)
   handlers.get('chat:closed')()
-  assert.deepEqual(indexes, [1150, 1050])
-  assert.deepEqual(commands.filter(command => command[0] === 'config' && command[1] === 'container:index'), [
+  assert.equal(isCrispLauncherVisible(620, chatActive), false)
+  assert.equal(isCrispLauncherVisible(621, chatActive), true)
+  assert.deepEqual(runtime, [
     ['config', 'container:index', [1150]],
+    ['do', 'chat:hide'],
     ['config', 'container:index', [1050]]
   ])
   controller.dispose()
-  assert.deepEqual(commands.filter(command => command[0] === 'off'), [
+  controller.openChat()
+  assert.deepEqual(runtime.slice(3), [
     ['off', 'session:loaded'], ['off', 'chat:opened'], ['off', 'chat:closed']
   ])
 })
@@ -152,17 +169,32 @@ test('异步会员拉取只接纳最新序号且 token 未变化的结果', () =
   assert.equal(isCurrentCrispRequest(state, latest, 'token-a', 'token-a'), true)
 })
 
-test('移动端底栏避让路由覆盖 Wish 和旅行服务页', () => {
-  for (const path of ['/wish', '/wish/', '/product/flights-hotels', '/product/airport-pickup', '/product/private-charter', '/product/local-guide', '/product/dedicated-concierge-consulting-assistance']) {
-    assert.equal(crispNeedsMobileBottomAvoidance(path), true, path)
-  }
-  assert.equal(crispNeedsMobileBottomAvoidance('/checkout'), false)
-  assert.equal(crispNeedsMobileBottomAvoidance('/about'), false)
-  assert.equal(crispBottomAvoidanceOffset('/wish', 390), 'calc(112px + env(safe-area-inset-bottom))')
-  assert.equal(crispBottomAvoidanceOffset('/wish', 768), '20px')
+test('按钮按路由匹配底栏，并用 CSS 断点和安全区控制偏移', () => {
   for (const path of ['/product/flights-hotels', '/product/airport-pickup', '/product/private-charter', '/product/local-guide', '/product/dedicated-concierge-consulting-assistance']) {
-    assert.equal(crispBottomAvoidanceOffset(path, 390), 'calc(188px + env(safe-area-inset-bottom))', `${path} mobile`)
-    assert.equal(crispBottomAvoidanceOffset(path, 768), 'calc(188px + env(safe-area-inset-bottom))', `${path} tablet`)
-    assert.equal(crispBottomAvoidanceOffset(path, 1280), '104px', `${path} desktop`)
+    assert.equal(crispBottomAvoidance(path), 'travel', path)
+    assert.equal(crispBottomAvoidance(`${path}/`), 'travel', path)
   }
+  assert.equal(crispBottomAvoidance('/wish'), 'wish')
+  assert.equal(crispBottomAvoidance('/wish/'), 'wish')
+  for (const path of ['/', '/checkout', '/about', '/product/flights-hotels/other']) {
+    assert.equal(crispBottomAvoidance(path), undefined, path)
+  }
+  const launcher = readFileSync(new URL('../app/components/common/CrispChatLauncher.vue', import.meta.url), 'utf8')
+  assert.match(launcher, /:data-avoidance="avoidance"/)
+  assert.match(launcher, /right: 26px;\s*bottom: 26px;\s*z-index: 1050;/)
+  assert.match(launcher, /@media \(max-width: 680px\)\s*\{\s*\.crisp-chat-launcher \{ right: 14px; bottom: 14px; padding: 12px; \}/)
+  assert.match(launcher, /\[data-avoidance='travel'\] \{ bottom: 104px; \}/)
+  assert.match(launcher, /@media \(max-width: 900px\)\s*\{\s*\.crisp-chat-launcher\[data-avoidance='travel'\] \{ bottom: calc\(188px \+ env\(safe-area-inset-bottom\)\); \}/)
+  assert.match(launcher, /@media \(max-width: 650px\)\s*\{\s*\.crisp-chat-launcher\[data-avoidance='wish'\] \{ bottom: calc\(112px \+ env\(safe-area-inset-bottom\)\); \}/)
+})
+
+test('全局按钮仅在客户端启用 Crisp 时挂载，隐藏时不可交互', () => {
+  const app = readFileSync(new URL('../app/app.vue', import.meta.url), 'utf8')
+  const launcher = readFileSync(new URL('../app/components/common/CrispChatLauncher.vue', import.meta.url), 'utf8')
+  assert.match(app, /<\/NuxtLayout>\s*<ClientOnly>\s*<CrispChatLauncher v-if="crispEnabled"\s*\/>\s*<\/ClientOnly>/)
+  assert.match(app, /crispEnabled = Boolean\(normalizeCrispWebsiteId\(useRuntimeConfig\(\).public.crispWebsiteId\)\)/)
+  assert.match(launcher, /<button\s+type="button"[\s\S]*?:disabled="!visible"[\s\S]*?@click="\$crispChat.open"/)
+  assert.equal(isCrispLauncherVisible(0, false), false)
+  assert.equal(isCrispLauncherVisible(620, false), false)
+  assert.equal(isCrispLauncherVisible(621, false), true)
 })

@@ -14,7 +14,12 @@ export interface CrispMemberPayload {
   memberId: string
 }
 
-export const normalizeCrispWebsiteId = (value: unknown) => typeof value === 'string' ? value.trim() : ''
+export const normalizeCrispWebsiteId = (value: unknown) => {
+  const id = typeof value === 'string' ? value.trim() : ''
+  return id === 'false' ? '' : id
+}
+
+export const isCrispLauncherVisible = (scrollY: number, chatActive: boolean) => scrollY > 620 && !chatActive
 
 export const isValidCrispEmail = (value: unknown) => {
   const email = String(value ?? '').trim()
@@ -147,16 +152,18 @@ export const createCrispPush = (getQueue: () => unknown, setQueue: (queue: unkno
 
 export const createCrispController = (
   push: (command: unknown[]) => void,
-  onContainerIndex: (index: number) => void = () => {},
+  onChatActive: (active: boolean) => void = () => {},
   initialToken: unknown = null
 ) => {
   const state = createCrispSyncState(initialToken)
   let initialized = false
   let disposed = false
-  let containerIndex = 1050
+  let chatActive = false
+  const setChatActive = (active: boolean) => {
+    chatActive = active
+    onChatActive(active)
+  }
   const setIndex = (index: number) => {
-    containerIndex = index
-    onContainerIndex(index)
     push(['config', 'container:index', [index]])
   }
   const onSessionLoaded = (sessionId: unknown) => {
@@ -166,17 +173,32 @@ export const createCrispController = (
     state.syncedMember = payload
     state.authenticatedSession = true
   }
-  const onChatOpened = () => setIndex(1150)
-  const onChatClosed = () => setIndex(1050)
+  const onChatOpened = () => {
+    setIndex(1150)
+    setChatActive(true)
+  }
+  const hideChat = () => push(['do', 'chat:hide'])
+  const onChatClosed = () => {
+    hideChat()
+    setIndex(1050)
+    setChatActive(false)
+  }
   return {
     state,
-    get containerIndex() { return containerIndex },
     initialize() {
       if (initialized || disposed) return
       initialized = true
+      setIndex(1050)
+      hideChat()
       push(['on', 'session:loaded', onSessionLoaded])
       push(['on', 'chat:opened', onChatOpened])
       push(['on', 'chat:closed', onChatClosed])
+    },
+    openChat() {
+      if (!initialized || disposed || chatActive) return
+      setChatActive(true)
+      push(['do', 'chat:show'])
+      push(['do', 'chat:open'])
     },
     sync(token: unknown, payload: CrispMemberPayload | null) {
       const transition = planCrispSync(state, token, payload)
@@ -201,19 +223,9 @@ const crispTravelAvoidanceRoutes = new Set([
   '/product/dedicated-concierge-consulting-assistance'
 ])
 
-const normalizeCrispPath = (path: string) => {
-  const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path
-  return normalized
-}
-
-export const crispNeedsMobileBottomAvoidance = (path: string) => {
-  const normalized = normalizeCrispPath(path)
-  return normalized === '/wish' || crispTravelAvoidanceRoutes.has(normalized)
-}
-
-export const crispBottomAvoidanceOffset = (path: string, width: number) => {
-  const normalized = normalizeCrispPath(path)
-  if (crispTravelAvoidanceRoutes.has(normalized)) return width <= 900 ? 'calc(188px + env(safe-area-inset-bottom))' : '104px'
-  if (normalized === '/wish' && width <= 650) return 'calc(112px + env(safe-area-inset-bottom))'
-  return '20px'
+export const crispBottomAvoidance = (path: string) => {
+  const normalized = path.replace(/\/+$/, '')
+  if (crispTravelAvoidanceRoutes.has(normalized)) return 'travel'
+  if (normalized === '/wish') return 'wish'
+  return undefined
 }

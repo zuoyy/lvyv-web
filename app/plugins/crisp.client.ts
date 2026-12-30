@@ -1,6 +1,5 @@
 import {
   crispMemberPayload,
-  crispBottomAvoidanceOffset,
   createCrispController,
   createCrispPush,
   isCurrentCrispRequest,
@@ -16,9 +15,6 @@ declare global {
 }
 
 const CRISP_SCRIPT_SRC = 'https://client.crisp.chat/l.js'
-const CRISP_STYLE_ID = 'lvyv-crisp-layout'
-const CRISP_CONTAINER_INDEX = 1050
-
 export default defineNuxtPlugin((nuxtApp) => {
   const config = useRuntimeConfig()
   const websiteId = normalizeCrispWebsiteId(config.public.crispWebsiteId)
@@ -26,7 +22,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   window.CRISP_WEBSITE_ID = websiteId
   const push = createCrispPush(() => window.$crisp, (queue) => { window.$crisp = queue })
-  push(['config', 'container:index', [CRISP_CONTAINER_INDEX]])
+  const auth = useMemberAuth()
+  const chatActive = ref(false)
+  const controller = createCrispController(push, active => { chatActive.value = active }, auth.token.value)
+  controller.initialize()
+
   if (!document.querySelector(`script[src="${CRISP_SCRIPT_SRC}"]`)) {
     const script = document.createElement('script')
     script.src = CRISP_SCRIPT_SRC
@@ -34,18 +34,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     document.head.appendChild(script)
   }
 
-  const auth = useMemberAuth()
-  const route = useRoute()
-  let containerIndex = CRISP_CONTAINER_INDEX
   let loadingToken: string | null = null
-  let mobileQuery: MediaQueryList | null = null
-  let tabletQuery: MediaQueryList | null = null
   let observedToken = auth.token.value
   let memberToken = auth.member.value ? observedToken : null
-  const controller = createCrispController(push, (index) => {
-    containerIndex = index
-    updateLayout()
-  }, auth.token.value)
   const syncState = controller.state
   const syncAuth = async (allowLoad: boolean) => {
     const token = auth.token.value
@@ -63,24 +54,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     controller.sync(token, payload)
   }
 
-  const updateLayout = () => {
-    const width = window.innerWidth
-    const offset = crispBottomAvoidanceOffset(route.path, width)
-    let style = document.getElementById(CRISP_STYLE_ID)
-    if (!style) {
-      style = document.createElement('style')
-      style.id = CRISP_STYLE_ID
-      document.head.appendChild(style)
-    }
-    style.textContent = `#crisp-chatbox, .crisp-client { z-index: ${containerIndex} !important; } #crisp-chatbox[data-maximized="false"], #crisp-chatbox [data-maximized="false"] { bottom: ${offset} !important; z-index: ${containerIndex} !important; }`
-  }
-
-  controller.initialize()
-  mobileQuery = window.matchMedia('(max-width: 650px)')
-  tabletQuery = window.matchMedia('(max-width: 900px)')
-  const onMediaChange = () => updateLayout()
-  mobileQuery.addEventListener('change', onMediaChange)
-  tabletQuery.addEventListener('change', onMediaChange)
   watch([auth.token, () => auth.member.value], ([token, member], [previousToken, previousMember]) => {
     if (token !== observedToken) {
       observedToken = token
@@ -91,15 +64,11 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (previousToken === undefined && token && member) memberToken = token
     void syncAuth(false)
   }, { immediate: true, deep: true })
-  watch(() => route.path, updateLayout, { immediate: true })
   onNuxtReady(() => { void syncAuth(true) })
   let cleaned = false
   const cleanup = () => {
     if (cleaned) return
     cleaned = true
-    mobileQuery?.removeEventListener('change', onMediaChange)
-    tabletQuery?.removeEventListener('change', onMediaChange)
-    document.getElementById(CRISP_STYLE_ID)?.remove()
     controller.dispose()
   }
   const unmount = nuxtApp.vueApp.unmount.bind(nuxtApp.vueApp)
@@ -107,4 +76,5 @@ export default defineNuxtPlugin((nuxtApp) => {
     cleanup()
     unmount()
   }
+  return { provide: { crispChat: { active: readonly(chatActive), open: controller.openChat } } }
 })
