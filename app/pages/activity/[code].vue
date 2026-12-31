@@ -14,6 +14,7 @@
       </div>
       <!-- 顶部：活动富文本内容 -->
       <section class="activity-top-section">
+        <h1 v-if="fallbackHeading" class="sr-only">{{ fallbackHeading }}</h1>
         <article class="activity-rich-content" v-html="renderedContent" />
       </section>
 
@@ -122,7 +123,7 @@
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
         </div>
-        <h2 class="empty-title">{{ unavailable ? labels.unavailableTitle : labels.errorTitle }}</h2>
+        <h1 class="empty-title">{{ unavailable ? labels.unavailableTitle : labels.errorTitle }}</h1>
         <p class="empty-desc">{{ unavailable ? labels.unavailableDescription : labels.errorDescription }}</p>
         <NuxtLink :to="homeUrl" class="empty-back-home">
           {{ labels.home }}
@@ -232,14 +233,25 @@ if (import.meta.server && !activity.value) {
   if (event) setResponseStatus(event, unavailable.value ? 404 : 503);
 }
 const canonicalUrl = ACTIVITY_ORIGIN + activityPath(activityCode);
-if (activity.value) {
+useHead(() => {
+  if (!activity.value) return {}
   const title = activity.value.shareTitle
   const path = activityPath(activityCode)
-  useHead({ script: [{ key: 'activity-jsonld', type: 'application/ld+json', innerHTML: serializeJsonLd([
-    webPageJsonLd(title, activity.value.shareDesc || title, path),
-    breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: 'Featured routes', path: '/luxury/featured-routes' }, { name: title, path }])
-  ]) }] })
-}
+  return {
+    script: [{
+      key: 'activity-jsonld',
+      type: 'application/ld+json',
+      innerHTML: serializeJsonLd([
+        webPageJsonLd(title, activity.value.shareDesc || title, path),
+        breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Featured routes', path: '/luxury/featured-routes' },
+          { name: title, path },
+        ]),
+      ]),
+    }],
+  }
+})
 const shareImageUrl = computed(() => new URL(activity.value?.shareImageUrl || '/images/common/logo.png', ACTIVITY_ORIGIN).href);
 
 const pageLanguage = computed(() => isChineseActivityLanguage(activity.value?.language) ? 'zh-CN' : 'en');
@@ -331,7 +343,7 @@ const renderedContent = computed(() => {
   }
 
   // 活动正文和会员页面共用主站域名，清洗包括旧活动和 Markdown 转换生成的 HTML。
-  return sanitizeHtml(html, {
+  const sanitized = sanitizeHtml(html, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'picture', 'source', 'video'],
     allowedAttributes: {
       a: ['href', 'title', 'target', 'rel'],
@@ -351,6 +363,25 @@ const renderedContent = computed(() => {
       a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }),
     },
   });
+
+  // 保证页面正文最多保留一个非空 H1；多余 H1 降级为 H2，仅含图片的 H1 转为普通块避免丢失内容。
+  let seenH1 = false;
+  return sanitized.replace(/<h1(\b[^>]*)>([\s\S]*?)<\/h1>/gi, (full, attrs, inner) => {
+    if (!stripHtml(inner)) {
+      return inner.trim() ? `<div>${inner}</div>` : '';
+    }
+    if (!seenH1) {
+      seenH1 = true;
+      return full;
+    }
+    return `<h2${attrs}>${inner}</h2>`;
+  });
+});
+
+const contentHasH1 = computed(() => /<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(renderedContent.value));
+const fallbackHeading = computed(() => {
+  if (!activity.value || contentHasH1.value) return '';
+  return (activity.value.shareTitle || labels.value.metaTitle).trim();
 });
 
 // 复制当前活动语言对应的联系方式，不使用其他渠道的号码兜底。

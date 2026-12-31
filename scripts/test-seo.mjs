@@ -78,6 +78,14 @@ test('404 的标题、正文和导航使用随 HTML 提供的字体，不依赖�
     assert.match(face, /font-display:\s*block/)
   }
 })
+test('旅游服务请求表单不注入重复 H1，发现文件包含核心入口', () => {
+  const engine = readFileSync('app/components/travel-services/form/engine.js', 'utf8')
+  assert.doesNotMatch(engine, /<h1\b/i)
+  const llms = readFileSync('public/llms.txt', 'utf8')
+  for (const url of ['https://www.lvyv.com/cities', 'https://www.lvyv.com/encounters', 'https://www.lvyv.com/wish', 'https://www.lvyv.com/about', 'https://www.lvyv.com/en/faq/']) {
+    assert.ok(llms.includes(url), url)
+  }
+})
 const origin = process.env.SEO_ORIGIN
 test('预发布 HTTP 状态、参数、错误页和隐私策略', {skip: !origin}, async()=>{
   const request = path => fetch(origin+path,{redirect:'manual'})

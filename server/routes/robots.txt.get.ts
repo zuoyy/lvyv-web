@@ -10,8 +10,7 @@ export default defineEventHandler((event) => {
       ''
     ].join('\n')
   }
-  return [
-    'User-agent: *',
+  const publicRules = [
     'Allow: /',
     'Disallow: /login',
     'Disallow: /login/',
@@ -25,6 +24,16 @@ export default defineEventHandler((event) => {
     'Disallow: /preview',
     'Disallow: /preview/',
     'Disallow: /web-api/',
+  ]
+  return [
+    'User-agent: *',
+    ...publicRules,
+    '',
+    'User-agent: OAI-SearchBot',
+    'User-agent: ChatGPT-User',
+    'User-agent: PerplexityBot',
+    'User-agent: ClaudeBot',
+    ...publicRules,
     '',
     'Sitemap: https://www.lvyv.com/sitemap.xml',
     ''

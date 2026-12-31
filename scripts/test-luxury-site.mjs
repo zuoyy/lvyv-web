@@ -161,7 +161,11 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         shareTitle: `Luxury ${code}`,
         shareDesc: 'Luxury activity fixture',
         shareImageUrl: '/images/common/logo.png',
-        contentHtml: `<p>Activity body ${code}</p>${code === 'published' ? '<img src="/images/common/logo.png" alt="Activity fixture" onerror="blocked-handler"><script>blocked-script</script><a href="javascript:blocked-link">Unsafe link</a>' : ''}`,
+        contentHtml: code === 'multi-h1'
+          ? '<h1>First heading</h1><p>Body</p><h1>Second heading</h1>'
+          : code === 'empty-h1'
+            ? '<h1><img src="/images/common/logo.png" alt="Poster"></h1>'
+            : `<p>Activity body ${code}</p>${code === 'published' ? '<img src="/images/common/logo.png" alt="Activity fixture" onerror="blocked-handler"><script>blocked-script</script><a href="javascript:blocked-link">Unsafe link</a>' : ''}`,
         staffList: [
           { id: 1, name: 'Travel Advisor', wechatId: 'lvyv-advisor', whatsapp: '+1 202 555 0123', email: 'advisor@example.com', qrcodeUrl: '/images/common/logo.png' },
           { id: 2, name: 'Second Advisor', wechatId: 'wechat-only', qrcodeUrl: '/images/common/logo.png' },
@@ -245,6 +249,18 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
       assert.match(html, /rel="canonical" href="https:\/\/www\.lvyv\.com\/activity\/published"/)
       assert.match(html, /property="og:url" content="https:\/\/www\.lvyv\.com\/activity\/published"/)
       assert.match(html, /property="og:image" content="https:\/\/www\.lvyv\.com\/images\/common\/logo.png"/)
+      assert.equal((html.match(/<h1\b/g) || []).length, 1)
+      assert.match(html, /<h1\b[^>]*class="sr-only"[^>]*>Luxury published<\/h1>/)
+
+      const multiH1Html = await (await request('/activity/multi-h1')).text()
+      assert.equal((multiH1Html.match(/<h1\b/g) || []).length, 1)
+      assert.match(multiH1Html, /<h1>First heading<\/h1>/)
+      assert.match(multiH1Html, /<h2>Second heading<\/h2>/)
+
+      const emptyH1Html = await (await request('/activity/empty-h1')).text()
+      assert.equal((emptyH1Html.match(/<h1\b/g) || []).length, 1)
+      assert.match(emptyH1Html, /<h1\b[^>]*class="sr-only"[^>]*>Luxury empty-h1<\/h1>/)
+      assert.match(emptyH1Html, /<img[^>]*alt="Poster"/)
       const css = html.match(/href="(\/_nuxt\/[^"?]+\.css)"/)
       if (css) assert.equal((await request(css[1])).status, 200)
       else assert.match(html, /<style[^>]*>[\s\S]*?\.activity-page-shell/)
@@ -375,6 +391,39 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
         }
         assert.match(html, /京公网安备11011302008211号/, path)
         assert.match(html, /京ICP备2026042546号-1/, path)
+      }
+    })
+
+    await t.test('公开核心页面均具备唯一标题、描述、单一 H1、规范链接与有效 JSON-LD', async () => {
+      const publicPaths = ['/', '/about', '/cities', '/encounters', '/wish', '/product/china-sim', '/campaigns/christmas', '/chengdu-pandas-and-tea', '/xian-terracotta-and-tang', '/luxury/featured-routes']
+      const seenTitles = new Set()
+      for (const path of publicPaths) {
+        const response = await request(path, 'www.lvyv.com')
+        assert.equal(response.status, 200, path)
+        const html = await response.text()
+        const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1]?.trim()
+        assert.ok(title, `missing title: ${path}`)
+        assert.ok(!seenTitles.has(title), `duplicate title on ${path}: ${title}`)
+        seenTitles.add(title)
+        assert.match(html, /<meta[^>]*name="description"[^>]*content="[^\s"][^"]*"/i, `missing description: ${path}`)
+        assert.equal((html.match(/<h1\b/gi) || []).length, 1, `expected single H1: ${path}`)
+        assert.ok(html.includes(`rel="canonical" href="https://www.lvyv.com${path}"`), `canonical mismatch: ${path}`)
+        const scripts = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
+        assert.ok(scripts.length >= 1, `missing JSON-LD: ${path}`)
+        const nodes = scripts.flatMap(match => {
+          const parsed = JSON.parse(match[1])
+          return Array.isArray(parsed) ? parsed : [parsed]
+        })
+        if (path === '/wish') {
+          assert.doesNotMatch(html, /name="robots" content="noindex/i)
+          assert.ok(nodes.some(node => node['@type'] === 'Organization'))
+          assert.ok(nodes.some(node => node['@type'] === 'WebPage'))
+          assert.ok(nodes.some(node => node['@type'] === 'BreadcrumbList'))
+        }
+        if (path === '/product/china-sim') {
+          assert.ok(nodes.some(node => node['@type'] === 'Product'))
+          assert.ok(nodes.some(node => node['@type'] === 'WebPage'))
+        }
       }
     })
 
@@ -548,6 +597,10 @@ test('实际 SSR 构建：活动、错误状态、域名隔离及分享信息', 
           assert.doesNotMatch(robots, /Sitemap:/)
         } else {
           assert.match(robots, /Sitemap: https:\/\/www\.lvyv\.com\/sitemap.xml/)
+          for (const bot of ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot']) {
+            assert.match(robots, new RegExp(`User-agent: ${bot}`))
+          }
+          assert.match(robots, /User-agent: ClaudeBot\nAllow: \/\nDisallow: \/login\n/)
         }
       }
     })

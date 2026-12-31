@@ -296,10 +296,29 @@
 <script setup lang="ts">
 import type { CatalogSku, CheckoutQuote } from '~/composables/useCommerce'
 
+const chinaSimTitle = 'China SIM Card · LVYV — Your First Connection in China'
+const chinaSimDescription = 'Order a physical China Unicom SIM card online with free in-person installation and passport verification.'
 useLvyvSeo({
-  title: 'China SIM Card · LVYV — Your First Connection in China',
-  description: 'Order a physical China Unicom SIM card online with free in-person installation and passport verification.',
+  title: chinaSimTitle,
+  description: chinaSimDescription,
   path: '/product/china-sim',
+  jsonLd: [
+    webPageJsonLd(chinaSimTitle, chinaSimDescription, '/product/china-sim'),
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Encounters', path: '/encounters' },
+      { name: 'China SIM Card', path: '/product/china-sim' },
+    ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: 'China SIM Card',
+      image: absoluteUrl('/images/common/logo.png'),
+      description: chinaSimDescription,
+      brand: { '@type': 'Brand', name: 'LVYV' },
+      url: absoluteUrl('/product/china-sim'),
+    },
+  ],
 })
 
 const productCode = 'CHINA-SIM'

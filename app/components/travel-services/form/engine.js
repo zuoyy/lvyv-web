@@ -586,9 +586,9 @@ export function mountServiceForm(root, line, locale, { restore, save, review }) 
   /* ================= build ================= */
   function formHead(L) {
     return (
-      '<div class="line-head"><div><h1>' +
+      '<div class="line-head"><div><h2>' +
       esc(L.label) +
-      '</h1><p>' +
+      '</h2><p>' +
       esc(L.one) +
       '</p></div><div class="lh-badge" id="lhBadge">' +
       esc(T('k469')) +

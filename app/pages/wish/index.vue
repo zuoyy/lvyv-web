@@ -163,7 +163,6 @@
 <script setup lang="ts">
 import { clearWishHealthData, cleanWishType, cloneWishDraft, commitWishModalDraft, createWishDraft, localToday, restoreWishDraft, serializeWishDraft, toggleWishSingle, validateWish, wishOptions, wishSubmission, wishTimingLabel, wishTravelersLabel, type WishDraft, type WishType } from '~/utils/wishPoolOptions'
 
-useNoIndex()
 const route = useRoute()
 const auth = useMemberAuth()
 const draft = reactive<WishDraft>(createWishDraft())
@@ -290,7 +289,21 @@ onMounted(() => {
   if (route.query.resume === '1' && !saved) restored.value = false
   hydrated.value = true
 })
-useLvyvSeo({ title: 'The Wish Pool - LVYV Travel', description: 'Share what matters to you and receive a personal quotation tailored to your wishes.', path: '/wish' })
+const wishTitle = 'The Wish Pool - LVYV Travel'
+const wishDescription = 'Share what matters to you and receive a personal quotation tailored to your wishes.'
+useLvyvSeo({
+  title: wishTitle,
+  description: wishDescription,
+  path: '/wish',
+  jsonLd: [
+    organizationJsonLd(),
+    webPageJsonLd(wishTitle, wishDescription, '/wish'),
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'The Wish Pool', path: '/wish' },
+    ]),
+  ],
+})
 </script>
 
 <style scoped>

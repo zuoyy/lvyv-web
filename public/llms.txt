@@ -9,7 +9,11 @@
 
 ## Explore Lvyv
 
-- [Encounters](https://www.lvyv.com/encounters): Discover local travel experiences.
+- [Cities](https://www.lvyv.com/cities): Explore curated signature and classic China city itineraries.
+- [Encounters](https://www.lvyv.com/encounters): Discover local travel experiences across China.
+- [The Wish Pool](https://www.lvyv.com/wish): Share your China travel wishes for a personal quotation.
+- [Featured Routes](https://www.lvyv.com/luxury/featured-routes): Browse published private journeys curated by Lvyv travel specialists.
+- [China SIM Card](https://www.lvyv.com/product/china-sim): Order a physical China Unicom SIM card with free in-person activation.
 - [About Lvyv](https://www.lvyv.com/about): Learn about Lvyv and its approach to travel.
 
 ## Resource discovery
