@@ -142,6 +142,18 @@ export default defineNuxtConfig({
       link: [
         // 版本参数用于绕过浏览器对 favicon 的长期缓存
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=2' }
+      ],
+      script: [
+        {
+          defer: true,
+          'data-site': 's_f05oa5cr',
+          'data-scroll-depth': '',
+          'data-outbound-links': '',
+          'data-url-privacy': 'standard',
+          'data-mask-paths': '/collect/:token,/orders/:orderNo',
+          referrerpolicy: 'no-referrer',
+          src: 'https://a7s.ai/js/a7s-privacy.js'
+        }
       ]
     }
   }
